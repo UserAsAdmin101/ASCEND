@@ -74,7 +74,7 @@ export function AppShell() {
           WebkitMaskImage: 'linear-gradient(to bottom, #000 0%, #000 58%, rgb(0 0 0 / 0.3) 100%)',
         }}
       >
-        <ParticleField gap={26} radius={150} opacity={0.32} />
+        <ParticleField gap={30} radius={150} opacity={0.2} />
       </div>
       <a
         href="#main"
