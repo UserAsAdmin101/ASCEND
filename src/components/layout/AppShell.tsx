@@ -1,0 +1,109 @@
+import { Suspense, lazy, useEffect, useState } from 'react'
+import { Outlet, useLocation, useNavigate } from 'react-router'
+import { ParticleField } from '../particles/ParticleField'
+import { useUi } from '../../stores/ui'
+import { Toaster } from '../ui/Toaster'
+import { NAV_ITEMS } from './nav'
+import { Sidebar } from './Sidebar'
+import { Topbar } from './Topbar'
+
+// Overlays, not part of the first paint: they pull in react-hook-form, zod and
+// the whole search service, so they load on first use.
+const QuickAddDialog = lazy(() =>
+  import('../../features/missions/QuickAddDialog').then((m) => ({ default: m.QuickAddDialog })),
+)
+const CommandPalette = lazy(() =>
+  import('../../features/search/CommandPalette').then((m) => ({ default: m.CommandPalette })),
+)
+const ShortcutsDialog = lazy(() =>
+  import('../../features/search/ShortcutsDialog').then((m) => ({ default: m.ShortcutsDialog })),
+)
+
+function RouteFallback() {
+  return (
+    <p className="label" role="status">
+      Loading…
+    </p>
+  )
+}
+
+function isTyping(target: EventTarget | null): boolean {
+  const el = target as HTMLElement | null
+  if (!el) return false
+  return el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT' || el.isContentEditable
+}
+
+export function AppShell() {
+  const openSearch = useUi((s) => s.openSearch)
+  const openQuickAdd = useUi((s) => s.openQuickAdd)
+  const openShortcuts = useUi((s) => s.openShortcuts)
+  const navigate = useNavigate()
+  const { pathname } = useLocation()
+  const [raised, setRaised] = useState(false)
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault()
+        openSearch()
+        return
+      }
+      if (e.ctrlKey || e.metaKey || e.altKey || isTyping(e.target) || document.querySelector('dialog[open]')) return
+      if (e.key === '/') {
+        e.preventDefault()
+        openSearch()
+      } else if (e.key === 'n') {
+        e.preventDefault()
+        openQuickAdd()
+      } else if (e.key === '?') {
+        e.preventDefault()
+        openShortcuts()
+      } else if (/^[1-8]$/.test(e.key)) navigate(NAV_ITEMS[Number(e.key) - 1]!.to)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [openSearch, openQuickAdd, openShortcuts, navigate])
+
+  return (
+    <div className="isolate flex h-full">
+      <div
+        aria-hidden
+        className="pointer-events-none fixed inset-0 z-0"
+        style={{
+          maskImage: 'linear-gradient(to bottom, #000 0%, #000 58%, rgb(0 0 0 / 0.3) 100%)',
+          WebkitMaskImage: 'linear-gradient(to bottom, #000 0%, #000 58%, rgb(0 0 0 / 0.3) 100%)',
+        }}
+      >
+        <ParticleField gap={26} radius={150} opacity={0.32} />
+      </div>
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-3 focus:top-3 focus:z-50 focus:bg-fg focus:px-4 focus:py-2.5 focus:text-bg"
+      >
+        Skip to content
+      </a>
+      <Sidebar />
+      <div className="relative z-10 flex min-w-0 flex-1 flex-col">
+        <Topbar raised={raised} />
+        <main
+          id="main"
+          tabIndex={-1}
+          className="flex-1 overflow-y-auto outline-none"
+          onScroll={(e) => setRaised(e.currentTarget.scrollTop > 4)}
+        >
+          <div key={pathname.split('/')[1]} className="view rise mx-auto w-full max-w-[1460px] px-9 pb-[90px] pt-7">
+            <Suspense fallback={<RouteFallback />}>
+              <Outlet />
+            </Suspense>
+          </div>
+        </main>
+      </div>
+      <Suspense fallback={null}>
+        <QuickAddDialog />
+        <CommandPalette />
+        <ShortcutsDialog />
+      </Suspense>
+      <Toaster />
+    </div>
+  )
+}

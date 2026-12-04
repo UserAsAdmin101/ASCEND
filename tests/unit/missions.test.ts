@@ -1,0 +1,82 @@
+import { describe, expect, it } from 'vitest'
+import {
+  describeRecurrence,
+  elapsedSec,
+  formatClock,
+  matchesRecurrence,
+  pauseTimer,
+  resumeTimer,
+  startTimer,
+  suggestMissions,
+} from '../../src/services/calculations/missions'
+import type { Mission } from '../../src/database/schema'
+
+const m = (id: string, over: Partial<Mission>): Mission => ({
+  id,
+  createdAt: id,
+  updatedAt: '',
+  deletedAt: null,
+  title: id,
+  description: '',
+  categoryId: null,
+  skillId: null,
+  templateId: null,
+  scheduledDate: '2026-11-17',
+  status: 'planned',
+  priority: 'medium',
+  estimateMin: 30,
+  actualMin: 0,
+  completionNotes: '',
+  completedAt: null,
+  ...over,
+})
+
+describe('suggestions', () => {
+  const list = [
+    m('a', { priority: 'low', estimateMin: 20 }),
+    m('b', { priority: 'high', estimateMin: 45 }),
+    m('c', { estimateMin: 30 }),
+    m('d', { status: 'completed' }),
+  ]
+  it('fills the time by priority and ignores done missions', () => {
+    expect(suggestMissions(list, 90).suggested.map((x) => x.id)).toEqual(['b', 'c'])
+    expect(suggestMissions(list, 120).suggested.map((x) => x.id)).toEqual(['b', 'c', 'a'])
+  })
+  it('offers the shortest mission when nothing fits', () => {
+    expect(suggestMissions(list, 10).suggested.map((x) => x.id)).toEqual(['a'])
+    expect(suggestMissions([], 45).suggested).toEqual([])
+  })
+  it('uses a default estimate when none is set', () => {
+    expect(suggestMissions([m('x', { estimateMin: null })], 20).suggested).toHaveLength(1)
+    expect(suggestMissions([m('x', { estimateMin: null })], 30).totalMin).toBe(25)
+  })
+})
+
+describe('recurrence rules', () => {
+  it('matches daily, weekdays and chosen weekdays', () => {
+    // 2026-11-16 is a Monday, 2026-11-21 a Saturday
+    expect(matchesRecurrence('daily', '2026-11-21')).toBe(true)
+    expect(matchesRecurrence('weekdays', '2026-11-16')).toBe(true)
+    expect(matchesRecurrence('weekdays', '2026-11-21')).toBe(false)
+    expect(matchesRecurrence('weekly:1,3', '2026-11-18')).toBe(true)
+    expect(matchesRecurrence('weekly:1,3', '2026-11-17')).toBe(false)
+    expect(matchesRecurrence('bogus', '2026-11-17')).toBe(false)
+    expect(describeRecurrence('weekly:1,3,5')).toBe('Mon, Wed, Fri')
+  })
+})
+
+describe('timer', () => {
+  it('accumulates across pause and resume', () => {
+    const t0 = new Date('2026-11-17T10:00:00Z')
+    let t = startTimer('m', t0)
+    expect(elapsedSec(t, new Date('2026-11-17T10:10:00Z'))).toBe(600)
+    t = pauseTimer(t, new Date('2026-11-17T10:10:00Z'))
+    expect(elapsedSec(t, new Date('2026-11-17T11:00:00Z'))).toBe(600)
+    t = resumeTimer(t, new Date('2026-11-17T11:00:00Z'))
+    expect(elapsedSec(t, new Date('2026-11-17T11:05:00Z'))).toBe(900)
+  })
+  it('formats the clock', () => {
+    expect(formatClock(65)).toBe('01:05')
+    expect(formatClock(3725)).toBe('1:02:05')
+  })
+})

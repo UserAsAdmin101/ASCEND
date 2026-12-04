@@ -1,0 +1,297 @@
+export interface BaseRecord {
+  id: string
+  createdAt: string
+  updatedAt: string
+  /** null while active; set when soft-deleted. Nothing is physically removed in normal use. */
+  deletedAt: string | null
+}
+export type NewRecord<T extends BaseRecord> = Omit<T, keyof BaseRecord>
+
+/** Settings are configuration key/values and are not soft-deleted. */
+export interface Setting {
+  key: string
+  value: unknown
+}
+
+export interface Profile extends BaseRecord {
+  displayName: string
+}
+
+export type CategoryType = 'mission' | 'skill' | 'resource' | 'habit' | 'expense' | 'income'
+export interface Category extends BaseRecord {
+  name: string
+  type: CategoryType
+}
+export interface Tag extends BaseRecord {
+  name: string
+}
+
+export type GoalStatus = 'active' | 'paused' | 'achieved' | 'dropped'
+export interface CareerGoal extends BaseRecord {
+  title: string
+  targetDate: string | null
+  status: GoalStatus
+  notes: string
+}
+
+export interface Quarter extends BaseRecord {
+  year: number
+  quarter: 1 | 2 | 3 | 4
+  title: string
+  startDate: string
+  endDate: string
+  objectives: string
+  assessmentCriteria: string
+  status: 'planned' | 'active' | 'completed'
+}
+
+export interface Milestone extends BaseRecord {
+  quarterId: string
+  title: string
+  status: 'todo' | 'in_progress' | 'done'
+  dueDate: string | null
+}
+
+export type SkillLevel = 1 | 2 | 3 | 4 | 5 | 6
+export interface Skill extends BaseRecord {
+  name: string
+  categoryId: string | null
+  currentLevel: SkillLevel
+  targetLevel: SkillLevel
+  status: 'not_started' | 'in_progress' | 'completed'
+}
+export interface SkillAssessment extends BaseRecord {
+  skillId: string
+  score: number
+  evidence: string
+  date: string
+}
+export interface MilestoneSkill extends BaseRecord {
+  milestoneId: string
+  skillId: string
+}
+
+export interface Project extends BaseRecord {
+  title: string
+  description: string
+  status: 'planned' | 'in_progress' | 'review' | 'completed'
+  startDate: string | null
+  deadline: string | null
+  repoUrl: string
+  notes: string
+}
+export interface ProjectSkill extends BaseRecord {
+  projectId: string
+  skillId: string
+}
+export interface ProjectTask extends BaseRecord {
+  projectId: string
+  title: string
+  status: 'todo' | 'done'
+}
+
+export type MissionStatus = 'planned' | 'in_progress' | 'completed' | 'skipped' | 'rescheduled'
+export type Priority = 'low' | 'medium' | 'high'
+export interface Mission extends BaseRecord {
+  title: string
+  description: string
+  categoryId: string | null
+  skillId: string | null
+  templateId: string | null
+  scheduledDate: string
+  status: MissionStatus
+  priority: Priority
+  estimateMin: number | null
+  actualMin: number
+  completionNotes: string
+  completedAt: string | null
+}
+export interface MissionTemplate extends BaseRecord {
+  title: string
+  categoryId: string | null
+  priority: Priority
+  estimateMin: number | null
+  recurrenceRule: string
+  active: boolean
+}
+
+export interface StudySession extends BaseRecord {
+  skillId: string | null
+  missionId: string | null
+  startTime: string
+  endTime: string | null
+  durationSec: number
+  notes: string
+}
+
+export interface Habit extends BaseRecord {
+  name: string
+  unit: 'minutes' | 'pages' | 'sessions'
+  targetPerWeek: number | null
+}
+export interface HabitLog extends BaseRecord {
+  habitId: string
+  date: string
+  amount: number
+  notes: string
+}
+
+export type ResourceType =
+  'website' | 'video' | 'course' | 'documentation' | 'pdf' | 'book' | 'note' | 'exercise' | 'repository'
+export type ResourceStatus = 'to_learn' | 'in_progress' | 'completed' | 'archived'
+export type Difficulty = 'beginner' | 'intermediate' | 'advanced'
+export interface Resource extends BaseRecord {
+  title: string
+  description: string
+  type: ResourceType
+  /** http(s) link, or empty when the material is a book or local file. */
+  url: string
+  categoryId: string | null
+  difficulty: Difficulty
+  status: ResourceStatus
+  /** 0 = unrated, otherwise 1 to 5. */
+  rating: number
+  bookmarked: boolean
+  progressPct: number
+}
+export interface ResourceNote extends BaseRecord {
+  resourceId: string
+  content: string
+}
+export interface ResourceSkill extends BaseRecord {
+  resourceId: string
+  skillId: string
+}
+export interface ResourceMilestone extends BaseRecord {
+  resourceId: string
+  milestoneId: string
+}
+export interface ReadingList extends BaseRecord {
+  name: string
+  description: string
+}
+export interface ReadingListItem extends BaseRecord {
+  listId: string
+  resourceId: string
+  position: number
+}
+
+/* ---------- Finance (schema 3). All money is integer paise. ---------- */
+export type AccountType = 'cash' | 'bank' | 'savings' | 'emergency_fund' | 'wallet'
+export interface Account extends BaseRecord {
+  name: string
+  type: AccountType
+  /** Balance before the first recorded transaction, in paise. */
+  openingBalance: number
+  archived: boolean
+  notes: string
+}
+
+export type TransactionType = 'income' | 'expense' | 'transfer_out' | 'transfer_in'
+export interface Transaction extends BaseRecord {
+  accountId: string
+  type: TransactionType
+  /** Always positive, in paise. The type decides the direction. */
+  amount: number
+  /** Local date, YYYY-MM-DD. */
+  date: string
+  categoryId: string | null
+  paymentMethod: string
+  description: string
+  notes: string
+  recurring: boolean
+  importBatchId: string | null
+}
+export interface TransferPair extends BaseRecord {
+  sourceTransactionId: string
+  destinationTransactionId: string
+}
+
+export type AssetType = 'stock' | 'mutual_fund' | 'etf' | 'fixed_deposit' | 'other'
+export interface InvestmentAsset extends BaseRecord {
+  name: string
+  type: AssetType
+  symbol: string
+  platform: string
+  notes: string
+}
+export type InvestmentTxType = 'buy' | 'sell' | 'dividend'
+export interface InvestmentTransaction extends BaseRecord {
+  assetId: string
+  type: InvestmentTxType
+  /** Micro-units (1e-6). Zero for dividends. */
+  quantity: number
+  /** 1e-4 rupees per unit. Zero for dividends. */
+  price: number
+  /** Cash amount in paise (cost for a buy, proceeds for a sell, payout for a dividend). */
+  amount: number
+  date: string
+  /** Account the cash moved from or to. Null when it is not tracked in an account. */
+  fundingAccountId: string | null
+  notes: string
+}
+export interface Valuation extends BaseRecord {
+  assetId: string
+  valuationDate: string
+  marketValue: number
+  notes: string
+}
+
+export interface Liability extends BaseRecord {
+  name: string
+  /** Amount owed when it was recorded, in paise. Payments reduce it. */
+  outstandingAmount: number
+  interestRate: number | null
+  notes: string
+}
+export interface LiabilityPayment extends BaseRecord {
+  liabilityId: string
+  date: string
+  amount: number
+  accountId: string | null
+}
+
+export interface FinancialGoal extends BaseRecord {
+  title: string
+  targetAmount: number
+  targetDate: string | null
+  priority: Priority
+  /** "contributions" sums goal contributions; "account" uses the linked account balance. */
+  source: 'contributions' | 'account'
+  accountId: string | null
+  notes: string
+}
+export interface GoalContribution extends BaseRecord {
+  goalId: string
+  date: string
+  amount: number
+  accountId: string | null
+}
+export interface NetWorthSnapshot extends BaseRecord {
+  date: string
+  assets: number
+  liabilities: number
+  netWorth: number
+  estimated: boolean
+}
+export interface ImportBatch extends BaseRecord {
+  fileName: string
+  importedAt: string
+  imported: number
+  skipped: number
+  rejected: number
+}
+
+/* ---------- Journal (schema 4). Private, local records. ---------- */
+export type JournalType = 'daily' | 'weekly' | 'monthly'
+export type JournalTag = 'achievement' | 'challenge' | 'lesson' | 'career' | 'financial'
+export interface JournalEntry extends BaseRecord {
+  /** Period key: the day (daily), the first day of the week (weekly) or the first of the month (monthly). */
+  date: string
+  type: JournalType
+  title: string
+  content: string
+  /** Answers to the optional prompts, keyed by prompt id. */
+  prompts: Record<string, string>
+  tags: JournalTag[]
+}

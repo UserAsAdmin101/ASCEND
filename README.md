@@ -1,0 +1,28 @@
+# ASCEND
+
+A local-first personal operating system for career, money, learning and growth. Your data stays in this browser (IndexedDB via Dexie).
+
+## Run it
+
+Requires Node 22 LTS and pnpm.
+
+    pnpm install
+    pnpm dev          # http://localhost:5173
+    pnpm test         # unit + integration tests (Vitest, fake-indexeddb)
+    pnpm typecheck
+    pnpm build && pnpm preview
+
+## Rules the code follows
+
+- **Soft delete everywhere.** Repositories never remove rows. `softDelete` sets `deletedAt`; reads hide those rows; Settings > Trash restores them. Permanent delete exists only in Trash, behind a typed confirmation. Backups include deleted rows. (`settings` is configuration, not user records, so it is not soft-deleted.)
+- **Versions.** `schemaVersion` (the Dexie version, see `src/database/migrations/index.ts`) and `appVersion` (from package.json) are written to settings on every start and into every backup.
+- **Migrations are append-only.** Add a new numbered entry; never edit a released one.
+- **Money is integer paise.** Quantities are micro-units, unit prices are 1e-4 rupees, products use BigInt (`src/lib/money.ts`).
+- **Dates.** Business dates are `YYYY-MM-DD` local strings in the chosen timezone; audit fields are UTC ISO timestamps.
+- **Records live in Dexie, not Zustand.** Zustand only holds transient UI state.
+
+## Structure
+
+`src/database` (schema, migrations, Dexie, repositories, bootstrap), `src/services` (backup, calculations), `src/features` (dashboard, missions quick-add, settings), `src/components` (layout, ui), `tests`.
+
+IndexedDB is not encrypted: anyone using the same OS account and browser profile can read it.

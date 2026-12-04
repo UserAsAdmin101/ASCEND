@@ -1,0 +1,153 @@
+import { z } from 'zod'
+import type { AscendDB } from '../../database/db'
+import { SCHEMA_VERSION } from '../../database/migrations'
+import { setSetting } from '../../database/settings'
+
+export const BACKUP_FORMAT = 'ascend-backup'
+export const BACKUP_FORMAT_VERSION = 1
+
+export interface BackupFile {
+  format: typeof BACKUP_FORMAT
+  formatVersion: number
+  appVersion: string
+  schemaVersion: number
+  createdAt: string
+  encrypted: false
+  checksum: string
+  counts: Record<string, number>
+  tables: Record<string, Record<string, unknown>[]>
+}
+
+async function sha256(text: string): Promise<string> {
+  const bytes = new TextEncoder().encode(text)
+  const digest = await crypto.subtle.digest('SHA-256', bytes)
+  return 'sha256:' + [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('')
+}
+
+/** Backups include soft-deleted records. */
+export async function createBackup(database: AscendDB): Promise<BackupFile> {
+  const tables: BackupFile['tables'] = {}
+  await database.transaction('r', database.tables, async () => {
+    for (const table of database.tables) tables[table.name] = (await table.toArray()) as Record<string, unknown>[]
+  })
+  const counts = Object.fromEntries(Object.entries(tables).map(([name, rows]) => [name, rows.length]))
+  return {
+    format: BACKUP_FORMAT,
+    formatVersion: BACKUP_FORMAT_VERSION,
+    appVersion: __APP_VERSION__,
+    schemaVersion: SCHEMA_VERSION,
+    createdAt: new Date().toISOString(),
+    encrypted: false,
+    checksum: await sha256(JSON.stringify(tables)),
+    counts,
+    tables,
+  }
+}
+
+const envelope = z.object({
+  format: z.literal(BACKUP_FORMAT),
+  formatVersion: z.number().int().positive(),
+  appVersion: z.string(),
+  schemaVersion: z.number().int().positive(),
+  createdAt: z.string(),
+  encrypted: z.literal(false),
+  checksum: z.string(),
+  tables: z.record(z.string(), z.array(z.record(z.string(), z.unknown()))),
+})
+
+const baseRow = z.object({
+  id: z.string().min(1),
+  createdAt: z.string(),
+  updatedAt: z.string(),
+  deletedAt: z.string().nullable(),
+})
+const settingRow = z.object({ key: z.string().min(1), value: z.unknown() })
+
+/**
+ * Forward migrations for backups made by older schema versions, keyed by the version they upgrade FROM.
+ */
+const backupMigrations: Record<number, (tables: BackupFile['tables']) => BackupFile['tables']> = {
+  // 1 -> 2 only added empty tables (Knowledge base), so the data is unchanged.
+  1: (tables) => tables,
+  // 2 -> 3 only added empty tables (Finance), so the data is unchanged.
+  2: (tables) => tables,
+  // 3 -> 4 only added an empty table (Journal), so the data is unchanged.
+  3: (tables) => tables,
+}
+
+export type ValidationResult = { ok: true; backup: BackupFile } | { ok: false; errors: string[] }
+
+export async function validateBackup(raw: unknown, database: AscendDB): Promise<ValidationResult> {
+  const parsed = envelope.safeParse(raw)
+  if (!parsed.success) return { ok: false, errors: ['This is not an ASCEND backup file, or it is damaged.'] }
+  const file = parsed.data
+
+  if (file.schemaVersion > SCHEMA_VERSION) {
+    return {
+      ok: false,
+      errors: [
+        `This backup was made by a newer version of ASCEND (schema ${file.schemaVersion}). Update the app first. This app uses schema ${SCHEMA_VERSION}.`,
+      ],
+    }
+  }
+  if ((await sha256(JSON.stringify(file.tables))) !== file.checksum) {
+    return { ok: false, errors: ['The backup failed its integrity check. The file was changed or is incomplete.'] }
+  }
+
+  const known = new Set(database.tables.map((t) => t.name))
+  const errors: string[] = []
+  let tables = file.tables
+  for (let v = file.schemaVersion; v < SCHEMA_VERSION; v++) {
+    const migrate = backupMigrations[v]
+    if (!migrate) return { ok: false, errors: [`No upgrade path from backup schema ${v}.`] }
+    tables = migrate(tables)
+  }
+
+  for (const [name, rows] of Object.entries(tables)) {
+    if (!known.has(name)) {
+      errors.push(`Unknown table: ${name}`)
+      continue
+    }
+    const rowSchema = name === 'settings' ? settingRow : baseRow
+    const bad = rows.findIndex((row) => !rowSchema.safeParse(row).success)
+    if (bad !== -1) errors.push(`${name}: record ${bad + 1} is invalid.`)
+  }
+  if (errors.length) return { ok: false, errors }
+
+  const counts = Object.fromEntries(Object.entries(tables).map(([n, r]) => [n, r.length]))
+  return { ok: true, backup: { ...file, tables, counts, encrypted: false, format: BACKUP_FORMAT } }
+}
+
+/**
+ * Replaces all data inside ONE transaction: if anything fails, Dexie rolls back and existing data is untouched.
+ */
+export async function restoreBackup(database: AscendDB, backup: BackupFile): Promise<void> {
+  await database.transaction('rw', database.tables, async () => {
+    for (const table of database.tables) {
+      await table.clear()
+      const rows = backup.tables[table.name] ?? []
+      if (rows.length) await table.bulkPut(rows)
+    }
+  })
+  await setSetting(database, 'schemaVersion', SCHEMA_VERSION)
+  await setSetting(database, 'appVersion', __APP_VERSION__)
+}
+
+export function backupFileName(date = new Date()): string {
+  const p = (n: number) => String(n).padStart(2, '0')
+  return `ascend-backup-${date.getFullYear()}-${p(date.getMonth() + 1)}-${p(date.getDate())}-${p(date.getHours())}${p(date.getMinutes())}.json`
+}
+
+export function downloadBackup(backup: BackupFile): void {
+  const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' })
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = url
+  a.download = backupFileName()
+  a.click()
+  URL.revokeObjectURL(url)
+}
+
+export async function recordBackupMade(database: AscendDB): Promise<void> {
+  await setSetting(database, 'lastBackupAt', new Date().toISOString())
+}

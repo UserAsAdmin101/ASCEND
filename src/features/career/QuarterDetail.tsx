@@ -1,0 +1,210 @@
+import { useEffect, useState } from 'react'
+import { Link, useParams } from 'react-router'
+import { useLiveQuery } from 'dexie-react-hooks'
+import { ArrowLeft, Check, Plus, Trash2 } from 'lucide-react'
+import { Button, inputClass } from '../../components/ui/Button'
+import { Card, CardHeader } from '../../components/ui/Card'
+import { EmptyState } from '../../components/ui/EmptyState'
+import { repos } from '../../database/repositories'
+import type { Quarter } from '../../database/schema'
+import { QUARTER_STATUS } from './RoadmapTab'
+import { trash } from '../../lib/trash'
+
+export function QuarterDetail() {
+  const { quarterId = '' } = useParams()
+  const data = useLiveQuery(
+    async () => ({
+      quarter: await repos.quarters.get(quarterId),
+      milestones: (await repos.milestones.list()).filter((m) => m.quarterId === quarterId),
+      links: await repos.resourceMilestones.list(),
+      resources: await repos.resources.list(),
+    }),
+    [quarterId],
+  )
+  const [draft, setDraft] = useState<Pick<Quarter, 'title' | 'objectives' | 'assessmentCriteria' | 'status'> | null>(
+    null,
+  )
+  const [saved, setSaved] = useState(false)
+  const [newTitle, setNewTitle] = useState('')
+  const [newDue, setNewDue] = useState('')
+
+  const q = data?.quarter
+  useEffect(() => {
+    if (q)
+      setDraft({ title: q.title, objectives: q.objectives, assessmentCriteria: q.assessmentCriteria, status: q.status })
+  }, [q?.id]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  if (!data) return null
+  if (!q || !draft)
+    return (
+      <EmptyState
+        title="Quarter not found"
+        action={
+          <Link className="text-accent-text underline" to="/career/roadmap">
+            Back to roadmap
+          </Link>
+        }
+      >
+        It may have been moved to Trash.
+      </EmptyState>
+    )
+
+  const set = <K extends keyof typeof draft>(k: K, v: (typeof draft)[K]) => {
+    setDraft({ ...draft, [k]: v })
+    setSaved(false)
+  }
+
+  async function addMilestone() {
+    if (!newTitle.trim()) return
+    await repos.milestones.create({ quarterId, title: newTitle.trim(), status: 'todo', dueDate: newDue || null })
+    setNewTitle('')
+    setNewDue('')
+  }
+
+  return (
+    <div className="space-y-4">
+      <Link to="/career/roadmap" className="inline-flex items-center gap-1 text-muted hover:text-fg">
+        <ArrowLeft size={15} aria-hidden /> Roadmap
+      </Link>
+      <div className="grid gap-4 lg:grid-cols-12">
+        <Card className="lg:col-span-7">
+          <CardHeader title="Quarter plan" />
+          <div className="space-y-4">
+            <label className="block">
+              <span className="label mb-1.5 block">Title</span>
+              <input className={inputClass} value={draft.title} onChange={(e) => set('title', e.target.value)} />
+            </label>
+            <p className="num text-xs text-muted">
+              {q.startDate} to {q.endDate}
+            </p>
+            <label className="block">
+              <span className="label mb-1.5 block">Status</span>
+              <select
+                className={inputClass}
+                value={draft.status}
+                onChange={(e) => set('status', e.target.value as Quarter['status'])}
+              >
+                {Object.entries(QUARTER_STATUS).map(([v, l]) => (
+                  <option key={v} value={v}>
+                    {l}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="block">
+              <span className="label mb-1.5 block">Objectives</span>
+              <textarea
+                className={`${inputClass} h-28 py-2`}
+                value={draft.objectives}
+                onChange={(e) => set('objectives', e.target.value)}
+              />
+            </label>
+            <label className="block">
+              <span className="label mb-1.5 block">Assessment criteria</span>
+              <textarea
+                className={`${inputClass} h-24 py-2`}
+                value={draft.assessmentCriteria}
+                onChange={(e) => set('assessmentCriteria', e.target.value)}
+                placeholder="What proves this quarter is done?"
+              />
+            </label>
+            <div className="flex items-center gap-3">
+              <Button
+                variant="primary"
+                onClick={async () => {
+                  await repos.quarters.update(q.id, { ...draft, title: draft.title.trim() || q.title })
+                  setSaved(true)
+                }}
+              >
+                Save quarter
+              </Button>
+              {saved ? (
+                <span role="status" className="text-accent-text">
+                  Saved
+                </span>
+              ) : null}
+            </div>
+          </div>
+        </Card>
+
+        <Card className="lg:col-span-5">
+          <CardHeader title="Milestones" />
+          {data.milestones.length === 0 ? (
+            <EmptyState title="No milestones yet">Add the concrete results this quarter should produce.</EmptyState>
+          ) : (
+            <ul className="divide-y divide-line">
+              {data.milestones.map((m) => {
+                const done = m.status === 'done'
+                return (
+                  <li key={m.id} className="flex items-center gap-3 py-2">
+                    <button
+                      type="button"
+                      role="checkbox"
+                      aria-checked={done}
+                      aria-label={`Mark ${m.title} as ${done ? 'not done' : 'done'}`}
+                      onClick={() => void repos.milestones.update(m.id, { status: done ? 'todo' : 'done' })}
+                      className={`grid size-4 shrink-0 place-items-center border border-fg ${done ? 'bg-fg text-bg' : 'hover:bg-elevated'}`}
+                    >
+                      {done ? <Check size={11} strokeWidth={3} aria-hidden /> : null}
+                    </button>
+                    <span className={`min-w-0 flex-1 ${done ? 'text-muted line-through' : ''}`}>
+                      {m.title}
+                      {m.dueDate ? <span className="num ml-2 text-xs text-muted">due {m.dueDate}</span> : null}
+                      {data.links
+                        .filter((l) => l.milestoneId === m.id)
+                        .map((l) => data.resources.find((r) => r.id === l.resourceId))
+                        .filter((r) => r !== undefined)
+                        .map((r) => (
+                          <Link
+                            key={r.id}
+                            to={`/knowledge/${r.id}`}
+                            className="mt-0.5 block text-xs text-accent-text underline underline-offset-2"
+                          >
+                            {r.title}
+                          </Link>
+                        ))}
+                    </span>
+                    <button
+                      type="button"
+                      aria-label={`Move ${m.title} to Trash`}
+                      className="rounded-md p-1 text-muted hover:text-danger"
+                      onClick={() => void trash(repos.milestones, m.id)}
+                    >
+                      <Trash2 size={15} />
+                    </button>
+                  </li>
+                )
+              })}
+            </ul>
+          )}
+          <form
+            className="mt-4 flex flex-wrap gap-2"
+            onSubmit={(e) => {
+              e.preventDefault()
+              void addMilestone()
+            }}
+          >
+            <input
+              className={`${inputClass} min-w-40 flex-1`}
+              aria-label="New milestone"
+              placeholder="Build a VLAN lab"
+              value={newTitle}
+              onChange={(e) => setNewTitle(e.target.value)}
+              maxLength={120}
+            />
+            <input
+              type="date"
+              className={`${inputClass} w-40!`}
+              aria-label="Due date (optional)"
+              value={newDue}
+              onChange={(e) => setNewDue(e.target.value)}
+            />
+            <Button type="submit" variant="primary">
+              <Plus size={15} aria-hidden /> Add
+            </Button>
+          </form>
+        </Card>
+      </div>
+    </div>
+  )
+}

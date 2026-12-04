@@ -1,0 +1,83 @@
+import type Dexie from 'dexie'
+import type { Transaction } from 'dexie'
+
+export interface Migration {
+  /** Equals the Dexie version number and the schemaVersion written to settings and backups. */
+  version: number
+  stores: Record<string, string | null>
+  upgrade?: (tx: Transaction) => void | Promise<void>
+}
+
+/**
+ * Append-only. Never edit a released migration: add a new one with a higher version
+ * and a test against a fixture of the previous version.
+ */
+export const migrations: Migration[] = [
+  {
+    version: 1,
+    stores: {
+      profiles: 'id',
+      settings: 'key',
+      categories: 'id, type',
+      tags: 'id, name',
+      careerGoals: 'id, status',
+      quarters: 'id, [year+quarter]',
+      milestones: 'id, quarterId, status',
+      skills: 'id, categoryId',
+      skillAssessments: 'id, skillId, date',
+      milestoneSkills: 'id, milestoneId, skillId',
+      projects: 'id, status',
+      projectSkills: 'id, projectId, skillId',
+      projectTasks: 'id, projectId, status',
+      missions: 'id, scheduledDate, status, skillId, categoryId',
+      missionTemplates: 'id',
+      studySessions: 'id, skillId, missionId, startTime',
+      habits: 'id',
+      habitLogs: 'id, habitId, date',
+    },
+  },
+  {
+    // V0.4: Knowledge base. Only adds tables, so existing data is untouched.
+    version: 2,
+    stores: {
+      resources: 'id, type, status, categoryId',
+      resourceNotes: 'id, resourceId',
+      resourceSkills: 'id, resourceId, skillId',
+      resourceMilestones: 'id, resourceId, milestoneId',
+      readingLists: 'id',
+      readingListItems: 'id, listId, resourceId',
+    },
+  },
+  {
+    // V0.5: Finance. Only adds tables, so existing data is untouched.
+    version: 3,
+    stores: {
+      accounts: 'id',
+      transactions: 'id, accountId, date, type, categoryId, importBatchId',
+      transferPairs: 'id, sourceTransactionId, destinationTransactionId',
+      investmentAssets: 'id, type',
+      investmentTransactions: 'id, assetId, date',
+      valuations: 'id, assetId, valuationDate',
+      liabilities: 'id',
+      liabilityPayments: 'id, liabilityId',
+      financialGoals: 'id',
+      goalContributions: 'id, goalId',
+      netWorthSnapshots: 'id, date',
+      importBatches: 'id',
+    },
+  },
+  {
+    // V0.6: Journal. Only adds a table, so existing data is untouched.
+    version: 4,
+    stores: { journalEntries: 'id, date, type' },
+  },
+]
+
+export const SCHEMA_VERSION = migrations[migrations.length - 1]!.version
+
+export function registerMigrations(db: Dexie): void {
+  for (const m of migrations) {
+    const version = db.version(m.version).stores(m.stores)
+    if (m.upgrade) version.upgrade(m.upgrade)
+  }
+}
