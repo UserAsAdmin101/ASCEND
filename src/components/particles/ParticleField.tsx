@@ -32,11 +32,12 @@ interface Dot {
 const DPR_CAP = 2
 const DOT = 1.5
 const INKED = 0.46
-const GHOST = 0.13
+const GHOST = 0.2
 const SPRING = 0.055
 const DAMPING = 0.88
-const SETTLE = 0.04
 const PUSH = 34
+/** Largest per-frame travel (CSS px) that still counts as at rest. */
+const SETTLE = 0.04
 
 /**
  * A printed dot screen: a regular lattice that rests like halftone texture and
@@ -86,11 +87,15 @@ export function ParticleField({ gap = 24, fill = 1, accent = 0, radius = 130, op
       paint()
     }
 
-    /** One physics step. Returns true while anything is still moving. */
+    /**
+     * One physics step. Returns true while the frame still differs from the last
+     * one: a dot resting at its pushed offset is at rest, not moving, so a still
+     * cursor must not keep the loop alive.
+     */
     const step = () => {
       pointer.energy += (0.6 - pointer.energy) * 0.05
       const push = PUSH * pointer.energy
-      let busy = false
+      let shift = 0
       for (const d of dots) {
         let tx = d.hx
         let ty = d.hy
@@ -106,28 +111,30 @@ export function ParticleField({ gap = 24, fill = 1, accent = 0, radius = 130, op
             ty += Math.sin(angle) * f
           }
         }
+        const px = d.x
+        const py = d.y
         d.vx = (d.vx + (tx - d.x) * SPRING) * DAMPING
         d.vy = (d.vy + (ty - d.y) * SPRING) * DAMPING
         d.x += d.vx
         d.y += d.vy
-        if (!busy && (Math.abs(d.vx) + Math.abs(d.vy) > SETTLE || Math.hypot(d.x - d.hx, d.y - d.hy) > 0.25)) {
-          busy = true
-        }
+        const moved = Math.abs(d.x - px) + Math.abs(d.y - py)
+        if (moved > shift) shift = moved
       }
       paint()
-      return busy
+      return shift > SETTLE
     }
 
     const loop = () => {
       raf = 0
       if (!alive) return
-      if (step() || pointer.inside) {
+      if (step()) {
         raf = requestAnimationFrame(loop)
         return
       }
-      // Nothing is moving and the cursor is gone: put the field back exactly, so
-      // idle frames are identical to a fresh render and cost nothing.
-      snap()
+      // At rest. Only when the cursor has left too do we put the field back
+      // exactly, so idle frames are identical to a fresh render; a still cursor
+      // inside the radius keeps its dots at the offset they settled at.
+      if (!pointer.inside) snap()
     }
 
     const kick = () => {
