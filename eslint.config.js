@@ -76,5 +76,14 @@ export default [
     files: ['tests/**/*.ts', 'vite.config.ts'],
     languageOptions: { globals: globals.node },
   },
+  {
+    // The service worker is plain script for the worker context; the icon script runs in Node.
+    files: ['src/pwa/service-worker.js'],
+    languageOptions: { globals: globals.serviceworker },
+  },
+  {
+    files: ['scripts/**/*.mjs'],
+    languageOptions: { globals: globals.node },
+  },
   prettier,
 ]

@@ -7,6 +7,7 @@ import { Toaster } from '../ui/Toaster'
 import { NAV_ITEMS } from './nav'
 import { Sidebar } from './Sidebar'
 import { Topbar } from './Topbar'
+import { UpdatePrompt } from './UpdatePrompt'
 
 // Overlays, not part of the first paint: they pull in react-hook-form, zod and
 // the whole search service, so they load on first use.
@@ -106,6 +107,7 @@ export function AppShell() {
         <ShortcutsDialog />
       </Suspense>
       <Toaster />
+      <UpdatePrompt />
     </div>
   )
 }

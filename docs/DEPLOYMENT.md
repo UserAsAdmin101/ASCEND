@@ -108,13 +108,38 @@ matters for `vercel.json`.
 with the same headers (any static server with a header flag) and open a deep link;
 `vercel dev` also does this if the CLI is installed.
 
+## PWA assets and caching
+
+`pnpm build` emits three things that only exist in a build: `dist/sw.js` (from
+`src/pwa/service-worker.js`, with the version and a per-build id in its cache
+name), `dist/manifest.webmanifest` and `dist/icons/*.png`. The static host serves
+them; `vercel.json` sends `Cache-Control: max-age=0, must-revalidate` for
+`sw.js` and the manifest so a redeploy is noticed, and the CSP allows
+`worker-src 'self'`.
+
+Check after a deploy:
+
+```sh
+curl -s -o /dev/null -w '%{http_code}\n' https://<deployment>/manifest.webmanifest
+curl -s -o /dev/null -w '%{http_code}\n' https://<deployment>/sw.js
+curl -sI https://<deployment>/sw.js | grep -i 'cache-control\|content-security-policy'
+```
+
+A service worker and the install prompt only work on `https://` or `localhost`.
+There is no service worker in `pnpm dev`; `pnpm preview` and the E2E suite run
+the built one. Installability is not file presence: Chrome asks for the manifest,
+both icon sizes, `start_url`, `display` and a registered worker, so confirm the
+install button appears once in the target browser.
+
 ## Before inviting anyone
 
 - [ ] Deployment Protection set to Vercel Authentication, scope All Deployments.
 - [ ] Access list contains only the people who should read their own records.
 - [ ] `docs/SECURITY.md` written and agreed (plan A10).
-- [ ] Installable PWA (A9) shipped, so each person can hold and move their own
-      data. (Encrypted backup, A16, is done: tell each person to use a password
-      they will not lose. The backup reminder, A20, is done: it appears after two
-      weeks without a backup or 50 new records, and stays quiet for the first
-      week of use.)
+- [ ] Installable PWA (A9) confirmed on the deployment, so each person can install
+      it and keep their data installed. (Encrypted backup, A16, is done: tell each
+      person to use a password they will not lose. The backup reminder, A20, is
+      done: it appears after two weeks without a backup or 50 new records, and
+      stays quiet for the first week of use.)
+- [ ] Update prompt (A18) seen once on a real redeploy: a new build shows "A new
+      version of ASCEND is ready" and Reload moves to it.

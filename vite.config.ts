@@ -1,12 +1,31 @@
 import { readFileSync } from 'node:fs'
-import { defineConfig } from 'vitest/config'
+import { defineConfig, type Plugin } from 'vitest/config'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 
 const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')) as { version: string }
 
+/**
+ * Plan task A9: emit the hand-written service worker at the root of the build,
+ * with the app version and a per-build id substituted into its cache name. No
+ * plugin dependency, and a new build can never reuse an old shell.
+ */
+function serviceWorker(): Plugin {
+  return {
+    name: 'ascend-service-worker',
+    apply: 'build',
+    generateBundle() {
+      const template = readFileSync(new URL('./src/pwa/service-worker.js', import.meta.url), 'utf8')
+      const source = template
+        .replaceAll('__APP_VERSION__', pkg.version)
+        .replaceAll('__BUILD_ID__', Date.now().toString(36))
+      this.emitFile({ type: 'asset', fileName: 'sw.js', source })
+    },
+  }
+}
+
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
+  plugins: [react(), tailwindcss(), serviceWorker()],
   define: { __APP_VERSION__: JSON.stringify(pkg.version) },
   test: {
     environment: 'node',
