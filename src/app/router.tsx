@@ -1,6 +1,7 @@
 import { lazy } from 'react'
 import { createBrowserRouter, Navigate } from 'react-router'
 import { AppShell } from '../components/layout/AppShell'
+import { RouteError } from '../components/layout/RouteError'
 import { AnalyticsLayout } from '../features/analytics/AnalyticsLayout'
 import { CareerLayout } from '../features/career/CareerLayout'
 import { FinanceLayout } from '../features/finance/FinanceLayout'
@@ -91,12 +92,15 @@ export const router = createBrowserRouter([
   {
     path: '/',
     element: <AppShell />,
+    // A failure in the chrome itself still offers a backup and a way back.
+    errorElement: <RouteError />,
     children: [
       { index: true, element: <Navigate to="/dashboard" replace /> },
-      { path: 'dashboard', element: <DashboardPage /> },
+      { path: 'dashboard', element: <DashboardPage />, errorElement: <RouteError /> },
       {
         path: 'career',
         element: <CareerLayout />,
+        errorElement: <RouteError />,
         children: [
           { index: true, element: <Navigate to="overview" replace /> },
           { path: 'overview', element: <CareerOverview /> },
@@ -109,6 +113,7 @@ export const router = createBrowserRouter([
       {
         path: 'missions',
         element: <MissionsLayout />,
+        errorElement: <RouteError />,
         children: [
           { index: true, element: <Navigate to="today" replace /> },
           { path: 'today', element: <MissionsToday /> },
@@ -118,11 +123,12 @@ export const router = createBrowserRouter([
           { path: 'history', element: <MissionsHistory /> },
         ],
       },
-      { path: 'knowledge', element: <KnowledgePage /> },
-      { path: 'knowledge/:resourceId', element: <KnowledgePage /> },
+      { path: 'knowledge', element: <KnowledgePage />, errorElement: <RouteError /> },
+      { path: 'knowledge/:resourceId', element: <KnowledgePage />, errorElement: <RouteError /> },
       {
         path: 'finance',
         element: <FinanceLayout />,
+        errorElement: <RouteError />,
         children: [
           { index: true, element: <Navigate to="overview" replace /> },
           { path: 'overview', element: <FinanceOverview /> },
@@ -137,6 +143,7 @@ export const router = createBrowserRouter([
       {
         path: 'analytics',
         element: <AnalyticsLayout />,
+        errorElement: <RouteError />,
         children: [
           { index: true, element: <Navigate to="career" replace /> },
           { path: 'career', element: <AnalyticsCareer /> },
@@ -145,11 +152,12 @@ export const router = createBrowserRouter([
           { path: 'monthly', element: <AnalyticsMonthly /> },
         ],
       },
-      { path: 'journal', element: <JournalPage /> },
-      { path: 'journal/:date', element: <JournalPage /> },
+      { path: 'journal', element: <JournalPage />, errorElement: <RouteError /> },
+      { path: 'journal/:date', element: <JournalPage />, errorElement: <RouteError /> },
       {
         path: 'settings',
         element: <SettingsLayout />,
+        errorElement: <RouteError />,
         children: [
           { index: true, element: <Navigate to="profile" replace /> },
           { path: 'profile', element: <SettingsProfile /> },

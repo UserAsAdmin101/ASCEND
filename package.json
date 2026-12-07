@@ -9,6 +9,7 @@
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
+    "check": "pnpm typecheck && pnpm lint && pnpm test && pnpm format:check",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "vitest run",

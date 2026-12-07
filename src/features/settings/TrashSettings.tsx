@@ -4,9 +4,11 @@ import { formatDistanceToNow, parseISO } from 'date-fns'
 import { RotateCcw } from 'lucide-react'
 import { Button } from '../../components/ui/Button'
 import { Card, CardHeader } from '../../components/ui/Card'
+import { toast } from '../../stores/toasts'
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
 import { EmptyState } from '../../components/ui/EmptyState'
 import { db, softDeleteTables } from '../../database/db'
+import { restoreChecked } from '../../database/integrity'
 import type { BaseRecord } from '../../database/schema'
 
 interface TrashItem {
@@ -50,9 +52,7 @@ export function TrashSettings() {
               </div>
               <Button
                 onClick={() =>
-                  void db
-                    .table(item.table)
-                    .update(item.record.id, { deletedAt: null, updatedAt: new Date().toISOString() })
+                  void restoreChecked(db, item.table, item.record.id).then(() => toast('Restored', { tone: 'success' }))
                 }
               >
                 <RotateCcw size={15} aria-hidden /> Restore

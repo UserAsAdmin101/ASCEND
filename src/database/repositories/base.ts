@@ -1,5 +1,7 @@
 import type { Table, UpdateSpec } from 'dexie'
 import { newId } from '../../lib/ids'
+import type { AscendDB } from '../db'
+import { restoreChecked, softDeleteChecked } from '../integrity'
 import type { BaseRecord, NewRecord } from '../schema'
 
 interface ReadOptions {
@@ -37,14 +39,17 @@ export function createRepository<T extends BaseRecord>(table: Table<T, string>) 
       return (await table.toArray()).filter((r) => r.deletedAt !== null)
     },
 
-    /** Soft delete: the row stays in the database and in backups, and can be restored. */
+    /**
+     * Soft delete: the row stays in the database and in backups, and can be restored.
+     * The integrity rules decide whether a parent with live children is refused, blocked
+     * or cascaded (see src/database/integrity.ts), so no screen can create an orphan.
+     */
     async softDelete(id: string): Promise<void> {
-      const ts = now()
-      await table.update(id, { deletedAt: ts, updatedAt: ts } as unknown as UpdateSpec<T>)
+      await softDeleteChecked(table.db as AscendDB, table.name, id)
     },
 
     async restore(id: string): Promise<void> {
-      await table.update(id, { deletedAt: null, updatedAt: now() } as unknown as UpdateSpec<T>)
+      await restoreChecked(table.db as AscendDB, table.name, id)
     },
 
     /** Physical removal. Only reachable from the explicit, confirmed purge action in Trash. */
