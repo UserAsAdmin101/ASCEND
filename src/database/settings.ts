@@ -22,4 +22,7 @@ export const SETTING_DEFAULTS = {
   weekStart: 1 as 0 | 1,
   currency: 'INR',
   lastBackupAt: null as string | null,
+  recordsAtLastBackup: 0,
+  firstUsedAt: null as string | null,
+  backupNudgeSnoozedUntil: null as string | null,
 }

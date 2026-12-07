@@ -42,6 +42,12 @@ export async function bootstrap(database: AscendDB = defaultDb): Promise<Bootstr
   await setSetting(database, 'schemaVersion', SCHEMA_VERSION)
   await setSetting(database, 'appVersion', __APP_VERSION__)
 
+  // Written once: the backup reminder treats the first week of use as settling-in.
+  await database.transaction('rw', database.settings, async () => {
+    if (await getSetting<string | null>(database, 'firstUsedAt', null)) return
+    await setSetting(database, 'firstUsedAt', new Date().toISOString())
+  })
+
   await database.transaction('rw', database.settings, database.categories, async () => {
     if (await getSetting(database, 'categoriesSeeded', false)) return
     const repos = createRepos(database)

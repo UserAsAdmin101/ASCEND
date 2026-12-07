@@ -32,6 +32,9 @@ export function BackupSettings() {
   const [locked, setLocked] = useState<EncryptedBackupFile | null>(null)
   const [unlockPassword, setUnlockPassword] = useState('')
   const [pending, setPending] = useState<BackupFile | null>(null)
+  const [safetyPassword, setSafetyPassword] = useState('')
+  const [safetyError, setSafetyError] = useState('')
+  const [confirmOpen, setConfirmOpen] = useState(false)
   const [errors, setErrors] = useState<string[]>([])
   const [message, setMessage] = useState('')
 
@@ -78,6 +81,8 @@ export function BackupSettings() {
     setMessage('')
     setErrors([])
     setPending(null)
+    setSafetyPassword('')
+    setSafetyError('')
     setLocked(null)
     setUnlockPassword('')
   }
@@ -118,6 +123,8 @@ export function BackupSettings() {
         return
       }
       setPending(result.backup)
+      // The password just typed also protects the safety copy, so it never lands in Downloads readable.
+      setSafetyPassword(unlockPassword)
       setLocked(null)
       setUnlockPassword('')
     } catch (error) {
@@ -125,13 +132,35 @@ export function BackupSettings() {
     }
   }
 
+  /** The safety copy is encrypted, so a restore never leaves a readable dump of everything in Downloads. */
+  function checkSafetyPassword(): boolean {
+    if (safetyPassword.length >= MIN_PASSWORD_LENGTH) {
+      setSafetyError('')
+      return true
+    }
+    setSafetyError(`Use at least ${MIN_PASSWORD_LENGTH} characters for the safety copy.`)
+    return false
+  }
+
   async function confirmRestore() {
     if (!pending) return
-    // Safety net: download the current data first, so a restore can always be undone.
-    downloadBackup(await createBackup(db))
+    setSafetyError('')
+    try {
+      downloadBackup(await encryptBackup(await createBackup(db), safetyPassword))
+    } catch (error) {
+      setSafetyError(
+        error instanceof BackupCryptoError
+          ? error.message
+          : 'The safety copy could not be encrypted, so nothing was changed.',
+      )
+      setConfirmOpen(false)
+      return
+    }
     await restoreBackup(db, pending)
     setPending(null)
-    setMessage('Backup restored. A copy of your previous data was downloaded first.')
+    setSafetyPassword('')
+    setMessage('Backup restored. A copy of your previous data was downloaded first, protected by that password.')
+    setConfirmOpen(false)
   }
 
   return (
@@ -289,12 +318,49 @@ export function BackupSettings() {
                   </li>
                 ))}
             </ul>
+            <div className="mt-4 max-w-sm">
+              <label className="block">
+                <span className="label mb-1.5 block">Password for the safety copy</span>
+                <input
+                  className={inputClass}
+                  type="password"
+                  autoComplete="new-password"
+                  value={safetyPassword}
+                  onChange={(e) => {
+                    setSafetyPassword(e.target.value)
+                    setSafetyError('')
+                  }}
+                />
+              </label>
+              <p className="mt-1.5 text-xs text-muted">
+                Your current data is downloaded first, encrypted with this password, so it never leaves a readable copy
+                behind. Without the password that copy cannot be opened.
+              </p>
+              {safetyError ? (
+                <p role="alert" className="mt-2 text-danger">
+                  {safetyError}
+                </p>
+              ) : null}
+            </div>
             <div className="mt-4 flex gap-2">
-              <ConfirmTrigger onConfirm={confirmRestore} />
+              <Button variant="danger" onClick={() => checkSafetyPassword() && setConfirmOpen(true)}>
+                Restore this backup
+              </Button>
               <Button variant="ghost" onClick={() => setPending(null)}>
                 Discard
               </Button>
             </div>
+            <ConfirmDialog
+              open={confirmOpen}
+              title="Replace all current data?"
+              confirmLabel="Replace and restore"
+              danger
+              onCancel={() => setConfirmOpen(false)}
+              onConfirm={confirmRestore}
+            >
+              Everything in ASCEND is replaced by this backup. Your current data is downloaded first, encrypted with the
+              password you entered.
+            </ConfirmDialog>
           </div>
         ) : null}
 
@@ -304,30 +370,6 @@ export function BackupSettings() {
           </p>
         ) : null}
       </Card>
-    </>
-  )
-}
-
-function ConfirmTrigger({ onConfirm }: { onConfirm: () => Promise<void> }) {
-  const [open, setOpen] = useState(false)
-  return (
-    <>
-      <Button variant="danger" onClick={() => setOpen(true)}>
-        Restore this backup
-      </Button>
-      <ConfirmDialog
-        open={open}
-        title="Replace all current data?"
-        confirmLabel="Replace and restore"
-        danger
-        onCancel={() => setOpen(false)}
-        onConfirm={async () => {
-          await onConfirm()
-          setOpen(false)
-        }}
-      >
-        Everything in ASCEND is replaced by this backup. Your current data is downloaded first as a safety copy.
-      </ConfirmDialog>
     </>
   )
 }

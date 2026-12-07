@@ -1,5 +1,6 @@
 import { Suspense, lazy, useEffect, useState } from 'react'
 import { Outlet, useLocation, useNavigate } from 'react-router'
+import { BackupNudge } from './BackupNudge'
 import { ParticleField } from '../particles/ParticleField'
 import { useUi } from '../../stores/ui'
 import { Toaster } from '../ui/Toaster'
@@ -92,6 +93,7 @@ export function AppShell() {
           onScroll={(e) => setRaised(e.currentTarget.scrollTop > 4)}
         >
           <div key={pathname.split('/')[1]} className="view rise mx-auto w-full max-w-[1460px] px-9 pb-[90px] pt-7">
+            <BackupNudge />
             <Suspense fallback={<RouteFallback />}>
               <Outlet />
             </Suspense>

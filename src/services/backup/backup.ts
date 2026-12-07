@@ -162,5 +162,9 @@ export function downloadBackup(backup: BackupFile | EncryptedBackupFile): void {
 }
 
 export async function recordBackupMade(database: AscendDB): Promise<void> {
+  let records = 0
+  for (const table of database.tables) records += await table.count()
   await setSetting(database, 'lastBackupAt', new Date().toISOString())
+  // Read later by the backup reminder (A20): the count when this backup was taken.
+  await setSetting(database, 'recordsAtLastBackup', records)
 }

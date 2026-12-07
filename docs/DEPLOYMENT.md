@@ -113,6 +113,8 @@ with the same headers (any static server with a header flag) and open a deep lin
 - [ ] Deployment Protection set to Vercel Authentication, scope All Deployments.
 - [ ] Access list contains only the people who should read their own records.
 - [ ] `docs/SECURITY.md` written and agreed (plan A10).
-- [ ] Backup reminder (A20) and installable PWA (A9) shipped, so each person
-      can hold and move their own data. (Encrypted backup, A16, is done: tell
-      each person to use a password they will not lose.)
+- [ ] Installable PWA (A9) shipped, so each person can hold and move their own
+      data. (Encrypted backup, A16, is done: tell each person to use a password
+      they will not lose. The backup reminder, A20, is done: it appears after two
+      weeks without a backup or 50 new records, and stays quiet for the first
+      week of use.)
