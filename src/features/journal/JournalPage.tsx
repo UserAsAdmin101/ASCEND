@@ -209,7 +209,7 @@ export function JournalPage() {
                     onClick={() => void go(iso)}
                     aria-label={`${format(c, 'd MMMM yyyy')}${dailyDates.has(iso) ? ', has an entry' : ''}`}
                     aria-current={iso === today ? 'date' : undefined}
-                    className={`relative aspect-square border text-[11.5px] ${selected ? 'border-fg bg-fg text-bg' : 'border-transparent hover:border-line2'} ${inMonth ? '' : 'opacity-35'} ${iso === today && !selected ? '!border-accent' : ''}`}
+                    className={`relative aspect-square border text-[11.5px] ${selected ? 'border-fg bg-fg text-bg' : 'border-transparent hover:border-line2'} ${!inMonth && !selected ? 'text-muted' : ''} ${iso === today && !selected ? '!border-accent' : ''}`}
                   >
                     {format(c, 'd')}
                     {dailyDates.has(iso) ? (

@@ -46,8 +46,10 @@
   --c-line2: rgb(24 22 17 / 0.38);
   --c-accent: #ff4d00;
   --c-accent-deep: #c63a00;
-  --c-accent-text: #c63a00;
-  --c-on-accent: #ffffff;
+  /* Darkened from #c63a00 so accent text clears 4.5:1 on elevated surfaces too. */
+  --c-accent-text: #b83000;
+  /* Ink, never white: white on the orange accent is 3.3:1. */
+  --c-on-accent: #181611;
   --c-danger: #c63a00;
   --c-warning: #8a5b00;
   --c-green: #1e7a4e;
@@ -76,7 +78,7 @@
   --c-accent: #ff4d00;
   --c-accent-deep: #c63a00;
   --c-accent-text: #ff7a38;
-  --c-on-accent: #ffffff;
+  --c-on-accent: #181611;
   --c-danger: #ff7a38;
   --c-warning: #f0c987;
   --c-green: #4fbf8a;

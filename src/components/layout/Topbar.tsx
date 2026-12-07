@@ -23,7 +23,7 @@ export function Topbar({ raised }: { raised: boolean }) {
       <button
         type="button"
         onClick={openSearch}
-        aria-label="Search (press /)"
+        aria-label="Search the desk… (press /)"
         className="flex h-10 max-w-[460px] flex-1 items-center gap-2.5 border border-line2 bg-surface px-3 text-left text-[13px] text-muted transition-colors hover:border-fg"
       >
         <Search size={15} aria-hidden />

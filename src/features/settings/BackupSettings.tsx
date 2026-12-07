@@ -82,6 +82,7 @@ export function BackupSettings() {
           accept="application/json,.json"
           className="sr-only"
           id="restore-file"
+          aria-label="Choose backup file"
           onChange={(e) => void pickFile(e.target.files?.[0])}
         />
         <Button onClick={() => fileRef.current?.click()}>
