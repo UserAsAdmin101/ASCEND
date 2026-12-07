@@ -1,0 +1,3 @@
+# ASCEND holds personal records. It is not a public site: do not index it.
+User-agent: *
+Disallow: /
