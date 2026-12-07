@@ -78,8 +78,9 @@ uploaded. Consequences worth knowing:
   keep backups rather than relying on it.
 - **Clearing site data deletes everything.** The only recovery is a backup file.
   Export one from Settings → Backup and restore, and keep it off the machine.
-- Backups are plain JSON today (`encrypted: false`); password encryption is plan
-  task A16 and should land before anyone else keeps real records here.
+- Backups can be password-encrypted (A16): AES-256-GCM under a PBKDF2-SHA-256
+  key (600 000 iterations), with the header authenticated. That protects the
+  copies that leave the machine; the live IndexedDB is still unencrypted.
 
 ## Verifying a deployment
 
@@ -112,5 +113,6 @@ with the same headers (any static server with a header flag) and open a deep lin
 - [ ] Deployment Protection set to Vercel Authentication, scope All Deployments.
 - [ ] Access list contains only the people who should read their own records.
 - [ ] `docs/SECURITY.md` written and agreed (plan A10).
-- [ ] Encrypted backup (A16), backup reminder (A20) and installable PWA (A9)
-      shipped, so each person can hold and move their own data.
+- [ ] Backup reminder (A20) and installable PWA (A9) shipped, so each person
+      can hold and move their own data. (Encrypted backup, A16, is done: tell
+      each person to use a password they will not lose.)

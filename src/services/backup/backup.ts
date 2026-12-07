@@ -2,6 +2,7 @@ import { z } from 'zod'
 import type { AscendDB } from '../../database/db'
 import { SCHEMA_VERSION } from '../../database/migrations'
 import { setSetting } from '../../database/settings'
+import type { EncryptedBackupFile } from './encryption'
 
 export const BACKUP_FORMAT = 'ascend-backup'
 export const BACKUP_FORMAT_VERSION = 1
@@ -44,6 +45,11 @@ export async function createBackup(database: AscendDB): Promise<BackupFile> {
   }
 }
 
+/** A sealed envelope: it has to be unlocked before anything else looks at it. */
+function isEncrypted(raw: unknown): boolean {
+  return typeof raw === 'object' && raw !== null && (raw as { encrypted?: unknown }).encrypted === true
+}
+
 const envelope = z.object({
   format: z.literal(BACKUP_FORMAT),
   formatVersion: z.number().int().positive(),
@@ -78,6 +84,12 @@ const backupMigrations: Record<number, (tables: BackupFile['tables']) => BackupF
 export type ValidationResult = { ok: true; backup: BackupFile } | { ok: false; errors: string[] }
 
 export async function validateBackup(raw: unknown, database: AscendDB): Promise<ValidationResult> {
+  if (isEncrypted(raw)) {
+    return {
+      ok: false,
+      errors: ['This backup is password-protected. Unlock it with its password before restoring it.'],
+    }
+  }
   const parsed = envelope.safeParse(raw)
   if (!parsed.success) return { ok: false, errors: ['This is not an ASCEND backup file, or it is damaged.'] }
   const file = parsed.data
@@ -133,17 +145,18 @@ export async function restoreBackup(database: AscendDB, backup: BackupFile): Pro
   await setSetting(database, 'appVersion', __APP_VERSION__)
 }
 
-export function backupFileName(date = new Date()): string {
+export function backupFileName(date = new Date(), encrypted = false): string {
   const p = (n: number) => String(n).padStart(2, '0')
-  return `ascend-backup-${date.getFullYear()}-${p(date.getMonth() + 1)}-${p(date.getDate())}-${p(date.getHours())}${p(date.getMinutes())}.json`
+  const suffix = encrypted ? '-encrypted' : ''
+  return `ascend-backup-${date.getFullYear()}-${p(date.getMonth() + 1)}-${p(date.getDate())}-${p(date.getHours())}${p(date.getMinutes())}${suffix}.json`
 }
 
-export function downloadBackup(backup: BackupFile): void {
+export function downloadBackup(backup: BackupFile | EncryptedBackupFile): void {
   const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' })
   const url = URL.createObjectURL(blob)
   const a = document.createElement('a')
   a.href = url
-  a.download = backupFileName()
+  a.download = backupFileName(new Date(), backup.encrypted === true)
   a.click()
   URL.revokeObjectURL(url)
 }

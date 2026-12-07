@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+### Added
+- **Password-encrypted backups** (plan task A16). "Protect it with a password" on Settings → Backup and restore seals the download with AES-256-GCM, using a key derived from the password with PBKDF2-SHA-256 at 600 000 iterations, a random 16-byte salt and a 12-byte IV, all stored in the file. The plaintext envelope is unchanged underneath, so validation, the checksum and the backup migrations are reused. Restoring an encrypted file asks for the password first and shows the same preview. The header is authenticated as AES-GCM additional data, so an edited schema version, salt or iteration count fails to open instead of restoring something different. A wrong password and a damaged file share one message, because the cipher cannot tell them apart. The UI states plainly that a forgotten password means an unrecoverable backup; ASCEND never stores it. No new dependency: Web Crypto only.
+- Settings → Storage now reports whether the browser **actually granted** persistent storage, with a re-check button, and explains that the browser decides by itself and may still refuse.
+- Tests: encrypted round trip, no readable records in the file, wrong password, one flipped character, truncated file, edited header, unsupported iteration counts, non-envelope input, plaintext validation refusing a sealed file, an encrypted backup from an older schema restoring, a refused file leaving data untouched, and a short password being refused. 146 passing in total.
+
 ## 0.6.0 - Analytics and Journal
 
 ### Added

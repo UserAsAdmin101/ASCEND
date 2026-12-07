@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
-import { Download, Upload } from 'lucide-react'
-import { Button } from '../../components/ui/Button'
+import { Download, Lock, Upload } from 'lucide-react'
+import { Button, inputClass } from '../../components/ui/Button'
 import { Card, CardHeader } from '../../components/ui/Card'
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
 import { db } from '../../database/db'
@@ -13,24 +13,88 @@ import {
   validateBackup,
   type BackupFile,
 } from '../../services/backup/backup'
+import {
+  BackupCryptoError,
+  MIN_PASSWORD_LENGTH,
+  decryptBackup,
+  encryptBackup,
+  isEncryptedBackup,
+  type EncryptedBackupFile,
+} from '../../services/backup/encryption'
 
 export function BackupSettings() {
   const [lastBackupAt] = useSetting<string | null>('lastBackupAt', null)
   const fileRef = useRef<HTMLInputElement>(null)
+  const [encryptOn, setEncryptOn] = useState(false)
+  const [password, setPassword] = useState('')
+  const [confirm, setConfirm] = useState('')
+  const [passwordError, setPasswordError] = useState('')
+  const [locked, setLocked] = useState<EncryptedBackupFile | null>(null)
+  const [unlockPassword, setUnlockPassword] = useState('')
   const [pending, setPending] = useState<BackupFile | null>(null)
   const [errors, setErrors] = useState<string[]>([])
   const [message, setMessage] = useState('')
 
   async function exportNow() {
-    downloadBackup(await createBackup(db))
+    setPasswordError('')
+    setMessage('')
+    const backup = await createBackup(db)
+
+    if (!encryptOn) {
+      downloadBackup(backup)
+      await recordBackupMade(db)
+      setMessage('Backup downloaded. It is not encrypted, so store it somewhere only you can read it.')
+      return
+    }
+
+    if (password.length < MIN_PASSWORD_LENGTH) {
+      setPasswordError(`Use at least ${MIN_PASSWORD_LENGTH} characters.`)
+      return
+    }
+    if (password !== confirm) {
+      setPasswordError('The two passwords do not match.')
+      return
+    }
+
+    try {
+      downloadBackup(await encryptBackup(backup, password))
+    } catch (error) {
+      setPasswordError(
+        error instanceof BackupCryptoError
+          ? error.message
+          : 'The backup could not be encrypted, so nothing was downloaded.',
+      )
+      return
+    }
     await recordBackupMade(db)
-    setMessage('Backup downloaded.')
+    setPassword('')
+    setConfirm('')
+    setMessage(
+      'Encrypted backup downloaded. Keep the password: without it this file cannot be opened, and there is no reset.',
+    )
   }
 
-  async function pickFile(file: File | undefined) {
+  function reset() {
     setMessage('')
     setErrors([])
     setPending(null)
+    setLocked(null)
+    setUnlockPassword('')
+  }
+
+  async function acceptBackup(raw: unknown) {
+    if (isEncryptedBackup(raw)) {
+      setLocked(raw)
+      setUnlockPassword('')
+      return
+    }
+    const result = await validateBackup(raw, db)
+    if (result.ok) setPending(result.backup)
+    else setErrors(result.errors)
+  }
+
+  async function pickFile(file: File | undefined) {
+    reset()
     if (!file) return
     let raw: unknown
     try {
@@ -39,10 +103,26 @@ export function BackupSettings() {
       setErrors(['That file is not valid JSON.'])
       return
     }
-    const result = await validateBackup(raw, db)
-    if (result.ok) setPending(result.backup)
-    else setErrors(result.errors)
+    await acceptBackup(raw)
     if (fileRef.current) fileRef.current.value = ''
+  }
+
+  async function unlock() {
+    if (!locked) return
+    setErrors([])
+    try {
+      const backup = await decryptBackup(locked, unlockPassword)
+      const result = await validateBackup(backup, db)
+      if (!result.ok) {
+        setErrors(result.errors)
+        return
+      }
+      setPending(result.backup)
+      setLocked(null)
+      setUnlockPassword('')
+    } catch (error) {
+      setErrors([error instanceof BackupCryptoError ? error.message : 'This backup could not be opened.'])
+    }
   }
 
   async function confirmRestore() {
@@ -65,8 +145,68 @@ export function BackupSettings() {
             ? ` Last backup: ${new Date(lastBackupAt).toLocaleString()}.`
             : ' You have not made a backup yet.'}
         </p>
+
+        <label className="mb-4 flex items-start gap-2">
+          <input
+            type="checkbox"
+            className="mt-0.5"
+            checked={encryptOn}
+            onChange={(e) => {
+              setEncryptOn(e.target.checked)
+              setPasswordError('')
+            }}
+          />
+          <span>
+            <span className="font-medium">Protect it with a password</span>
+            <span className="block text-xs text-muted">
+              AES-256-GCM with a key derived from the password (PBKDF2-SHA-256, 600 000 iterations). The file is
+              unreadable without it.
+            </span>
+          </span>
+        </label>
+
+        {encryptOn ? (
+          <div className="mb-4 grid max-w-xl gap-3 sm:grid-cols-2">
+            <label className="block">
+              <span className="label mb-1.5 block">Backup password</span>
+              <input
+                className={inputClass}
+                type="password"
+                autoComplete="new-password"
+                value={password}
+                onChange={(e) => {
+                  setPassword(e.target.value)
+                  setPasswordError('')
+                }}
+              />
+            </label>
+            <label className="block">
+              <span className="label mb-1.5 block">Confirm password</span>
+              <input
+                className={inputClass}
+                type="password"
+                autoComplete="new-password"
+                value={confirm}
+                onChange={(e) => {
+                  setConfirm(e.target.value)
+                  setPasswordError('')
+                }}
+              />
+            </label>
+            <p className="text-xs text-warning sm:col-span-2">
+              If you forget this password the backup cannot be recovered. There is no reset, and ASCEND never stores it.
+            </p>
+          </div>
+        ) : null}
+
+        {passwordError ? (
+          <p role="alert" className="mb-3 text-danger">
+            {passwordError}
+          </p>
+        ) : null}
+
         <Button variant="primary" onClick={() => void exportNow()}>
-          <Download size={16} aria-hidden /> Download backup
+          <Download size={16} aria-hidden /> {encryptOn ? 'Download encrypted backup' : 'Download backup'}
         </Button>
       </Card>
 
@@ -95,6 +235,42 @@ export function BackupSettings() {
               <li key={e}>{e}</li>
             ))}
           </ul>
+        ) : null}
+
+        {locked ? (
+          <form
+            className="mt-4 border border-line bg-bg p-4"
+            onSubmit={(e) => {
+              e.preventDefault()
+              void unlock()
+            }}
+          >
+            <p className="flex items-center gap-2 font-medium">
+              <Lock size={15} aria-hidden /> This backup is password-protected
+            </p>
+            <p className="mb-3 text-xs text-muted">
+              Made {new Date(locked.createdAt).toLocaleString()}, schema {locked.schemaVersion}. Enter the password it
+              was created with.
+            </p>
+            <label className="block max-w-xs">
+              <span className="label mb-1.5 block">Password</span>
+              <input
+                className={inputClass}
+                type="password"
+                autoComplete="current-password"
+                value={unlockPassword}
+                onChange={(e) => setUnlockPassword(e.target.value)}
+              />
+            </label>
+            <div className="mt-3 flex gap-2">
+              <Button type="submit" variant="primary">
+                Unlock backup
+              </Button>
+              <Button variant="ghost" onClick={reset}>
+                Cancel
+              </Button>
+            </div>
+          </form>
         ) : null}
 
         {pending ? (

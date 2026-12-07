@@ -20,9 +20,10 @@ Requires Node 22 LTS and pnpm.
 - **Money is integer paise.** Quantities are micro-units, unit prices are 1e-4 rupees, products use BigInt (`src/lib/money.ts`).
 - **Dates.** Business dates are `YYYY-MM-DD` local strings in the chosen timezone; audit fields are UTC ISO timestamps.
 - **Records live in Dexie, not Zustand.** Zustand only holds transient UI state.
+- **Backups can be encrypted.** Settings → Backup and restore seals the JSON with AES-256-GCM under a password-derived key (PBKDF2-SHA-256, 600 000 iterations). The password is never stored; a lost password means a lost backup. The database itself is still not encrypted at rest.
 
 ## Structure
 
 `src/database` (schema, migrations, Dexie, repositories, bootstrap), `src/services` (backup, calculations), `src/features` (dashboard, missions quick-add, settings), `src/components` (layout, ui), `tests`.
 
-IndexedDB is not encrypted: anyone using the same OS account and browser profile can read it.
+IndexedDB is not encrypted: anyone using the same OS account and browser profile can read it. Encrypted backups protect the copies that leave the machine, not the live database.
