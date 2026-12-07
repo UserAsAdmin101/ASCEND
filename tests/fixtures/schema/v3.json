@@ -1,0 +1,224 @@
+{
+  "version": 3,
+  "note": "V0.5 added Finance: accounts, a transfer pair, an investment, a loan, goals and snapshots. Delta on top of v2.",
+  "tables": {
+    "accounts": [
+      {
+        "id": "acc-bank",
+        "name": "HDFC Bank",
+        "type": "bank",
+        "openingBalance": 12000000,
+        "archived": false,
+        "notes": "",
+        "createdAt": "2026-05-01T05:00:00.000Z",
+        "updatedAt": "2026-05-01T05:00:00.000Z",
+        "deletedAt": null
+      },
+      {
+        "id": "acc-cash",
+        "name": "Cash",
+        "type": "cash",
+        "openingBalance": 250000,
+        "archived": false,
+        "notes": "",
+        "createdAt": "2026-05-01T05:00:00.000Z",
+        "updatedAt": "2026-05-01T05:00:00.000Z",
+        "deletedAt": null
+      }
+    ],
+    "transactions": [
+      {
+        "id": "tx-1",
+        "accountId": "acc-bank",
+        "type": "income",
+        "amount": 8500000,
+        "date": "2026-05-01",
+        "categoryId": null,
+        "paymentMethod": "Bank transfer",
+        "description": "Salary",
+        "notes": "",
+        "recurring": true,
+        "importBatchId": null,
+        "createdAt": "2026-05-01T05:30:00.000Z",
+        "updatedAt": "2026-05-01T05:30:00.000Z",
+        "deletedAt": null
+      },
+      {
+        "id": "tx-2",
+        "accountId": "acc-bank",
+        "type": "transfer_out",
+        "amount": 500000,
+        "date": "2026-05-02",
+        "categoryId": null,
+        "paymentMethod": "",
+        "description": "Move to cash",
+        "notes": "",
+        "recurring": false,
+        "importBatchId": null,
+        "createdAt": "2026-05-02T08:00:00.000Z",
+        "updatedAt": "2026-05-02T08:00:00.000Z",
+        "deletedAt": null
+      },
+      {
+        "id": "tx-3",
+        "accountId": "acc-cash",
+        "type": "transfer_in",
+        "amount": 500000,
+        "date": "2026-05-02",
+        "categoryId": null,
+        "paymentMethod": "",
+        "description": "Move to cash",
+        "notes": "",
+        "recurring": false,
+        "importBatchId": null,
+        "createdAt": "2026-05-02T08:00:00.000Z",
+        "updatedAt": "2026-05-02T08:00:00.000Z",
+        "deletedAt": null
+      },
+      {
+        "id": "tx-4",
+        "accountId": "acc-bank",
+        "type": "expense",
+        "amount": 4550,
+        "date": "2026-05-03",
+        "categoryId": null,
+        "paymentMethod": "UPI",
+        "description": "Chai",
+        "notes": "",
+        "recurring": false,
+        "importBatchId": "batch-1",
+        "createdAt": "2026-05-03T12:00:00.000Z",
+        "updatedAt": "2026-05-03T12:00:00.000Z",
+        "deletedAt": null
+      }
+    ],
+    "transferPairs": [
+      {
+        "id": "tp-1",
+        "sourceTransactionId": "tx-2",
+        "destinationTransactionId": "tx-3",
+        "createdAt": "2026-05-02T08:00:00.000Z",
+        "updatedAt": "2026-05-02T08:00:00.000Z",
+        "deletedAt": null
+      }
+    ],
+    "investmentAssets": [
+      {
+        "id": "ia-1",
+        "name": "Nifty 50 index fund",
+        "type": "mutual_fund",
+        "symbol": "NIFTYBEES",
+        "platform": "Zerodha",
+        "notes": "",
+        "createdAt": "2026-05-10T06:00:00.000Z",
+        "updatedAt": "2026-05-10T06:00:00.000Z",
+        "deletedAt": null
+      }
+    ],
+    "investmentTransactions": [
+      {
+        "id": "it-1",
+        "assetId": "ia-1",
+        "type": "buy",
+        "quantity": 12500000,
+        "price": 23850000,
+        "amount": 2981250,
+        "date": "2026-05-10",
+        "fundingAccountId": "acc-bank",
+        "notes": "",
+        "createdAt": "2026-05-10T06:05:00.000Z",
+        "updatedAt": "2026-05-10T06:05:00.000Z",
+        "deletedAt": null
+      }
+    ],
+    "valuations": [
+      {
+        "id": "val-1",
+        "assetId": "ia-1",
+        "valuationDate": "2026-05-31",
+        "marketValue": 3050000,
+        "notes": "Nav at month end",
+        "createdAt": "2026-05-31T15:00:00.000Z",
+        "updatedAt": "2026-05-31T15:00:00.000Z",
+        "deletedAt": null
+      }
+    ],
+    "liabilities": [
+      {
+        "id": "lia-1",
+        "name": "Education loan",
+        "outstandingAmount": 40000000,
+        "interestRate": 8.5,
+        "notes": "",
+        "createdAt": "2026-05-01T05:10:00.000Z",
+        "updatedAt": "2026-05-05T05:10:00.000Z",
+        "deletedAt": null
+      }
+    ],
+    "liabilityPayments": [
+      {
+        "id": "lp-1",
+        "liabilityId": "lia-1",
+        "date": "2026-05-05",
+        "amount": 500000,
+        "accountId": "acc-bank",
+        "createdAt": "2026-05-05T05:10:00.000Z",
+        "updatedAt": "2026-05-05T05:10:00.000Z",
+        "deletedAt": null
+      }
+    ],
+    "financialGoals": [
+      {
+        "id": "fg-1",
+        "title": "Emergency fund",
+        "targetAmount": 30000000,
+        "targetDate": "2027-03-31",
+        "priority": "high",
+        "source": "account",
+        "accountId": "acc-bank",
+        "notes": "",
+        "createdAt": "2026-05-01T05:20:00.000Z",
+        "updatedAt": "2026-05-01T05:20:00.000Z",
+        "deletedAt": null
+      }
+    ],
+    "goalContributions": [
+      {
+        "id": "gc-1",
+        "goalId": "fg-1",
+        "date": "2026-05-06",
+        "amount": 1000000,
+        "accountId": "acc-bank",
+        "createdAt": "2026-05-06T07:00:00.000Z",
+        "updatedAt": "2026-05-06T07:00:00.000Z",
+        "deletedAt": null
+      }
+    ],
+    "netWorthSnapshots": [
+      {
+        "id": "nw-1",
+        "date": "2026-05-31",
+        "assets": 45500000,
+        "liabilities": 39500000,
+        "netWorth": 6000000,
+        "estimated": false,
+        "createdAt": "2026-05-31T16:00:00.000Z",
+        "updatedAt": "2026-05-31T16:00:00.000Z",
+        "deletedAt": null
+      }
+    ],
+    "importBatches": [
+      {
+        "id": "batch-1",
+        "fileName": "hdfc-may.csv",
+        "importedAt": "2026-06-01T10:00:00.000Z",
+        "imported": 12,
+        "skipped": 2,
+        "rejected": 1,
+        "createdAt": "2026-06-01T10:00:00.000Z",
+        "updatedAt": "2026-06-01T10:00:00.000Z",
+        "deletedAt": null
+      }
+    ]
+  }
+}

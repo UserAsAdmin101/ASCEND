@@ -1,0 +1,304 @@
+{
+  "version": 1,
+  "note": "A V0.1-V0.3 database: shell, career and missions. Rows are stored as that release wrote them, including one soft-deleted mission.",
+  "tables": {
+    "profiles": [
+      {
+        "id": "prof-1",
+        "displayName": "Asha",
+        "createdAt": "2026-04-02T04:10:00.000Z",
+        "updatedAt": "2026-04-02T04:10:00.000Z",
+        "deletedAt": null
+      }
+    ],
+    "settings": [
+      { "key": "displayName", "value": "Asha" },
+      { "key": "timezone", "value": "Asia/Kolkata" }
+    ],
+    "tags": [
+      {
+        "id": "tag-1",
+        "name": "networking",
+        "createdAt": "2026-04-02T04:12:00.000Z",
+        "updatedAt": "2026-04-02T04:12:00.000Z",
+        "deletedAt": null
+      }
+    ],
+    "categories": [
+      {
+        "id": "cat-mission",
+        "name": "Study",
+        "type": "mission",
+        "createdAt": "2026-04-02T04:14:00.000Z",
+        "updatedAt": "2026-04-02T04:14:00.000Z",
+        "deletedAt": null
+      },
+      {
+        "id": "cat-skill",
+        "name": "Networking",
+        "type": "skill",
+        "createdAt": "2026-04-02T04:14:00.000Z",
+        "updatedAt": "2026-04-02T04:14:00.000Z",
+        "deletedAt": null
+      }
+    ],
+    "careerGoals": [
+      {
+        "id": "goal-1",
+        "title": "Become a network engineer",
+        "targetDate": "2027-03-31",
+        "status": "active",
+        "notes": "CCNA first",
+        "createdAt": "2026-04-02T04:20:00.000Z",
+        "updatedAt": "2026-04-02T04:20:00.000Z",
+        "deletedAt": null
+      }
+    ],
+    "quarters": [
+      {
+        "id": "q-2026-2",
+        "year": 2026,
+        "quarter": 2,
+        "title": "Fundamentals",
+        "startDate": "2026-04-01",
+        "endDate": "2026-06-30",
+        "objectives": "Subnetting and routing",
+        "assessmentCriteria": "Pass a practice exam above 80%",
+        "status": "completed",
+        "createdAt": "2026-04-02T04:22:00.000Z",
+        "updatedAt": "2026-04-02T04:22:00.000Z",
+        "deletedAt": null
+      }
+    ],
+    "milestones": [
+      {
+        "id": "ms-1",
+        "quarterId": "q-2026-2",
+        "title": "Subnetting drills",
+        "status": "done",
+        "dueDate": "2026-05-15",
+        "createdAt": "2026-04-02T04:24:00.000Z",
+        "updatedAt": "2026-05-16T10:00:00.000Z",
+        "deletedAt": null
+      },
+      {
+        "id": "ms-2",
+        "quarterId": "q-2026-2",
+        "title": "OSPF lab",
+        "status": "todo",
+        "dueDate": "2026-06-15",
+        "createdAt": "2026-04-02T04:24:00.000Z",
+        "updatedAt": "2026-04-02T04:24:00.000Z",
+        "deletedAt": null
+      }
+    ],
+    "skills": [
+      {
+        "id": "sk-1",
+        "name": "Subnetting",
+        "categoryId": "cat-skill",
+        "currentLevel": 3,
+        "targetLevel": 5,
+        "status": "in_progress",
+        "createdAt": "2026-04-02T04:26:00.000Z",
+        "updatedAt": "2026-05-16T10:00:00.000Z",
+        "deletedAt": null
+      },
+      {
+        "id": "sk-2",
+        "name": "Routing",
+        "categoryId": "cat-skill",
+        "currentLevel": 2,
+        "targetLevel": 4,
+        "status": "in_progress",
+        "createdAt": "2026-04-02T04:26:00.000Z",
+        "updatedAt": "2026-04-02T04:26:00.000Z",
+        "deletedAt": null
+      }
+    ],
+    "skillAssessments": [
+      {
+        "id": "sa-1",
+        "skillId": "sk-1",
+        "score": 3,
+        "evidence": "Scored 85% on the subnetting lab",
+        "date": "2026-05-16",
+        "createdAt": "2026-05-16T10:00:00.000Z",
+        "updatedAt": "2026-05-16T10:00:00.000Z",
+        "deletedAt": null
+      }
+    ],
+    "milestoneSkills": [
+      {
+        "id": "msk-1",
+        "milestoneId": "ms-1",
+        "skillId": "sk-1",
+        "createdAt": "2026-04-02T04:28:00.000Z",
+        "updatedAt": "2026-04-02T04:28:00.000Z",
+        "deletedAt": null
+      }
+    ],
+    "projects": [
+      {
+        "id": "pr-1",
+        "title": "Home lab",
+        "description": "Two routers and a switch on the desk",
+        "status": "in_progress",
+        "startDate": "2026-05-01",
+        "deadline": null,
+        "repoUrl": "",
+        "notes": "",
+        "createdAt": "2026-05-01T06:00:00.000Z",
+        "updatedAt": "2026-05-01T06:00:00.000Z",
+        "deletedAt": null
+      }
+    ],
+    "projectSkills": [
+      {
+        "id": "psk-1",
+        "projectId": "pr-1",
+        "skillId": "sk-2",
+        "createdAt": "2026-05-01T06:05:00.000Z",
+        "updatedAt": "2026-05-01T06:05:00.000Z",
+        "deletedAt": null
+      }
+    ],
+    "projectTasks": [
+      {
+        "id": "pt-1",
+        "projectId": "pr-1",
+        "title": "Cable the rack",
+        "status": "done",
+        "createdAt": "2026-05-01T06:10:00.000Z",
+        "updatedAt": "2026-05-02T09:00:00.000Z",
+        "deletedAt": null
+      },
+      {
+        "id": "pt-2",
+        "projectId": "pr-1",
+        "title": "Configure OSPF",
+        "status": "todo",
+        "createdAt": "2026-05-01T06:10:00.000Z",
+        "updatedAt": "2026-05-01T06:10:00.000Z",
+        "deletedAt": null
+      }
+    ],
+    "missions": [
+      {
+        "id": "mis-done",
+        "title": "Subnetting drill",
+        "description": "Twenty questions",
+        "categoryId": "cat-mission",
+        "skillId": "sk-1",
+        "templateId": null,
+        "scheduledDate": "2026-05-06",
+        "status": "completed",
+        "priority": "high",
+        "estimateMin": 30,
+        "actualMin": 35,
+        "completionNotes": "Missed two on /26 splits",
+        "completedAt": "2026-05-06T13:20:00.000Z",
+        "createdAt": "2026-05-05T04:00:00.000Z",
+        "updatedAt": "2026-05-06T13:20:00.000Z",
+        "deletedAt": null
+      },
+      {
+        "id": "mis-planned",
+        "title": "Read OSPF chapter",
+        "description": "",
+        "categoryId": "cat-mission",
+        "skillId": "sk-2",
+        "templateId": "tpl-1",
+        "scheduledDate": "2026-06-02",
+        "status": "planned",
+        "priority": "medium",
+        "estimateMin": 45,
+        "actualMin": 0,
+        "completionNotes": "",
+        "completedAt": null,
+        "createdAt": "2026-06-01T04:00:00.000Z",
+        "updatedAt": "2026-06-01T04:00:00.000Z",
+        "deletedAt": null
+      },
+      {
+        "id": "mis-trashed",
+        "title": "Duplicate drill",
+        "description": "",
+        "categoryId": null,
+        "skillId": null,
+        "templateId": null,
+        "scheduledDate": "2026-05-07",
+        "status": "planned",
+        "priority": "low",
+        "estimateMin": 15,
+        "actualMin": 0,
+        "completionNotes": "",
+        "completedAt": null,
+        "createdAt": "2026-05-07T05:00:00.000Z",
+        "updatedAt": "2026-06-01T09:00:00.000Z",
+        "deletedAt": "2026-06-01T09:00:00.000Z"
+      }
+    ],
+    "missionTemplates": [
+      {
+        "id": "tpl-1",
+        "title": "Read a chapter",
+        "categoryId": "cat-mission",
+        "priority": "medium",
+        "estimateMin": 45,
+        "recurrenceRule": "weekdays",
+        "active": true,
+        "createdAt": "2026-05-01T05:00:00.000Z",
+        "updatedAt": "2026-05-01T05:00:00.000Z",
+        "deletedAt": null
+      }
+    ],
+    "studySessions": [
+      {
+        "id": "ss-1",
+        "skillId": "sk-1",
+        "missionId": "mis-done",
+        "startTime": "2026-05-06T13:00:00.000Z",
+        "endTime": "2026-05-06T13:35:00.000Z",
+        "durationSec": 2100,
+        "notes": "",
+        "createdAt": "2026-05-06T13:35:00.000Z",
+        "updatedAt": "2026-05-06T13:35:00.000Z",
+        "deletedAt": null
+      }
+    ],
+    "habits": [
+      {
+        "id": "hb-1",
+        "name": "Reading",
+        "unit": "minutes",
+        "targetPerWeek": 5,
+        "createdAt": "2026-04-03T04:00:00.000Z",
+        "updatedAt": "2026-04-03T04:00:00.000Z",
+        "deletedAt": null
+      }
+    ],
+    "habitLogs": [
+      {
+        "id": "hl-1",
+        "habitId": "hb-1",
+        "date": "2026-05-05",
+        "amount": 25,
+        "notes": "",
+        "createdAt": "2026-05-05T20:00:00.000Z",
+        "updatedAt": "2026-05-05T20:00:00.000Z",
+        "deletedAt": null
+      },
+      {
+        "id": "hl-2",
+        "habitId": "hb-1",
+        "date": "2026-05-06",
+        "amount": 40,
+        "notes": "",
+        "createdAt": "2026-05-06T20:00:00.000Z",
+        "updatedAt": "2026-05-06T20:00:00.000Z",
+        "deletedAt": null
+      }
+    ]
+  }
+}

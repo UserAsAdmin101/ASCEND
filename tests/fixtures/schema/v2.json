@@ -1,0 +1,100 @@
+{
+  "version": 2,
+  "note": "V0.4 added the Knowledge base: resources, notes, links and reading lists. Delta on top of v1.",
+  "tables": {
+    "resources": [
+      {
+        "id": "res-1",
+        "title": "Computer Networking: A Top-Down Approach",
+        "description": "Kurose and Ross",
+        "type": "book",
+        "url": "",
+        "categoryId": null,
+        "difficulty": "intermediate",
+        "status": "in_progress",
+        "rating": 4,
+        "bookmarked": true,
+        "progressPct": 35,
+        "createdAt": "2026-05-02T06:00:00.000Z",
+        "updatedAt": "2026-05-20T06:00:00.000Z",
+        "deletedAt": null
+      },
+      {
+        "id": "res-2",
+        "title": "Subnetting cheat sheet",
+        "description": "",
+        "type": "pdf",
+        "url": "https://example.invalid/subnets.pdf",
+        "categoryId": null,
+        "difficulty": "beginner",
+        "status": "completed",
+        "rating": 5,
+        "bookmarked": false,
+        "progressPct": 100,
+        "createdAt": "2026-05-03T06:00:00.000Z",
+        "updatedAt": "2026-05-18T06:00:00.000Z",
+        "deletedAt": null
+      }
+    ],
+    "resourceNotes": [
+      {
+        "id": "rn-1",
+        "resourceId": "res-1",
+        "content": "Chapter 4 covers the network layer.",
+        "createdAt": "2026-05-20T06:00:00.000Z",
+        "updatedAt": "2026-05-20T06:00:00.000Z",
+        "deletedAt": null
+      }
+    ],
+    "resourceSkills": [
+      {
+        "id": "rsk-1",
+        "resourceId": "res-1",
+        "skillId": "sk-2",
+        "createdAt": "2026-05-02T06:10:00.000Z",
+        "updatedAt": "2026-05-02T06:10:00.000Z",
+        "deletedAt": null
+      }
+    ],
+    "resourceMilestones": [
+      {
+        "id": "rm-1",
+        "resourceId": "res-2",
+        "milestoneId": "ms-1",
+        "createdAt": "2026-05-03T06:10:00.000Z",
+        "updatedAt": "2026-05-03T06:10:00.000Z",
+        "deletedAt": null
+      }
+    ],
+    "readingLists": [
+      {
+        "id": "rl-1",
+        "name": "Q2 reading",
+        "description": "Before the exam",
+        "createdAt": "2026-05-04T06:00:00.000Z",
+        "updatedAt": "2026-05-04T06:00:00.000Z",
+        "deletedAt": null
+      }
+    ],
+    "readingListItems": [
+      {
+        "id": "rli-1",
+        "listId": "rl-1",
+        "resourceId": "res-1",
+        "position": 0,
+        "createdAt": "2026-05-04T06:05:00.000Z",
+        "updatedAt": "2026-05-04T06:05:00.000Z",
+        "deletedAt": null
+      },
+      {
+        "id": "rli-2",
+        "listId": "rl-1",
+        "resourceId": "res-2",
+        "position": 1,
+        "createdAt": "2026-05-04T06:05:00.000Z",
+        "updatedAt": "2026-05-04T06:05:00.000Z",
+        "deletedAt": null
+      }
+    ]
+  }
+}

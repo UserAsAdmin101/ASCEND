@@ -1,0 +1,32 @@
+{
+  "version": 4,
+  "note": "V0.6 added the Journal. Delta on top of v3; no field changes anywhere, so this is also today's schema.",
+  "tables": {
+    "journalEntries": [
+      {
+        "id": "je-1",
+        "date": "2026-05-31",
+        "type": "monthly",
+        "title": "May review",
+        "content": "Finished the subnetting milestone and started the OSPF lab.",
+        "prompts": { "win": "Passed the practice exam above 80%" },
+        "tags": ["achievement", "lesson"],
+        "createdAt": "2026-05-31T18:00:00.000Z",
+        "updatedAt": "2026-05-31T18:00:00.000Z",
+        "deletedAt": null
+      },
+      {
+        "id": "je-2",
+        "date": "2026-06-01",
+        "type": "daily",
+        "title": "",
+        "content": "Short session on OSPF neighbours.",
+        "prompts": {},
+        "tags": ["challenge"],
+        "createdAt": "2026-06-01T19:00:00.000Z",
+        "updatedAt": "2026-06-01T19:00:00.000Z",
+        "deletedAt": null
+      }
+    ]
+  }
+}
