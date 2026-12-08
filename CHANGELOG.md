@@ -16,6 +16,9 @@
 - Settings → Storage now reports whether the browser **actually granted** persistent storage, with a re-check button, and explains that the browser decides by itself and may still refuse.
 - Tests: encrypted round trip, no readable records in the file, wrong password, one flipped character, truncated file, edited header, unsupported iteration counts, non-envelope input, plaintext validation refusing a sealed file, an encrypted backup from an older schema restoring, a refused file leaving data untouched, and a short password being refused. 146 passing in total.
 
+### Changed
+- **Backup reminder fixes** (0.6.1 follow-up, seen in the release APK). The banner stacked its icon, sentence and buttons on one wrapping row, and `flex-1 min-w-0` let the sentence shrink until it was one word per line on a phone; the text now takes the row and the buttons sit below it on narrow screens, going back inline from `sm`. The record count added up every Dexie table, so settings and the 40 seeded categories made a fresh install with one mission claim "50 records"; `countRecords` in `src/database/records.ts` now counts soft-delete rows except `settings` and `categories`, and both the banner and `recordBackupMade` use it, so the threshold compares like with like. A new test counts a settings row, two categories and one mission and expects 0 before the mission and 1 after, both in the counter and in what a backup records. The never-backed-up sentence now agrees with the count, because the honest number made "1 records … removes them" visible.
+
 ## 0.6.0 - Analytics and Journal
 
 ### Added

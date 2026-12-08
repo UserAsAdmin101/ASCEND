@@ -72,7 +72,8 @@ export function nextSnoozeEnd(now: Date, days = SNOOZE_DAYS): string {
 /** The sentence the banner shows, kept here so it can be tested as text. */
 export function reminderMessage(decision: Extract<ReminderDecision, { show: true }>): string {
   if (decision.never) {
-    return `You have not backed up yet. ${decision.newRecords} records live only in this browser, and clearing site data removes them.`
+    const single = decision.newRecords === 1
+    return `You have not backed up yet. ${decision.newRecords} ${single ? 'record lives' : 'records live'} only in this browser, and clearing site data removes ${single ? 'it' : 'them'}.`
   }
   const days = decision.daysSinceBackup === 1 ? 'day' : 'days'
   const records =

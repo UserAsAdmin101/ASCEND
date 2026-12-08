@@ -1,7 +1,8 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { AscendDB } from '../../src/database/db'
+import { countRecords } from '../../src/database/records'
 import { createRepos } from '../../src/database/repositories'
-import { getSetting } from '../../src/database/settings'
+import { getSetting, setSetting } from '../../src/database/settings'
 import { recordBackupMade } from '../../src/services/backup/backup'
 import {
   QUIET_FIRST_DAYS,
@@ -123,6 +124,9 @@ describe('backup reminder rules', () => {
     expect(reminderMessage({ show: true, never: true, daysSinceBackup: 36, newRecords: 20 })).toMatch(
       /have not backed up yet\. 20 records live only in this browser/,
     )
+    expect(reminderMessage({ show: true, never: true, daysSinceBackup: 36, newRecords: 1 })).toBe(
+      'You have not backed up yet. 1 record lives only in this browser, and clearing site data removes it.',
+    )
     expect(reminderMessage({ show: true, never: false, daysSinceBackup: 1, newRecords: 0 })).toBe(
       'Your last backup was 1 day ago.',
     )
@@ -160,6 +164,34 @@ describe('recording a backup', () => {
     await recordBackupMade(db)
 
     expect(await getSetting<string | null>(db, 'lastBackupAt', null)).toMatch(/^\d{4}-\d{2}-\d{2}T/)
+    expect(await getSetting<number>(db, 'recordsAtLastBackup', 0)).toBe(1)
+  })
+
+  it('counts the records you made, not settings or the seeded category lists', async () => {
+    const repos = createRepos(db)
+    await setSetting(db, 'theme', 'dark')
+    await repos.categories.create({ name: 'Networking', type: 'mission' })
+    await repos.categories.create({ name: 'Food', type: 'expense' })
+    // A fresh install with nothing typed in has nothing at risk.
+    expect(await countRecords(db)).toBe(0)
+
+    await repos.missions.create({
+      title: 'Subnetting drill',
+      description: '',
+      categoryId: null,
+      skillId: null,
+      templateId: null,
+      scheduledDate: '2026-11-16',
+      status: 'planned',
+      priority: 'medium',
+      estimateMin: 30,
+      actualMin: 0,
+      completionNotes: '',
+      completedAt: null,
+    })
+
+    expect(await countRecords(db)).toBe(1)
+    await recordBackupMade(db)
     expect(await getSetting<number>(db, 'recordsAtLastBackup', 0)).toBe(1)
   })
 })

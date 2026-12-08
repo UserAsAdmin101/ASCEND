@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import type { AscendDB } from '../../database/db'
 import { SCHEMA_VERSION } from '../../database/migrations'
+import { countRecords } from '../../database/records'
 import { setSetting } from '../../database/settings'
 import { isNativeApp } from '../../lib/platform'
 import type { EncryptedBackupFile } from './encryption'
@@ -183,8 +184,7 @@ export async function downloadBackup(backup: BackupFile | EncryptedBackupFile): 
 }
 
 export async function recordBackupMade(database: AscendDB): Promise<void> {
-  let records = 0
-  for (const table of database.tables) records += await table.count()
+  const records = await countRecords(database)
   await setSetting(database, 'lastBackupAt', new Date().toISOString())
   // Read later by the backup reminder (A20): the count when this backup was taken.
   await setSetting(database, 'recordsAtLastBackup', records)

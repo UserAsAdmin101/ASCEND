@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from 'react-router'
 import { Archive } from 'lucide-react'
 import { Button } from '../ui/Button'
 import { db } from '../../database/db'
+import { countRecords } from '../../database/records'
 import { useSetting } from '../../hooks/useSetting'
 import { backupReminder, nextSnoozeEnd, reminderMessage } from '../../services/backup/reminder'
 
@@ -22,11 +23,7 @@ export function BackupNudge() {
 
   // Counting is cheap in IndexedDB but not free, so it happens once per mount and after each backup.
   useEffect(() => {
-    void (async () => {
-      let total = 0
-      for (const table of db.tables) total += await table.count()
-      setRecords(total)
-    })()
+    void countRecords(db).then(setRecords)
   }, [lastBackupAt])
 
   if (records === null || pathname === '/settings/backup') return null
@@ -44,11 +41,13 @@ export function BackupNudge() {
   return (
     <aside
       aria-label="Backup reminder"
-      className="mb-6 flex flex-wrap items-center gap-x-4 gap-y-3 border border-line bg-surface p-4"
+      className="mb-6 flex flex-col gap-3 border border-line bg-surface p-4 sm:flex-row sm:items-center sm:gap-x-4"
     >
-      <Archive size={18} aria-hidden className="shrink-0 text-accent-text" />
-      <p className="min-w-0 flex-1 text-sm">{reminderMessage(decision)}</p>
-      <div className="flex flex-wrap gap-2">
+      <div className="flex min-w-0 flex-1 items-start gap-3 sm:items-center">
+        <Archive size={18} aria-hidden className="mt-0.5 shrink-0 text-accent-text sm:mt-0" />
+        <p className="text-sm">{reminderMessage(decision)}</p>
+      </div>
+      <div className="flex flex-wrap gap-2 sm:shrink-0">
         <Button variant="primary" onClick={() => navigate('/settings/backup')}>
           Back up now
         </Button>
