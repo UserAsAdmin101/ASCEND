@@ -38,8 +38,8 @@ android {
         // Raise versionCode for every APK handed out: Android refuses a build whose
         // code is not higher than the installed one. Keep versionName in step with
         // package.json's version; docs/ANDROID.md has the rule.
-        versionCode 1
-        versionName "0.6.0"
+        versionCode 2
+        versionName "0.6.1"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
