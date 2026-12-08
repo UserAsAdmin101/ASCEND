@@ -5,6 +5,7 @@ import { Card, CardHeader } from '../../components/ui/Card'
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
 import { db } from '../../database/db'
 import { useSetting } from '../../hooks/useSetting'
+import { platformVerb } from '../../lib/platform'
 import {
   createBackup,
   downloadBackup,
@@ -44,9 +45,9 @@ export function BackupSettings() {
     const backup = await createBackup(db)
 
     if (!encryptOn) {
-      downloadBackup(backup)
+      await downloadBackup(backup)
       await recordBackupMade(db)
-      setMessage('Backup downloaded. It is not encrypted, so store it somewhere only you can read it.')
+      setMessage('Backup saved. It is not encrypted, so store it somewhere only you can read it.')
       return
     }
 
@@ -60,7 +61,7 @@ export function BackupSettings() {
     }
 
     try {
-      downloadBackup(await encryptBackup(backup, password))
+      await downloadBackup(await encryptBackup(backup, password))
     } catch (error) {
       setPasswordError(
         error instanceof BackupCryptoError
@@ -73,7 +74,7 @@ export function BackupSettings() {
     setPassword('')
     setConfirm('')
     setMessage(
-      'Encrypted backup downloaded. Keep the password: without it this file cannot be opened, and there is no reset.',
+      'Encrypted backup saved. Keep the password: without it this file cannot be opened, and there is no reset.',
     )
   }
 
@@ -146,7 +147,7 @@ export function BackupSettings() {
     if (!pending) return
     setSafetyError('')
     try {
-      downloadBackup(await encryptBackup(await createBackup(db), safetyPassword))
+      await downloadBackup(await encryptBackup(await createBackup(db), safetyPassword))
     } catch (error) {
       setSafetyError(
         error instanceof BackupCryptoError
@@ -159,7 +160,7 @@ export function BackupSettings() {
     await restoreBackup(db, pending)
     setPending(null)
     setSafetyPassword('')
-    setMessage('Backup restored. A copy of your previous data was downloaded first, protected by that password.')
+    setMessage('Backup restored. A copy of your previous data was saved first, protected by that password.')
     setConfirmOpen(false)
   }
 
@@ -168,8 +169,8 @@ export function BackupSettings() {
       <Card>
         <CardHeader title="Create a backup" />
         <p className="mb-4 text-muted">
-          Downloads all your data as one JSON file, including items in Trash. Your data is stored only in this browser,
-          so keep copies somewhere else too.
+          Saves all your data as one JSON file, including items in Trash. Your data is stored only on this device, so
+          keep copies somewhere else too.
           {lastBackupAt
             ? ` Last backup: ${new Date(lastBackupAt).toLocaleString()}.`
             : ' You have not made a backup yet.'}
@@ -235,7 +236,7 @@ export function BackupSettings() {
         ) : null}
 
         <Button variant="primary" onClick={() => void exportNow()}>
-          <Download size={16} aria-hidden /> {encryptOn ? 'Download encrypted backup' : 'Download backup'}
+          <Download size={16} aria-hidden /> {platformVerb()} {encryptOn ? 'encrypted backup' : 'backup'}
         </Button>
       </Card>
 

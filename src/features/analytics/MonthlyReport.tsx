@@ -82,7 +82,7 @@ export function MonthlyReport() {
         </Button>
       </div>
 
-      <div className="grid grid-cols-12 gap-x-12">
+      <div className="grid grid-cols-12 gap-y-4 gap-x-0 lg:gap-y-0 lg:gap-x-12">
         <section
           className="panel col-span-12 lg:col-span-6 [border-top-color:var(--c-fg)]"
           aria-label="Learning and missions"

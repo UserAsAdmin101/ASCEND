@@ -6,6 +6,8 @@
  * outliving a schema migration.
  */
 
+import { isNativeApp } from '../lib/platform'
+
 type Listener = () => void
 
 const listeners = new Set<Listener>()
@@ -30,6 +32,9 @@ function announce(worker: ServiceWorker): void {
 
 /** Only called from `main.tsx`, after the first render. Development has no worker. */
 export async function registerServiceWorker(): Promise<void> {
+  // Inside the Android app the shell ships with the APK, so a service worker has
+  // nothing to update: the store install is the update (plan task A26).
+  if (isNativeApp()) return
   if (!import.meta.env.PROD || !('serviceWorker' in navigator)) return
 
   const registration = await navigator.serviceWorker.register('/sw.js', { scope: '/' })

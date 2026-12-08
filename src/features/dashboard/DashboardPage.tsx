@@ -82,7 +82,7 @@ export function DashboardPage() {
       {data ? (
         <>
           <FieldBand density={wk.ratio} bursts={earlier} caption={caption} />
-          <div className="grid grid-cols-12 gap-x-12">
+          <div className="grid grid-cols-12 gap-y-4 gap-x-0 lg:gap-y-0 lg:gap-x-12">
             {visible.map((card, i) => {
               const meta = CARD_META[card.id as CardId]
               return (

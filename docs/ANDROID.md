@@ -1,0 +1,92 @@
+# The Android app
+
+ASCEND also ships as a sideloaded Android app. It is the same build as the web
+app, packaged with [Capacitor](https://capacitorjs.com): the APK contains the
+`dist/` output and runs it in the device's own WebView, from `https://localhost`.
+Nothing is fetched from the Vercel deployment, so the deployment's login gate
+plays no part. Access is "whoever has the APK", and the data stays in that
+phone's IndexedDB.
+
+- `capacitor.config.ts` — app id, name, `webDir: 'dist'`
+- `android/` — the native project (committed; build output is ignored)
+- `src/lib/platform.ts` — `isNativeApp()`, the only platform branch in the app
+- `src/services/backup/nativeExport.ts` — the share-sheet export
+- `scripts/generate-android-icons.mjs` — launcher, adaptive icon and splashes
+
+## What the app does differently from the browser
+
+|                | Web                       | Android app                                                                 |
+| -------------- | ------------------------- | --------------------------------------------------------------------------- |
+| Service worker | registered, update prompt | **not registered**: the APK ships the shell, a new version is a new install |
+| Backup export  | browser download          | written to the app cache, handed to the **share sheet** (Files, Drive, …)   |
+| Backup import  | file picker               | file picker, same code                                                      |
+| Back button    | browser history           | hardware/gesture back goes back in the router, then exits the app           |
+| Deletion       | clearing site data        | uninstalling the app deletes its data; keep a backup                        |
+
+Both installs keep their **own** database. Moving data between the phone and a
+computer is the encrypted backup: Settings → Backup and restore → Save, then
+restore it on the other device.
+
+## What to install to build the APK
+
+This machine has `adb`, but no JDK and no Android SDK, so Gradle cannot run yet.
+Android Studio is the shortest path because it brings the SDK manager, an
+emulator and a JDK 21 together.
+
+1. **JDK 21** (required by Capacitor 9 / AGP 8). Android Studio bundles JBR 21;
+   standalone, run `winget install --id Microsoft.OpenJDK.21` and set `JAVA_HOME`
+   to that install.
+2. **Android SDK** — either `winget install --id Google.AndroidStudio` and use its
+   SDK Manager, or the command-line tools, then:
+
+       sdkmanager "platform-tools" "platforms;android-37" "build-tools;37.0.0"
+       sdkmanager --licenses
+
+   The project's `android/variables.gradle` asks for `compileSdk 37`,
+   `targetSdk 37`, `minSdk 26` (Android 8). Gradle itself is not installed
+   separately: `android/gradlew.bat` downloads the wrapper's version.
+
+3. Point the build at the SDK — either `ANDROID_HOME`, or a file
+   `android/local.properties` containing:
+
+       sdk.dir=C\:\\Users\\<you>\\AppData\\Local\\Android\\Sdk
+
+## Build and install
+
+    pnpm install
+    pnpm android:sync      # pnpm build + cap sync android
+    pnpm android:build     # ... + gradlew assembleDebug
+    adb install -r android/app/build/outputs/apk/debug/app-debug.apk
+
+`pnpm android:open` opens the project in Android Studio instead, where you can
+pick a device and press Run. Any web change needs `pnpm android:sync` (or
+Android Studio's Run, which syncs) before it appears in the app.
+
+The debug APK is signed with the local debug key and installs on any device with
+"Install unknown apps" allowed. That is all a personal sideload needs. A release
+build for other people needs your own keystore:
+
+    keytool -genkeypair -v -keystore ascend-release.jks -alias ascend \
+      -keyalg RSA -keysize 4096 -validity 10000
+
+then `android/keystore.properties` (ignored by git) with `storeFile`,
+`storePassword`, `keyAlias`, `keyPassword`, and a `signingConfigs.release` block
+in `android/app/build.gradle` used by `buildTypes.release`. Keep the keystore:
+an app signed with a different key cannot update an installed one.
+
+## Before the first install
+
+- The application id is `app.ascend.desktop` (in `capacitor.config.ts` and
+  `android/app/build.gradle`). Change it before you install if you mind the name;
+  afterwards it is the app's identity and cannot change without a reinstall.
+- App version: `android/app/build.gradle` sets `versionName "0.6.0"` and
+  `versionCode 1`. Raise `versionCode` for every APK you hand out, or Android
+  refuses the update.
+- `android:allowBackup` is `false`, so Google's own backup never lifts the
+  database off the device. ASCEND's encrypted backup is the way to move it.
+
+## What was not verified here
+
+The APK has not been built or run: the machine has no JDK or SDK yet. The web
+build, the native-mode branches and the icon generator were checked; a device
+install, the share sheet and the back button still need one run on a phone.

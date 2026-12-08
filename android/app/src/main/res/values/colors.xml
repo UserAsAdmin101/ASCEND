@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The Capacitor template's styles.xml refers to these; without them the
+         resource merge fails. Ink ground, signal orange accent. -->
+    <color name="colorPrimary">#181611</color>
+    <color name="colorPrimaryDark">#000000</color>
+    <color name="colorAccent">#FF4D00</color>
+</resources>

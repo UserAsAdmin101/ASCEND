@@ -2,7 +2,9 @@ import { z } from 'zod'
 import type { AscendDB } from '../../database/db'
 import { SCHEMA_VERSION } from '../../database/migrations'
 import { setSetting } from '../../database/settings'
+import { isNativeApp } from '../../lib/platform'
 import type { EncryptedBackupFile } from './encryption'
+import { shareBackupFile } from './nativeExport'
 
 export const BACKUP_FORMAT = 'ascend-backup'
 export const BACKUP_FORMAT_VERSION = 1
@@ -151,12 +153,24 @@ export function backupFileName(date = new Date(), encrypted = false): string {
   return `ascend-backup-${date.getFullYear()}-${p(date.getMonth() + 1)}-${p(date.getDate())}-${p(date.getHours())}${p(date.getMinutes())}${suffix}.json`
 }
 
-export function downloadBackup(backup: BackupFile | EncryptedBackupFile): void {
-  const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' })
+/**
+ * The file leaves through the browser's download manager on the web and through
+ * the Android share sheet inside the app (plan task A26).
+ */
+export async function downloadBackup(backup: BackupFile | EncryptedBackupFile): Promise<void> {
+  const json = JSON.stringify(backup, null, 2)
+  const fileName = backupFileName(new Date(), backup.encrypted === true)
+
+  if (isNativeApp()) {
+    await shareBackupFile(fileName, json)
+    return
+  }
+
+  const blob = new Blob([json], { type: 'application/json' })
   const url = URL.createObjectURL(blob)
   const a = document.createElement('a')
   a.href = url
-  a.download = backupFileName(new Date(), backup.encrypted === true)
+  a.download = fileName
   a.click()
   URL.revokeObjectURL(url)
 }

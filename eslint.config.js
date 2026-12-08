@@ -47,7 +47,18 @@ const plugins = { 'react-hooks': reactHooks, 'react-refresh': reactRefresh }
 const babelOptions = { requireConfigFile: false }
 
 export default [
-  { ignores: ['dist', 'coverage', 'node_modules'] },
+  {
+    // The Android project holds a copy of the web build (cap sync) and Gradle output.
+    ignores: [
+      'dist',
+      'coverage',
+      'node_modules',
+      'android/app/src/main/assets/public',
+      'android/.gradle',
+      'android/build',
+      'android/app/build',
+    ],
+  },
   js.configs.recommended,
   {
     files: ['**/*.ts'],

@@ -11,6 +11,8 @@ Requires Node 22 LTS and pnpm.
     pnpm test         # unit + integration tests (Vitest, fake-indexeddb)
     pnpm typecheck
     pnpm build && pnpm preview   # also serves the installable app and its service worker
+    pnpm android:sync            # copy the build into the Android project
+    pnpm android:build           # ...and build a debug APK (needs a JDK and the SDK, see docs/ANDROID.md)
 
 ## Rules the code follows
 
@@ -20,6 +22,7 @@ Requires Node 22 LTS and pnpm.
 - **Money is integer paise.** Quantities are micro-units, unit prices are 1e-4 rupees, products use BigInt (`src/lib/money.ts`).
 - **Dates.** Business dates are `YYYY-MM-DD` local strings in the chosen timezone; audit fields are UTC ISO timestamps.
 - **Records live in Dexie, not Zustand.** Zustand only holds transient UI state.
+- **It also installs as an Android app.** The same build is packaged with Capacitor and sideloaded as an APK; it loads nothing from the deployment, keeps its own database on the phone, and moves data with the encrypted backup. No service worker inside the app, and backups leave through the share sheet. `docs/ANDROID.md` has the toolchain and build steps.
 - **It installs and runs offline.** A manifest and a service worker ship in the build only (`pnpm dev` has no worker). Navigations are network-first so a deploy is picked up, fingerprinted assets are cache-first, and a new worker waits until you click Reload. Every cache name carries the build id, so an old shell is deleted on activate. Startup refuses to run a shell that is older than the database, rather than opening it with Dexie.
 - **Backups can be encrypted.** Settings → Backup and restore seals the JSON with AES-256-GCM under a password-derived key (PBKDF2-SHA-256, 600 000 iterations). The password is never stored; a lost password means a lost backup. The database itself is still not encrypted at rest.
 

@@ -49,7 +49,7 @@ export function OverviewTab() {
   const activeGoals = goals.filter((g) => g.deletedAt === null).slice(0, 3)
 
   return (
-    <div className="grid grid-cols-12 gap-x-12">
+    <div className="grid grid-cols-12 gap-y-4 gap-x-0 lg:gap-y-0 lg:gap-x-12">
       <section className="panel col-span-12 lg:col-span-7 [border-top-color:var(--c-fg)]" aria-label="Net worth">
         <h2 className="label">Net worth · today</h2>
         <p className="hero-num !text-[clamp(52px,6.4vw,92px)]">{formatINRWhole(nw.netWorth)}</p>

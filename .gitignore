@@ -7,3 +7,11 @@ blob-report
 .DS_Store
 .freebuff
 .cloud-attachments
+
+# Capacitor: the Android project is committed, its build output and signing keys are not
+android/.gradle
+android/build
+android/app/build
+android/local.properties
+*.jks
+*.keystore

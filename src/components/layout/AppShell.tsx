@@ -3,6 +3,7 @@ import { Outlet, useLocation, useNavigate } from 'react-router'
 import { BackupNudge } from './BackupNudge'
 import { ParticleField } from '../particles/ParticleField'
 import { useUi } from '../../stores/ui'
+import { isNativeApp } from '../../lib/platform'
 import { Toaster } from '../ui/Toaster'
 import { NAV_ITEMS } from './nav'
 import { Sidebar } from './Sidebar'
@@ -42,6 +43,7 @@ export function AppShell() {
   const navigate = useNavigate()
   const { pathname } = useLocation()
   const [raised, setRaised] = useState(false)
+  const [menuOpen, setMenuOpen] = useState(false)
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -66,6 +68,21 @@ export function AppShell() {
     return () => window.removeEventListener('keydown', onKey)
   }, [openSearch, openQuickAdd, openShortcuts, navigate])
 
+  // In the Android app the back button is the only way out of a route.
+  useEffect(() => {
+    if (!isNativeApp()) return
+    let remove: (() => void) | undefined
+    void (async () => {
+      const { App: CapacitorApp } = await import('@capacitor/app')
+      const listener = await CapacitorApp.addListener('backButton', ({ canGoBack }) => {
+        if (canGoBack) navigate(-1)
+        else void CapacitorApp.exitApp()
+      })
+      remove = () => void listener.remove()
+    })()
+    return () => remove?.()
+  }, [navigate])
+
   return (
     <div className="isolate flex h-full">
       <div
@@ -84,16 +101,19 @@ export function AppShell() {
       >
         Skip to content
       </a>
-      <Sidebar />
+      <Sidebar open={menuOpen} onClose={() => setMenuOpen(false)} />
       <div className="relative z-10 flex min-w-0 flex-1 flex-col">
-        <Topbar raised={raised} />
+        <Topbar raised={raised} onOpenMenu={() => setMenuOpen(true)} />
         <main
           id="main"
           tabIndex={-1}
           className="flex-1 overflow-y-auto outline-none"
           onScroll={(e) => setRaised(e.currentTarget.scrollTop > 4)}
         >
-          <div key={pathname.split('/')[1]} className="view rise mx-auto w-full max-w-[1460px] px-9 pb-[90px] pt-7">
+          <div
+            key={pathname.split('/')[1]}
+            className="view rise mx-auto w-full max-w-[1460px] px-4 pb-24 pt-5 sm:px-6 lg:px-9 lg:pb-[90px] lg:pt-7"
+          >
             <BackupNudge />
             <Suspense fallback={<RouteFallback />}>
               <Outlet />
