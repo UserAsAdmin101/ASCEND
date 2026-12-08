@@ -1,9 +1,9 @@
-import { Suspense, lazy, useEffect, useState } from 'react'
+import { Suspense, lazy, useEffect, useRef, useState } from 'react'
 import { Outlet, useLocation, useNavigate } from 'react-router'
 import { BackupNudge } from './BackupNudge'
 import { ParticleField } from '../particles/ParticleField'
 import { useUi } from '../../stores/ui'
-import { isNativeApp } from '../../lib/platform'
+import { backAction, isNativeApp } from '../../lib/platform'
 import { Toaster } from '../ui/Toaster'
 import { NAV_ITEMS } from './nav'
 import { Sidebar } from './Sidebar'
@@ -44,6 +44,11 @@ export function AppShell() {
   const { pathname } = useLocation()
   const [raised, setRaised] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
+  // The listener is registered once, so it reads the drawer state through a ref.
+  const menuOpenRef = useRef(menuOpen)
+  useEffect(() => {
+    menuOpenRef.current = menuOpen
+  }, [menuOpen])
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -75,8 +80,16 @@ export function AppShell() {
     void (async () => {
       const { App: CapacitorApp } = await import('@capacitor/app')
       const listener = await CapacitorApp.addListener('backButton', ({ canGoBack }) => {
-        if (canGoBack) navigate(-1)
-        else void CapacitorApp.exitApp()
+        switch (backAction({ menuOpen: menuOpenRef.current, canGoBack })) {
+          case 'close-menu':
+            setMenuOpen(false)
+            break
+          case 'go-back':
+            navigate(-1)
+            break
+          default:
+            void CapacitorApp.exitApp()
+        }
       })
       remove = () => void listener.remove()
     })()

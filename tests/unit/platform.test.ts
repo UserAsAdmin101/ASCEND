@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest'
-import { isNativeApp, platformVerb } from '../../src/lib/platform'
+import { backAction, isNativeApp, platformVerb } from '../../src/lib/platform'
 
 function setCapacitor(value: unknown) {
   Object.defineProperty(globalThis, 'Capacitor', { value, configurable: true, writable: true })
@@ -29,5 +29,20 @@ describe('platform detection', () => {
   it('survives a bridge without isNativePlatform', () => {
     setCapacitor({})
     expect(isNativeApp()).toBe(false)
+  })
+})
+
+describe('the Android back button', () => {
+  it('closes the open drawer first', () => {
+    expect(backAction({ menuOpen: true, canGoBack: true })).toBe('close-menu')
+    expect(backAction({ menuOpen: true, canGoBack: false })).toBe('close-menu')
+  })
+
+  it('goes back a page when the drawer is closed', () => {
+    expect(backAction({ menuOpen: false, canGoBack: true })).toBe('go-back')
+  })
+
+  it('exits the app at a root page', () => {
+    expect(backAction({ menuOpen: false, canGoBack: false })).toBe('exit')
   })
 })

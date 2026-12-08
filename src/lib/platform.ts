@@ -15,3 +15,12 @@ export function isNativeApp(): boolean {
 export function platformVerb(): 'Save' | 'Download' {
   return isNativeApp() ? 'Save' : 'Download'
 }
+
+/**
+ * What the Android back button should do. The drawer is not a history entry, so
+ * without this the button would leave the app while the menu was still open.
+ */
+export function backAction(state: { menuOpen: boolean; canGoBack: boolean }): 'close-menu' | 'go-back' | 'exit' {
+  if (state.menuOpen) return 'close-menu'
+  return state.canGoBack ? 'go-back' : 'exit'
+}

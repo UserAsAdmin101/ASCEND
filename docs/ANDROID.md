@@ -20,7 +20,7 @@ phone's IndexedDB.
 | Service worker | registered, update prompt | **not registered**: the APK ships the shell, a new version is a new install |
 | Backup export | browser download | written to the app cache, handed to the **share sheet** (Files, Drive, …), and only counted when the target is named |
 | Backup import  | file picker               | file picker, same code                                                      |
-| Back button    | browser history           | hardware/gesture back goes back in the router, then exits the app           |
+| Back button    | browser history           | hardware/gesture back closes the menu drawer, then goes back in the router, then exits the app |
 | Deletion       | clearing site data        | uninstalling the app deletes its data; keep a backup                        |
 
 ### When a backup counts
@@ -73,8 +73,33 @@ because it brings the SDK manager, an emulator and a JDK 21 together.
     pnpm android:build     # ... + gradlew assembleDebug
     adb install -r android/app/build/outputs/apk/debug/app-debug.apk
 
-`pnpm android:open` opens the project in Android Studio instead, where you can
-pick a device and press Run. Any web change needs `pnpm android:sync` (or
+### From a fresh shell
+
+Two machine-level pieces have to be in place once per machine, or Gradle stops
+before it compiles anything:
+
+    # Git Bash. Already set as a user variable on this machine.
+    export JAVA_HOME="/c/Program Files/Microsoft/jdk-21.0.13.103-hotspot"
+
+    # Git Bash once: android/local.properties is gitignored. cygpath -m gives the
+    # forward-slash form this file needs.
+    printf 'sdk.dir=%s\n' "$(cygpath -m "$LOCALAPPDATA")/Android/Sdk" > android/local.properties
+
+A new PowerShell or Git Bash window inherits `JAVA_HOME` from the user
+environment, so with the one-time `setx JAVA_HOME "C:\Program Files\Microsoft\jdk-21.0.13.103-hotspot"`
+(or Settings → System → Advanced → Environment Variables) `pnpm android:build`
+runs without any prefix. `java` itself is not on `PATH`; only Gradle needs
+`JAVA_HOME`. `pnpm android:open` opens the project in Android Studio instead,
+where you can pick a device and press Run.
+
+Use Git Bash or cmd for these commands. A default PowerShell execution policy
+refuses `pnpm.ps1` ("running scripts is disabled on this system"); either allow
+local scripts for your user (`Set-ExecutionPolicy -Scope CurrentUser
+RemoteSigned`) or call `pnpm.cmd`.
+
+`pnpm android:build` runs the wrapper through `scripts/build-android.mjs`: a
+package script cannot `cd android && gradlew.bat` portably, because cmd does not
+search the current directory for commands here and sh cannot run a `.bat`. Any web change needs `pnpm android:sync` (or
 Android Studio's Run, which syncs) before it appears in the app.
 
 The debug APK is signed with the local debug key and installs on any device with
@@ -108,6 +133,10 @@ minutes after the first download, and `aapt dump badging` confirms
 adaptive launcher icon, and the current web bundle inside `assets/public`
 (including the share hand-off messages). `apksigner` confirms it is signed with
 the local Android Debug key, which is what a sideload needs.
+
+The back-button decision is a pure function (`backAction` in
+`src/lib/platform.ts`: drawer open → close it, otherwise history, otherwise
+exit), covered by unit tests; the listener that feeds it is native-only.
 
 It has **not been launched**: no phone and no emulator were attached. The share
 sheet, the hardware back button, the launch splash and the on-device reminder
