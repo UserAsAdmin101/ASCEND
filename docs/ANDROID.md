@@ -33,9 +33,14 @@ restore it on the other device.
 
 ## What to install to build the APK
 
-This machine has `adb`, but no JDK and no Android SDK, so Gradle cannot run yet.
-Android Studio is the shortest path because it brings the SDK manager, an
-emulator and a JDK 21 together.
+This machine now has what it needs: JDK 21 at
+`C:\Program Files\Microsoft\jdk-21.0.13.103-hotspot`, Android Studio's SDK at
+`%LOCALAPPDATA%\Android\Sdk`, and Gradle 9.8.2 through the wrapper. The SDK did
+not ship `platforms` or `build-tools`; Android Gradle Plugin fetched them on the
+first build, because `licenses/android-sdk-license` was already accepted.
+
+For a machine starting from nothing, Android Studio is the shortest path
+because it brings the SDK manager, an emulator and a JDK 21 together.
 
 1. **JDK 21** (required by Capacitor 9 / AGP 8). Android Studio bundles JBR 21;
    standalone, run `winget install --id Microsoft.OpenJDK.21` and set `JAVA_HOME`
@@ -54,6 +59,12 @@ emulator and a JDK 21 together.
    `android/local.properties` containing:
 
        sdk.dir=C\:\\Users\\<you>\\AppData\\Local\\Android\\Sdk
+
+   Forward slashes work too and are harder to get wrong in a shell
+   (`sdk.dir=C:/Users/<you>/AppData/Local/Android/Sdk`). Single backslashes are
+   read as escapes and end up as `C:Users<you>AppData…`, which fails with
+   `IOException: The filename, directory name, or volume label syntax is
+   incorrect`.
 
 ## Build and install
 
@@ -89,8 +100,16 @@ an app signed with a different key cannot update an installed one.
 - `android:allowBackup` is `false`, so Google's own backup never lifts the
   database off the device. ASCEND's encrypted backup is the way to move it.
 
-## What was not verified here
+## What was verified, and what was not
 
-The APK has not been built or run: the machine has no JDK or SDK yet. The web
-build, the native-mode branches and the icon generator were checked; a device
-install, the share sheet and the back button still need one run on a phone.
+The debug APK builds here: `./gradlew assembleDebug` finishes in about three
+minutes after the first download, and `aapt dump badging` confirms
+`app.ascend.desktop`, version 0.6.0 (code 1), `minSdk 26`, `targetSdk 37`, the
+adaptive launcher icon, and the current web bundle inside `assets/public`
+(including the share hand-off messages). `apksigner` confirms it is signed with
+the local Android Debug key, which is what a sideload needs.
+
+It has **not been launched**: no phone and no emulator were attached. The share
+sheet, the hardware back button, the launch splash and the on-device reminder
+are still unobserved, so `pnpm android:build` succeeding is not evidence that
+they behave — only that the app is packaged correctly.
