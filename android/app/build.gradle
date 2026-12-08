@@ -7,13 +7,25 @@ def junitVersion = rootProject.ext.junitVersion
 def androidxJunitVersion = rootProject.ext.androidxJunitVersion
 def androidxEspressoCoreVersion = rootProject.ext.androidxEspressoCoreVersion
 
+// Release signing. android/keystore.properties is gitignored: it holds the keystore
+// path and its passwords, and neither belongs in the repository. Without that file
+// debug builds still work; a release build comes out unsigned.
+def keystorePropertiesFile = rootProject.file('keystore.properties')
+def keystoreProperties = new Properties()
+def hasReleaseSigning = keystorePropertiesFile.exists()
+if (hasReleaseSigning) {
+    keystorePropertiesFile.withInputStream { keystoreProperties.load(it) }
+}
+
 android {
     namespace = "app.ascend.desktop"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
         applicationId "app.ascend.desktop"
         minSdkVersion rootProject.ext.minSdkVersion
-        // Raise versionCode for every APK handed out, or Android refuses the update.
+        // Raise versionCode for every APK handed out: Android refuses a build whose
+        // code is not higher than the installed one. Keep versionName in step with
+        // package.json's version; docs/ANDROID.md has the rule.
         versionCode 1
         versionName "0.6.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
@@ -23,10 +35,22 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    signingConfigs {
+        if (hasReleaseSigning) {
+            release {
+                // A relative storeFile resolves against android/, beside keystore.properties.
+                storeFile rootProject.file(keystoreProperties['storeFile'])
+                storePassword keystoreProperties['storePassword']
+                keyAlias keystoreProperties['keyAlias']
+                keyPassword keystoreProperties['keyPassword']
+            }
+        }
+    }
     buildTypes {
         release {
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            if (hasReleaseSigning) signingConfig signingConfigs.release
         }
     }
 }

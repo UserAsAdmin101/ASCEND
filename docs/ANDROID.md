@@ -102,17 +102,51 @@ package script cannot `cd android && gradlew.bat` portably, because cmd does not
 search the current directory for commands here and sh cannot run a `.bat`. Any web change needs `pnpm android:sync` (or
 Android Studio's Run, which syncs) before it appears in the app.
 
-The debug APK is signed with the local debug key and installs on any device with
-"Install unknown apps" allowed. That is all a personal sideload needs. A release
-build for other people needs your own keystore:
+The debug APK is signed with this machine's debug key and installs on any device
+with "Install unknown apps" allowed. That is all a personal sideload needs.
+
+## Release APK for other people
+
+A release APK needs your own keystore. Create it once, outside the repository,
+and keep it with its passwords: an app signed with a different key cannot update
+an installed one, so losing it means everyone has to uninstall first.
 
     keytool -genkeypair -v -keystore ascend-release.jks -alias ascend \
       -keyalg RSA -keysize 4096 -validity 10000
 
-then `android/keystore.properties` (ignored by git) with `storeFile`,
-`storePassword`, `keyAlias`, `keyPassword`, and a `signingConfigs.release` block
-in `android/app/build.gradle` used by `buildTypes.release`. Keep the keystore:
-an app signed with a different key cannot update an installed one.
+Then `android/keystore.properties`, which is gitignored and must never be
+committed:
+
+    storeFile=ascend-release.jks
+    storePassword=…
+    keyAlias=ascend
+    keyPassword=…
+
+`storeFile` resolves against `android/`, so put the `.jks` there (also ignored by
+`*.jks`) or give an absolute path. With that file present,
+`android/app/build.gradle` wires it as `signingConfigs.release` and
+`buildTypes.release` uses it; without it, debug builds still work and the release
+command stops before Gradle instead of leaving an unsigned APK that looks done:
+
+    pnpm android:release     # build + sync + assembleRelease
+
+The result is `android/app/build/outputs/apk/release/app-release.apk`, signed and
+installable on any phone. Send it however you like (Drive, WhatsApp); the
+recipient allows "Install unknown apps" for the app they open it with.
+
+## Bump the version before every hand-out
+
+Android refuses to install an APK whose `versionCode` is not higher than the
+installed one (`INSTALL_FAILED_VERSION_DOWNGRADE`), and `versionName` is what
+people see in the app info screen. Both live in `android/app/build.gradle`:
+
+- `versionCode` — a whole number. **+1 for every APK you hand out**, including a
+  rebuild that only changes the web bundle.
+- `versionName` — keep it in step with `version` in `package.json`, which is what
+  the web build, `__APP_VERSION__` and every backup file (`appVersion`) use.
+
+Raising only `versionName` is not enough; only `versionCode` decides whether an
+install is an upgrade.
 
 ## Before the first install
 
@@ -120,8 +154,7 @@ an app signed with a different key cannot update an installed one.
   `android/app/build.gradle`). Change it before you install if you mind the name;
   afterwards it is the app's identity and cannot change without a reinstall.
 - App version: `android/app/build.gradle` sets `versionName "0.6.0"` and
-  `versionCode 1`. Raise `versionCode` for every APK you hand out, or Android
-  refuses the update.
+  `versionCode 1`. See "Bump the version before every hand-out" above.
 - `android:allowBackup` is `false`, so Google's own backup never lifts the
   database off the device. ASCEND's encrypted backup is the way to move it.
 
@@ -137,6 +170,12 @@ the local Android Debug key, which is what a sideload needs.
 The back-button decision is a pure function (`backAction` in
 `src/lib/platform.ts`: drawer open → close it, otherwise history, otherwise
 exit), covered by unit tests; the listener that feeds it is native-only.
+
+Release signing is wired but unexercised: no keystore exists in this repository.
+What was checked is that the module still builds without
+`android/keystore.properties`, that a placeholder one is read and used (Gradle
+reaches signing and stops at the missing keystore file), and that
+`pnpm android:release` refuses to start without that file.
 
 It has **not been launched**: no phone and no emulator were attached. The share
 sheet, the hardware back button, the launch splash and the on-device reminder
