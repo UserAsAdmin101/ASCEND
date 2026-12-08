@@ -17,6 +17,18 @@ if (hasReleaseSigning) {
     keystorePropertiesFile.withInputStream { keystoreProperties.load(it) }
 }
 
+// A file that exists but is missing a key would otherwise fail deep inside signing
+// with a NullPointerException that names nothing. Stop here and say which key is blank.
+def signingKeys = ['storeFile', 'storePassword', 'keyAlias', 'keyPassword']
+def blankSigningKeys = hasReleaseSigning ? signingKeys.findAll { !keystoreProperties.getProperty(it)?.trim() } : []
+if (!blankSigningKeys.isEmpty()) {
+    throw new GradleException(
+        "android/keystore.properties is missing " + blankSigningKeys.collect { "'${it}'" }.join(', ') +
+        ". Set every key (storeFile, storePassword, keyAlias, keyPassword, no surrounding spaces), " +
+        "or delete the file to build debug only. docs/ANDROID.md has the format."
+    )
+}
+
 android {
     namespace = "app.ascend.desktop"
     compileSdk = rootProject.ext.compileSdkVersion
@@ -39,10 +51,10 @@ android {
         if (hasReleaseSigning) {
             release {
                 // A relative storeFile resolves against android/, beside keystore.properties.
-                storeFile rootProject.file(keystoreProperties['storeFile'])
-                storePassword keystoreProperties['storePassword']
-                keyAlias keystoreProperties['keyAlias']
-                keyPassword keystoreProperties['keyPassword']
+                storeFile rootProject.file(keystoreProperties['storeFile'].trim())
+                storePassword keystoreProperties['storePassword'].trim()
+                keyAlias keystoreProperties['keyAlias'].trim()
+                keyPassword keystoreProperties['keyPassword'].trim()
             }
         }
     }

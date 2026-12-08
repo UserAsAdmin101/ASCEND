@@ -148,6 +148,21 @@ people see in the app info screen. Both live in `android/app/build.gradle`:
 Raising only `versionName` is not enough; only `versionCode` decides whether an
 install is an upgrade.
 
+Do not edit the two files by hand — one command raises all three numbers and
+refuses to move backwards:
+
+    pnpm version:bump patch     # 0.6.0 -> 0.6.1
+    pnpm version:bump minor     # 0.6.0 -> 0.7.0
+    pnpm version:bump 0.7.2     # explicit
+
+It bumps `versionCode` by one and sets `versionName` and `package.json`'s
+`version` to the same value, reporting any drift it had to correct. Commit what
+it wrote before building.
+
+`android/keystore.properties` is checked at configure time: if it exists but
+`storeFile`, `storePassword`, `keyAlias` or `keyPassword` is missing or blank, the
+build stops with that key named instead of failing inside signing.
+
 ## Before the first install
 
 - The application id is `app.ascend.desktop` (in `capacitor.config.ts` and

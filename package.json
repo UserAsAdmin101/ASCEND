@@ -18,7 +18,8 @@
     "android:sync": "pnpm build && cap sync android",
     "android:open": "cap open android",
     "android:build": "pnpm build && cap sync android && node scripts/build-android.mjs",
-    "android:release": "pnpm build && cap sync android && node scripts/build-android.mjs release"
+    "android:release": "pnpm build && cap sync android && node scripts/build-android.mjs release",
+    "version:bump": "node scripts/bump-version.mjs"
   },
   "dependencies": {
     "@capacitor/app": "^9.0.2",
