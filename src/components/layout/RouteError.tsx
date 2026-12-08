@@ -23,9 +23,13 @@ export function RouteError() {
     try {
       // Loaded on click: the backup service pulls in zod and has no business in the entry chunk.
       const [{ db }, backup] = await Promise.all([import('../../database/db'), import('../../services/backup/backup')])
-      backup.downloadBackup(await backup.createBackup(db))
+      const handoff = await backup.downloadBackup(await backup.createBackup(db))
+      if (!backup.isBackupDelivered(handoff)) {
+        toast('Nothing was saved, so no backup was recorded.', { tone: 'danger', ms: 6000 })
+        return
+      }
       await backup.recordBackupMade(db)
-      toast('Backup downloaded', { tone: 'success' })
+      toast('Backup saved', { tone: 'success' })
     } catch (e) {
       toast(e instanceof Error ? e.message : 'Could not make a backup.', { tone: 'danger', ms: 6000 })
     } finally {

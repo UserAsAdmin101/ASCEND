@@ -5,7 +5,8 @@ import { NAV_ITEMS } from '../../components/layout/nav'
 import { db } from '../../database/db'
 import { useSetting } from '../../hooks/useSetting'
 import { todayIn } from '../../lib/dates'
-import { createBackup, downloadBackup, recordBackupMade } from '../../services/backup/backup'
+import { platformVerb } from '../../lib/platform'
+import { createBackup, downloadBackup, isBackupDelivered, recordBackupMade } from '../../services/backup/backup'
 import { searchAll, type SearchHit } from '../../services/search'
 import { useUi } from '../../stores/ui'
 import { toast } from '../../stores/toasts'
@@ -120,11 +121,15 @@ export function CommandPalette() {
           close()
         },
       ),
-      act('Download backup', 'Data', <Download size={14} />, [['Format', 'JSON']], async () => {
+      act(`${platformVerb()} backup`, 'Data', <Download size={14} />, [['Format', 'JSON']], async () => {
         close()
-        downloadBackup(await createBackup(db))
+        const handoff = await downloadBackup(await createBackup(db))
+        if (!isBackupDelivered(handoff)) {
+          toast('Nothing was saved, so no backup was recorded.', { tone: 'danger', ms: 5000 })
+          return
+        }
         await recordBackupMade(db)
-        toast('Backup downloaded', { tone: 'success' })
+        toast('Backup saved', { tone: 'success' })
       }),
     ]
     const shownActions = q ? actions.filter((a) => a.title.toLowerCase().includes(q)) : actions.slice(0, 5)

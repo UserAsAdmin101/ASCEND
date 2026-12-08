@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises'
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
-import { openSeeded } from './seed'
+import { openSeeded, SEED_TIME } from './seed'
 
 const BASE_URL = 'http://127.0.0.1:4173'
 
@@ -40,6 +40,8 @@ test('a backup restores into an empty profile', async ({ page, browser }) => {
 
   const fresh = await browser.newContext({ baseURL: BASE_URL, timezoneId: 'Asia/Kolkata', locale: 'en-IN' })
   const empty = await fresh.newPage()
+  // Same pinned day as the seed, or "today" rolls over and the restored missions fall off it.
+  await empty.clock.install({ time: SEED_TIME })
   try {
     await empty.goto('/finance/accounts')
     await expect(empty.locator('#main')).toContainText('No accounts yet')
@@ -92,6 +94,8 @@ test('an encrypted backup needs its password and then restores', async ({ page, 
 
   const fresh = await browser.newContext({ baseURL: BASE_URL, timezoneId: 'Asia/Kolkata', locale: 'en-IN' })
   const empty = await fresh.newPage()
+  // Same pinned day as the seed, or "today" rolls over and the restored missions fall off it.
+  await empty.clock.install({ time: SEED_TIME })
   try {
     await empty.goto('/settings/backup')
     await empty.locator('#restore-file').setInputFiles(file!)

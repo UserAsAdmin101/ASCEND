@@ -4,7 +4,7 @@ import { SCHEMA_VERSION } from '../../database/migrations'
 import { setSetting } from '../../database/settings'
 import { isNativeApp } from '../../lib/platform'
 import type { EncryptedBackupFile } from './encryption'
-import { shareBackupFile } from './nativeExport'
+import { shareBackupFile, type ShareOutcome } from './nativeExport'
 
 export const BACKUP_FORMAT = 'ascend-backup'
 export const BACKUP_FORMAT_VERSION = 1
@@ -153,18 +153,24 @@ export function backupFileName(date = new Date(), encrypted = false): string {
   return `ascend-backup-${date.getFullYear()}-${p(date.getMonth() + 1)}-${p(date.getDate())}-${p(date.getHours())}${p(date.getMinutes())}${suffix}.json`
 }
 
+/** How the file left the app: a browser download, a share, or something we cannot confirm. */
+export type BackupHandoff = { status: 'downloaded' | ShareOutcome }
+
+/** Only a file that actually left the app counts as a backup. */
+export function isBackupDelivered(handoff: BackupHandoff): boolean {
+  return handoff.status === 'downloaded' || handoff.status === 'shared'
+}
+
 /**
  * The file leaves through the browser's download manager on the web and through
- * the Android share sheet inside the app (plan task A26).
+ * the Android share sheet inside the app (plan task A26). The result says what
+ * actually happened, so a dismissed share sheet is never recorded as a backup.
  */
-export async function downloadBackup(backup: BackupFile | EncryptedBackupFile): Promise<void> {
+export async function downloadBackup(backup: BackupFile | EncryptedBackupFile): Promise<BackupHandoff> {
   const json = JSON.stringify(backup, null, 2)
   const fileName = backupFileName(new Date(), backup.encrypted === true)
 
-  if (isNativeApp()) {
-    await shareBackupFile(fileName, json)
-    return
-  }
+  if (isNativeApp()) return { status: await shareBackupFile(fileName, json) }
 
   const blob = new Blob([json], { type: 'application/json' })
   const url = URL.createObjectURL(blob)
@@ -173,6 +179,7 @@ export async function downloadBackup(backup: BackupFile | EncryptedBackupFile): 
   a.download = fileName
   a.click()
   URL.revokeObjectURL(url)
+  return { status: 'downloaded' }
 }
 
 export async function recordBackupMade(database: AscendDB): Promise<void> {

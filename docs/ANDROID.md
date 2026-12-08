@@ -18,10 +18,14 @@ phone's IndexedDB.
 |                | Web                       | Android app                                                                 |
 | -------------- | ------------------------- | --------------------------------------------------------------------------- |
 | Service worker | registered, update prompt | **not registered**: the APK ships the shell, a new version is a new install |
-| Backup export  | browser download          | written to the app cache, handed to the **share sheet** (Files, Drive, …)   |
+| Backup export | browser download | written to the app cache, handed to the **share sheet** (Files, Drive, …), and only counted when the target is named |
 | Backup import  | file picker               | file picker, same code                                                      |
 | Back button    | browser history           | hardware/gesture back goes back in the router, then exits the app           |
 | Deletion       | clearing site data        | uninstalling the app deletes its data; keep a backup                        |
+
+### When a backup counts
+
+Android's share sheet tells the plugin which app received the file, rejects when the sheet is dismissed, and reports neither when the app went to the background mid-share. So a backup is recorded only after a browser download or a share that named its target. A dismissed sheet, or one ASCEND cannot confirm, records nothing: the Backup page says which happened, deletes the cache copy, and offers "I saved the file" for the unconfirmed case. A restore is refused while its encrypted safety copy has not been confirmed as leaving the app — otherwise restoring could destroy the only copy of the data.
 
 Both installs keep their **own** database. Moving data between the phone and a
 computer is the encrypted backup: Settings → Backup and restore → Save, then
