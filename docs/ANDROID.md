@@ -48,7 +48,7 @@ because it brings the SDK manager, an emulator and a JDK 21 together.
 2. **Android SDK** — either `winget install --id Google.AndroidStudio` and use its
    SDK Manager, or the command-line tools, then:
 
-       sdkmanager "platform-tools" "platforms;android-37" "build-tools;37.0.0"
+       sdkmanager "platform-tools" "platforms;android-37.0" "build-tools;37.0.0"
        sdkmanager --licenses
 
    The project's `android/variables.gradle` asks for `compileSdk 37`,
