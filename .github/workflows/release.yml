@@ -121,7 +121,11 @@ jobs:
           } > android/keystore.properties
 
       - name: Build the signed APK
-        run: pnpm android:release
+        run: |
+          # The wrapper is committed from Windows, which does not keep the
+          # executable bit; without this Gradle cannot start on a Linux runner.
+          chmod +x android/gradlew
+          pnpm android:release
 
       - name: Name the release files
         run: |
