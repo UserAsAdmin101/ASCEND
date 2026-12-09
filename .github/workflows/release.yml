@@ -85,7 +85,19 @@ jobs:
           distribution: temurin
           java-version: 21
 
-      - uses: android-actions/setup-android@v3
+      # The runner image already carries the Android SDK. android-actions/setup-android
+      # is not used: it installs the legacy "tools" package, which the current
+      # cmdline-tools repositories no longer have, so it fails before the build.
+      # The two packages this project compiles against are installed here instead.
+      - name: Android SDK
+        run: |
+          SDK="${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}"
+          SDKM=$(find "$SDK" -path '*cmdline-tools/*/bin/sdkmanager' -type f | head -1)
+          echo "SDK=$SDK sdkmanager=$SDKM"
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
+          yes | "$SDKM" --licenses > /dev/null || true
+          "$SDKM" "platform-tools" "platforms;android-37" "build-tools;37.0.0"
 
       - name: Write the release keystore
         env:
