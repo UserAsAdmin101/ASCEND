@@ -10,12 +10,16 @@ import {
   allowsDownload,
   applyPendingUpdate,
   bootStage,
+  clearSkippedVersion,
   isAppBusy,
   nextCheckAt,
   resetBootState,
   runUpdateCheck,
+  settleUpdateAttempt,
   shouldCheck,
+  shouldSkipVersion,
   type PendingBundle,
+  type SkippedVersion,
 } from '../../src/services/update'
 import { setJournalUnsaved } from '../../src/services/update/busy'
 import type { UpdaterBridge } from '../../src/services/update/native'
@@ -444,6 +448,137 @@ describe('applying the download', () => {
 
     setJournalUnsaved(false)
     expect(await applyPendingUpdate(db, bridge)).toBe(true)
+  })
+})
+
+describe('a version that rolled back', () => {
+  const FAILED: SkippedVersion = { version: '0.7.0', at: NOW.toISOString() }
+  const pending = (): PendingBundle => ({
+    id: 'bundle-1',
+    version: '0.7.0',
+    notes: [],
+    schemaVersion: 5,
+    downloadedAt: NOW.toISOString(),
+  })
+
+  it('compares the remembered version, and ignores one that is not a version', () => {
+    expect(shouldSkipVersion('0.7.0', FAILED)).toBe(true)
+    expect(shouldSkipVersion('0.6.9', FAILED)).toBe(true)
+    expect(shouldSkipVersion('0.7.1', FAILED)).toBe(false)
+    expect(shouldSkipVersion('0.7.0', null)).toBe(false)
+    expect(shouldSkipVersion('0.7.0', { version: 'not a version', at: NOW.toISOString() })).toBe(false)
+  })
+
+  it('is not downloaded again on the next launch', async () => {
+    const db = await newDatabase()
+    await setSetting(db, UPDATE_KEYS.skipped, FAILED)
+    const { bridge, calls } = fakeUpdater()
+
+    const outcome = await runUpdateCheck({
+      database: db,
+      updater: bridge,
+      running: RUNNING,
+      now: NOW,
+      force: true,
+      ...responders(),
+    })
+
+    expect(outcome).toEqual({ status: 'skipped', version: '0.7.0' })
+    expect(calls).toEqual([])
+    expect(await getSetting<{ status: string } | null>(db, UPDATE_KEYS.lastResult, null)).toMatchObject({
+      status: 'skipped',
+      version: '0.7.0',
+    })
+    expect(await getSetting<SkippedVersion | null>(db, UPDATE_KEYS.skipped, null)).toEqual(FAILED)
+  })
+
+  it('is offered again as soon as a newer release appears', async () => {
+    const db = await newDatabase()
+    await setSetting(db, UPDATE_KEYS.skipped, FAILED)
+    const { bridge } = fakeUpdater()
+
+    const outcome = await runUpdateCheck({
+      database: db,
+      updater: bridge,
+      running: RUNNING,
+      now: NOW,
+      ...responders({ ...MANIFEST, version: '0.7.1' }),
+    })
+
+    expect(outcome).toEqual({ status: 'ready', version: '0.7.1' })
+    expect(await getSetting<SkippedVersion | null>(db, UPDATE_KEYS.skipped, null)).toBeNull()
+  })
+
+  it('can be cleared by hand, and is then downloaded again', async () => {
+    const db = await newDatabase()
+    await setSetting(db, UPDATE_KEYS.skipped, FAILED)
+    await clearSkippedVersion(db)
+    const { bridge } = fakeUpdater()
+
+    expect(
+      await runUpdateCheck({ database: db, updater: bridge, running: RUNNING, now: NOW, force: true, ...responders() }),
+    ).toEqual({ status: 'ready', version: '0.7.0' })
+  })
+
+  it('is remembered when the queued bundle is not the one that started', async () => {
+    const db = await newDatabase()
+    await setSetting(db, UPDATE_KEYS.ready, pending())
+    const { bridge } = fakeUpdater()
+
+    expect(await settleUpdateAttempt(db, bridge, NOW)).toEqual(FAILED)
+    expect(await getSetting<PendingBundle | null>(db, UPDATE_KEYS.ready, null)).toBeNull()
+    expect(await getSetting<SkippedVersion | null>(db, UPDATE_KEYS.skipped, null)).toEqual(FAILED)
+    expect(await getSetting<{ status: string } | null>(db, UPDATE_KEYS.lastResult, null)).toMatchObject({
+      status: 'skipped',
+      version: '0.7.0',
+    })
+  })
+
+  it('forgets the queued bundle once it starts, and remembers nothing', async () => {
+    const db = await newDatabase()
+    await setSetting(db, UPDATE_KEYS.ready, pending())
+    const { bridge } = fakeUpdater({
+      current: async () => ({ bundle: { id: 'bundle-1', version: '0.7.0' }, native: '0.6.2' }),
+    })
+
+    expect(await settleUpdateAttempt(db, bridge, NOW)).toBeNull()
+    expect(await getSetting<PendingBundle | null>(db, UPDATE_KEYS.ready, null)).toBeNull()
+    expect(await getSetting<SkippedVersion | null>(db, UPDATE_KEYS.skipped, null)).toBeNull()
+  })
+
+  it('keeps the record when the plugin cannot say what is running, and does nothing with no queue', async () => {
+    const db = await newDatabase()
+    await setSetting(db, UPDATE_KEYS.ready, pending())
+    const failing = fakeUpdater({
+      current: async () => {
+        throw new Error('plugin unavailable')
+      },
+    })
+    expect(await settleUpdateAttempt(db, failing.bridge, NOW)).toBeNull()
+    expect(await getSetting<PendingBundle | null>(db, UPDATE_KEYS.ready, null)).toEqual(pending())
+    expect(await getSetting<SkippedVersion | null>(db, UPDATE_KEYS.skipped, null)).toBeNull()
+
+    const empty = await newDatabase()
+    const { bridge, calls } = fakeUpdater()
+    expect(await settleUpdateAttempt(empty, bridge, NOW)).toBeNull()
+    expect(calls).toEqual([])
+  })
+
+  it('is caught by the boot health check', async () => {
+    resetBootState()
+    const db = await newDatabase()
+    await setSetting(db, UPDATE_KEYS.ready, pending())
+    const { bridge, calls } = fakeUpdater()
+
+    await bootStage('rendered', bridge, db)
+    expect(calls).toEqual([])
+    await bootStage('bootstrapped', bridge, db)
+
+    expect(calls).toContain('ready')
+    // The boot path stamps the real clock, so only the version is fixed here.
+    expect(await getSetting<SkippedVersion | null>(db, UPDATE_KEYS.skipped, null)).toMatchObject({
+      version: '0.7.0',
+    })
   })
 })
 

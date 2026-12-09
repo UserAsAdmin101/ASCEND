@@ -180,7 +180,12 @@ for APKs. Check GitHub's current limits before relying on a number here.
    seconds. The app calls it only after `bootstrap()` (database open) **and** the
    shell's first render succeed. If either fails, the call is never made and the
    native layer rolls back to the previous bundle. That is the rollback path.
-6. Level B: the APK is downloaded to the app cache, its SHA-256 is checked in
+6. After that healthy launch, the app compares the bundle that is running with
+   the one it queued. They differ only if the queued bundle rolled back, so that
+   version is remembered and **not downloaded again** until a newer release
+   appears. `Settings → Updates` names it, with a **Clear** button that lets the
+   next check offer it again.
+7. Level B: the APK is downloaded to the app cache, its SHA-256 is checked in
    the app, then Android's installer is opened through `ApkInstallerPlugin`. The
    user confirms once. The first time, Android also sends them to "install
    unknown apps" for ASCEND; the app says so before it starts.
@@ -210,10 +215,11 @@ normal encrypted backup before using it.
 ## Settings → Updates
 
 Current version and schema, the last check time, the outcome in words (up to
-date, downloading, ready to restart, needs full APK, refused, failed), the
-release notes, **Check now**, **Restart now**, **Install APK**, the two switches
-(update automatically — on by default; Wi-Fi only — on by default), the release
-address, the saved pre-update copies, and the privacy note.
+date, downloading, ready to restart, needs full APK, refused, skipped, failed),
+the release notes, **Check now**, **Restart now**, **Install APK**, the two
+switches (update automatically — on by default; Wi-Fi only — on by default), the
+release address, a version that rolled back with a **Clear** button, the saved
+pre-update copies, and the privacy note.
 
 ## Privacy
 

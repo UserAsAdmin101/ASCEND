@@ -11,12 +11,14 @@ import { restoreBackup, validateBackup } from '../../services/backup/backup'
 import {
   UPDATE_KEYS,
   applyPendingUpdate,
+  clearSkippedVersion,
   defaultManifestUrl,
   installApkUpdate,
   runUpdateCheck,
   type AvailableApk,
   type LastResult,
   type PendingBundle,
+  type SkippedVersion,
   type UpdateOutcome,
 } from '../../services/update'
 import { deleteSnapshot, listSnapshots, readSnapshot } from '../../services/update/snapshot'
@@ -31,6 +33,7 @@ const STATUS_TEXT: Record<LastResult['status'], string> = {
   ready: 'An update is downloaded and will apply the next time you open ASCEND.',
   'needs-apk': 'This release needs a newer Android app. Install the full APK below.',
   refused: 'This release would lower the database version, so it was refused.',
+  skipped: 'This release is skipped because it did not start after an update.',
   failed: 'The last check did not finish. Nothing was changed.',
 }
 
@@ -55,6 +58,8 @@ function describe(outcome: UpdateOutcome | null, last: LastResult | null): strin
         return `Version ${outcome.version} needs a newer Android app. Install the full APK below.`
       case 'refused':
         return `Version ${outcome.version} uses an older database than this app, so it was refused.`
+      case 'skipped':
+        return `Version ${outcome.version} is skipped: it did not start after an update. A newer release will be offered.`
       case 'failed':
         return outcome.message
     }
@@ -100,6 +105,11 @@ export function UpdatesSettings() {
     [],
     null,
   )
+  const skipped = useLiveQuery(
+    async () => ((await db.settings.get(UPDATE_KEYS.skipped))?.value ?? null) as SkippedVersion | null,
+    [],
+    null,
+  )
 
   useEffect(() => {
     void listSnapshots().then(setSnapshots)
@@ -113,6 +123,12 @@ export function UpdatesSettings() {
     } finally {
       setBusy(false)
     }
+  }
+
+  async function clearSkip() {
+    setOutcome(null)
+    await clearSkippedVersion()
+    setMessage('The skipped version will be offered again on the next check.')
   }
 
   async function restart() {
@@ -176,6 +192,19 @@ export function UpdatesSettings() {
         <p role="status" className="mt-4 border border-line bg-bg p-3 text-[13px]">
           {describe(outcome, last)}
         </p>
+
+        {skipped ? (
+          <div className="mt-3 border border-line p-3">
+            <p className="text-[13px]">
+              Version <span className="mono">{skipped.version}</span> did not start after an update, so ASCEND went back
+              to the previous version and skips this one. It will not be downloaded again until a newer release appears.
+            </p>
+            <p className="mt-1 text-xs text-muted">Skipped {new Date(skipped.at).toLocaleString()}.</p>
+            <Button variant="ghost" className="mt-2" disabled={busy} onClick={() => void clearSkip()}>
+              Clear
+            </Button>
+          </div>
+        ) : null}
 
         {pending?.notes.length ? (
           <div className="mt-3">

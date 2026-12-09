@@ -8,6 +8,8 @@ import { toast } from '../../stores/toasts'
 import { isJournalUnsaved } from './busy'
 import { sameDigest, sha256HexOfBase64 } from './checksum'
 import {
+  SEMVER,
+  compareVersions,
   configuredPublicKey,
   parseManifest,
   planUpdate,
@@ -42,6 +44,7 @@ export const UPDATE_KEYS = {
   lastResult: 'updateLastResult',
   ready: 'updateReady',
   apk: 'updateApkAvailable',
+  skipped: 'updateSkippedVersion',
 } as const
 
 export interface PendingBundle {
@@ -50,6 +53,16 @@ export interface PendingBundle {
   notes: string[]
   schemaVersion: number
   downloadedAt: string
+}
+
+/**
+ * A version that was installed and then rolled back, because the app never said
+ * the new bundle was healthy. Remembered so it is not downloaded on every
+ * launch; a newer release, or the button in Settings, clears it.
+ */
+export interface SkippedVersion {
+  version: string
+  at: string
 }
 
 export interface AvailableApk {
@@ -71,9 +84,10 @@ export type UpdateOutcome =
   | { status: 'ready'; version: string }
   | { status: 'needs-apk'; version: string }
   | { status: 'refused'; version: string; reason: 'downgrade' }
+  | { status: 'skipped'; version: string }
   | { status: 'failed'; message: string }
 
-export type LastResultStatus = 'up-to-date' | 'ready' | 'needs-apk' | 'refused' | 'failed'
+export type LastResultStatus = 'up-to-date' | 'ready' | 'needs-apk' | 'refused' | 'skipped' | 'failed'
 
 export interface LastResult {
   at: string
@@ -112,6 +126,16 @@ export function allowsDownload(network: { saveData?: boolean; type?: string } | 
   if (!network) return true
   if (network.saveData) return false
   return network.type !== 'cellular'
+}
+
+/**
+ * A release is skipped when it is the remembered failed version or older. A
+ * value that is not a version is ignored, so a damaged setting cannot stop
+ * every future update.
+ */
+export function shouldSkipVersion(manifestVersion: string, skipped: SkippedVersion | null): boolean {
+  if (!skipped || !SEMVER.test(skipped.version)) return false
+  return compareVersions(manifestVersion, skipped.version) <= 0
 }
 
 export function readConnection(): { saveData?: boolean; type?: string } | undefined {
@@ -220,6 +244,16 @@ export async function runUpdateCheck(run: UpdateRun = {}): Promise<UpdateOutcome
   }
 
   const running = run.running ?? (await loadAppIdentity()) ?? { version: __APP_VERSION__, versionCode: 0 }
+
+  // A version that was installed and rolled back is not downloaded again on
+  // every launch. A newer release clears the memory by itself.
+  const skipped = await getSetting<SkippedVersion | null>(database, UPDATE_KEYS.skipped, null)
+  if (shouldSkipVersion(manifest.version, skipped) && compareVersions(manifest.version, running.version) > 0) {
+    const message = `Version ${skipped!.version} did not start after an update, so it is skipped until a newer release appears. Clear it in Settings → Updates to try it again.`
+    await record(database, { at: now.toISOString(), status: 'skipped', version: manifest.version, message })
+    return { status: 'skipped', version: manifest.version }
+  }
+  if (skipped && !shouldSkipVersion(manifest.version, skipped)) await setSetting(database, UPDATE_KEYS.skipped, null)
   const storedSchema =
     run.storedSchema ?? (await getSetting<number>(database, 'schemaVersion', SCHEMA_VERSION)) ?? SCHEMA_VERSION
   const plan = planUpdate({ manifest, running, storedSchema: Math.max(storedSchema, SCHEMA_VERSION) })
@@ -388,17 +422,65 @@ export function resetBootState(): void {
   notified = false
 }
 
-export async function bootStage(stage: keyof BootState, updater?: UpdaterBridge | null): Promise<void> {
+export async function bootStage(
+  stage: keyof BootState,
+  updater?: UpdaterBridge | null,
+  database: AscendDB = defaultDb,
+): Promise<void> {
   boot[stage] = true
   if (!shouldNotifyReady(boot, notified)) return
   notified = true
   try {
     const bridge = updater === undefined ? await loadUpdater() : updater
     await bridge?.notifyAppReady()
+    if (bridge) await settleUpdateAttempt(database, bridge)
   } catch {
     // A plugin that cannot answer is not a reason to show an error screen.
     notified = false
   }
+}
+
+/**
+ * Runs once per launch, after the app has told the native updater it is healthy.
+ * A queued bundle becomes the running bundle on the next cold start, so at this
+ * point a pending bundle must be the one that is running. If it is not, the
+ * update never booted and the native layer went back to the previous bundle:
+ * remember that version so it is not downloaded on every launch.
+ */
+export async function settleUpdateAttempt(
+  database: AscendDB,
+  updater: UpdaterBridge,
+  now: Date = new Date(),
+): Promise<SkippedVersion | null> {
+  const pending = await getSetting<PendingBundle | null>(database, UPDATE_KEYS.ready, null)
+  if (!pending) return null
+  let currentId: string | null
+  try {
+    currentId = (await updater.current())?.bundle?.id ?? null
+  } catch {
+    // No answer is not proof of a rollback: keep the record and try next launch.
+    return null
+  }
+  if (currentId === pending.id) {
+    // The update is running and healthy. Its notes have done their job.
+    await setSetting(database, UPDATE_KEYS.ready, null)
+    return null
+  }
+  const skipped: SkippedVersion = { version: pending.version, at: now.toISOString() }
+  await setSetting(database, UPDATE_KEYS.skipped, skipped)
+  await setSetting(database, UPDATE_KEYS.ready, null)
+  await record(database, {
+    at: now.toISOString(),
+    status: 'skipped',
+    version: pending.version,
+    message: `Version ${pending.version} did not start, so ASCEND went back to the previous version. It will be skipped until a newer release appears.`,
+  })
+  return skipped
+}
+
+/** "Clear" in Settings → Updates: forget the failed version so the next check may offer it. */
+export async function clearSkippedVersion(database: AscendDB = defaultDb): Promise<void> {
+  await setSetting(database, UPDATE_KEYS.skipped, null)
 }
 
 /**
