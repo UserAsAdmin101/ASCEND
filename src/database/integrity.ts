@@ -72,7 +72,7 @@ interface CascadeRule {
   /** The child table that only exists under this parent. */
   table: string
   /** Every child of one parent, live and trashed, with its own `deletedAt`. */
-  rows(database: AscendDB, parentId: string): Promise<Row[]>
+  rows(database: AscendDB, parentId: string): Promise<BaseRecord[]>
 }
 
 const CASCADE_RULES: Record<string, CascadeRule> = {
@@ -92,7 +92,7 @@ const CASCADE_RULES: Record<string, CascadeRule> = {
  * and an ISO timestamp only counts milliseconds. When this parent already has a
  * child with the current stamp, the new one moves forward until it is its own.
  */
-function freshStamp(children: Row[]): string {
+function freshStamp(children: BaseRecord[]): string {
   const taken = new Set(children.map((child) => child.deletedAt))
   const at = Date.now()
   let stamp = new Date(at).toISOString()
