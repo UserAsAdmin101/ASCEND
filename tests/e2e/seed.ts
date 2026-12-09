@@ -218,6 +218,7 @@ export const ROUTES = [
   '/settings/profile',
   '/settings/appearance',
   '/settings/backup',
+  '/settings/updates',
   '/settings/trash',
   '/settings/storage',
   '/settings/about',

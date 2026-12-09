@@ -20,6 +20,9 @@ importers:
       '@capacitor/share':
         specifier: ^9.0.2
         version: 9.0.2(@capacitor/core@9.1.0)
+      '@capgo/capacitor-updater':
+        specifier: 9.0.6
+        version: 9.0.6(@capacitor/core@9.1.0)
       '@fontsource-variable/inter':
         specifier: ^5.3.0
         version: 5.3.0
@@ -421,6 +424,11 @@ packages:
 
   '@capacitor/synapse@1.0.4':
     resolution: {integrity: sha512-/C1FUo8/OkKuAT4nCIu/34ny9siNHr9qtFezu4kxm6GY1wNFxrCFWjfYx5C1tUhVGz3fxBABegupkpjXvjCHrw==}
+
+  '@capgo/capacitor-updater@9.0.6':
+    resolution: {integrity: sha512-v8qDjvGUYcTMHnIJHyd+2Nka+JfxA3xWwXi4ZF+L48wb4XjgZVB1+1dhr1pCO99mAfsjw96K1MBNVQ929DWFyQ==}
+    peerDependencies:
+      '@capacitor/core': ^9.0.0
 
   '@emnapi/core@2.0.0-beta.2':
     resolution: {integrity: sha512-MzCVoWtcg4Pm2B3je5mMvYMvj3MmBKw+fU7vbsJc9/iT8ip6/eYIHo/Dsm/mr+wsHB6SEyJDuxB09Yy6r/8+4A==}
@@ -2461,6 +2469,10 @@ snapshots:
       '@capacitor/core': 9.1.0
 
   '@capacitor/synapse@1.0.4': {}
+
+  '@capgo/capacitor-updater@9.0.6(@capacitor/core@9.1.0)':
+    dependencies:
+      '@capacitor/core': 9.1.0
 
   '@emnapi/core@2.0.0-beta.2':
     dependencies:

@@ -38,4 +38,8 @@
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Tier B updates: the app downloads its own APK and hands it to Android's
+         installer. Android still asks the user to confirm, and to allow
+         "install unknown apps" the first time (docs/UPDATES.md). -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 </manifest>

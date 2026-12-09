@@ -12,6 +12,7 @@ import { todayIn, weekRange } from '../../lib/dates'
 import { trash } from '../../lib/trash'
 import { PROMPTS, findJournalEntry, journalKey, searchJournal } from '../../services/calculations/analytics'
 import { JOURNAL_LIMITS, saveJournalEntry } from '../../services/journalActions'
+import { setJournalUnsaved } from '../../services/update/busy'
 
 const TYPES: JournalType[] = ['daily', 'weekly', 'monthly']
 const TAGS: { id: JournalTag; label: string }[] = [
@@ -63,16 +64,22 @@ export function JournalPage() {
   const loadedSig = useRef('')
   const timer = useRef<number | undefined>(undefined)
 
+  // An update must not reload the page under text that is not saved yet (src/services/update).
+  function markUnsaved(value: boolean) {
+    dirty.current = value
+    setJournalUnsaved(value)
+  }
+
   async function flush() {
     window.clearTimeout(timer.current)
     if (!dirty.current) return
-    dirty.current = false
+    markUnsaved(false)
     setStatus('Saving…')
     try {
       await saveJournalEntry({ ...target.current, ...draftRef.current })
       setStatus('Saved')
     } catch {
-      dirty.current = true
+      markUnsaved(true)
       setStatus('Could not save. Your text is still here.')
     }
   }
@@ -107,6 +114,7 @@ export function JournalPage() {
   useEffect(
     () => () => {
       void flushRef.current()
+      setJournalUnsaved(false)
     },
     [],
   )
@@ -135,7 +143,7 @@ export function JournalPage() {
     const next = { ...draftRef.current, ...patch }
     draftRef.current = next
     setDraft(next)
-    dirty.current = true
+    markUnsaved(true)
     setStatus('Unsaved changes')
     window.clearTimeout(timer.current)
     timer.current = window.setTimeout(() => void flushRef.current(), 500)
@@ -361,7 +369,7 @@ export function JournalPage() {
                 variant="ghost"
                 onClick={async () => {
                   window.clearTimeout(timer.current)
-                  dirty.current = false
+                  markUnsaved(false)
                   await trash(repos.journalEntries, existing.id, 'Entry moved to Trash')
                 }}
               >

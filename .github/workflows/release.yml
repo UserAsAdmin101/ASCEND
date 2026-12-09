@@ -1,0 +1,156 @@
+name: Release
+
+# One tag, one release: the web bundle, the signed APK and the latest.json that
+# the installed Android app reads (docs/UPDATES.md). Everything here is on the
+# free GitHub tier; no paid service is involved.
+#
+# A `v*` tag publishes. "Run workflow" in the Actions tab does a dry run by
+# default: it builds and checks the same files and keeps them as artifacts, so
+# the pipeline can be proven without publishing a release.
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Build and check everything, but publish no release
+        type: boolean
+        default: true
+
+# A release in this repository needs write access to create its own release.
+# This repository is public, so its release assets are readable without a login;
+# that is what the app's update check needs.
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      # The Ed25519 public key the app verifies signatures with (docs/UPDATES.md).
+      UPDATE_PUBLIC_KEY: ${{ vars.UPDATE_PUBLIC_KEY }}
+      # A separate releases repository is optional. Unset means "this repository".
+      RELEASES_REPO: ${{ vars.RELEASES_REPO || github.repository }}
+      # A fine-grained token for that other repository. Unset means "use this run's token".
+      GH_TOKEN: ${{ secrets.RELEASES_TOKEN || secrets.GITHUB_TOKEN }}
+      DRY_RUN: ${{ github.event.inputs.dry_run == 'true' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Say what this run does
+        run: |
+          if [ "$DRY_RUN" = "true" ]; then
+            echo "Dry run: the release files are built and kept as artifacts, nothing is published."
+          else
+            echo "Release run: the files are built and published to $RELEASES_REPO."
+          fi
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      # typecheck, lint, tests and formatting: nothing is published from a tree
+      # that would fail on the owner's machine either.
+      - name: Check
+        run: pnpm check
+
+      - name: Build the web bundle
+        run: pnpm build
+
+      - name: Package the web bundle
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          (cd dist && zip -qr "../ascend-web-$VERSION.zip" .)
+          ls -l "ascend-web-$VERSION.zip"
+          sha256sum "ascend-web-$VERSION.zip"
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Write the release keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "ANDROID_KEYSTORE_BASE64 is not set. See docs/UPDATES.md: the signing key must never change."
+            exit 1
+          fi
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > android/ascend-release.jks
+          {
+            echo "storeFile=ascend-release.jks"
+            echo "storePassword=$STORE_PASSWORD"
+            echo "keyAlias=$KEY_ALIAS"
+            echo "keyPassword=$KEY_PASSWORD"
+          } > android/keystore.properties
+
+      - name: Build the signed APK
+        run: pnpm android:release
+
+      - name: Name the release files
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          cp android/app/build/outputs/apk/release/app-release.apk "ascend-$VERSION.apk"
+          ls -l "ascend-$VERSION.apk"
+
+      - name: Write latest.json
+        env:
+          UPDATE_SIGNING_KEY: ${{ secrets.UPDATE_SIGNING_KEY }}
+          RELEASE_NOTES: ${{ vars.RELEASE_NOTES }}
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          node -e "require('fs').writeFileSync('notes.json', JSON.stringify((process.env.RELEASE_NOTES || '').split('\n').map((s) => s.trim()).filter(Boolean)))"
+          node scripts/release-manifest.mjs \
+            --web "ascend-web-$VERSION.zip" \
+            --apk "ascend-$VERSION.apk" \
+            --release-repo "$RELEASES_REPO" \
+            --tag "v$VERSION" \
+            --notes-file notes.json \
+            --out latest.json
+          cat latest.json
+
+      - name: Keep the files as artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: ascend-release
+          path: |
+            ascend-web-*.zip
+            ascend-*.apk
+            latest.json
+          retention-days: 7
+
+      - name: Publish the release
+        if: env.DRY_RUN != 'true'
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          if gh release view "v$VERSION" -R "$RELEASES_REPO" >/dev/null 2>&1; then
+            gh release upload "v$VERSION" "ascend-web-$VERSION.zip" "ascend-$VERSION.apk" latest.json \
+              -R "$RELEASES_REPO" --clobber
+          else
+            gh release create "v$VERSION" "ascend-web-$VERSION.zip" "ascend-$VERSION.apk" latest.json \
+              -R "$RELEASES_REPO" --title "ASCEND $VERSION" --notes "ASCEND $VERSION"
+          fi
+          echo "Published v$VERSION to $RELEASES_REPO."
+          echo "The app reads https://github.com/$RELEASES_REPO/releases/latest/download/latest.json"

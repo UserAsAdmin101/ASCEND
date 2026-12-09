@@ -15,6 +15,16 @@ const config: CapacitorConfig = {
     allowMixedContent: false,
     backgroundColor: '#181611',
   },
+  plugins: {
+    // Tier A only: every decision (when to check, what is allowed) is made in
+    // src/services/update, so no Capgo account or cloud is involved. Rollback is
+    // native: if notifyAppReady() is not called within this window, the previous
+    // bundle is restored (docs/UPDATES.md).
+    CapacitorUpdater: {
+      autoUpdate: 'off',
+      appReadyTimeout: 15000,
+    },
+  },
 }
 
 export default config

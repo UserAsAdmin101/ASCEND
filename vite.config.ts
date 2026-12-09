@@ -26,7 +26,12 @@ function serviceWorker(): Plugin {
 
 export default defineConfig({
   plugins: [react(), tailwindcss(), serviceWorker()],
-  define: { __APP_VERSION__: JSON.stringify(pkg.version) },
+  define: {
+    __APP_VERSION__: JSON.stringify(pkg.version),
+    // Release builds set this from a GitHub secret; an unsigned manifest is still
+    // accepted, but SHA-256 is then the only integrity check (docs/UPDATES.md).
+    __UPDATE_PUBLIC_KEY__: JSON.stringify((process.env.UPDATE_PUBLIC_KEY ?? '').trim()),
+  },
   test: {
     environment: 'node',
     setupFiles: ['./tests/setup.ts'],

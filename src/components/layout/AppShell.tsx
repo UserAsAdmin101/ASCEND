@@ -73,6 +73,11 @@ export function AppShell() {
     return () => window.removeEventListener('keydown', onKey)
   }, [openSearch, openQuickAdd, openShortcuts, navigate])
 
+  // The shell is on screen: the update bundle is only called healthy after this.
+  useEffect(() => {
+    void import('../../services/update').then((update) => update.bootStage('rendered')).catch(() => {})
+  }, [])
+
   // In the Android app the back button is the only way out of a route.
   useEffect(() => {
     if (!isNativeApp()) return

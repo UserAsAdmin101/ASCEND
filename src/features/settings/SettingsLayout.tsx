@@ -5,6 +5,7 @@ const LINKS = [
   { to: 'profile', label: 'Profile' },
   { to: 'appearance', label: 'Appearance' },
   { to: 'backup', label: 'Backup and restore' },
+  { to: 'updates', label: 'Updates' },
   { to: 'trash', label: 'Trash' },
   { to: 'storage', label: 'Storage' },
   { to: 'about', label: 'About ASCEND' },

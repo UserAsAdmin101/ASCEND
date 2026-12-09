@@ -87,6 +87,9 @@ const SettingsStorage = lazy(() =>
 const SettingsAbout = lazy(() =>
   import('../features/settings/AboutSettings').then((m) => ({ default: m.AboutSettings })),
 )
+const SettingsUpdates = lazy(() =>
+  import('../features/settings/UpdatesSettings').then((m) => ({ default: m.UpdatesSettings })),
+)
 
 export const router = createBrowserRouter([
   {
@@ -163,6 +166,7 @@ export const router = createBrowserRouter([
           { path: 'profile', element: <SettingsProfile /> },
           { path: 'appearance', element: <SettingsAppearance /> },
           { path: 'backup', element: <SettingsBackup /> },
+          { path: 'updates', element: <SettingsUpdates /> },
           { path: 'trash', element: <SettingsTrash /> },
           { path: 'storage', element: <SettingsStorage /> },
           { path: 'about', element: <SettingsAbout /> },
