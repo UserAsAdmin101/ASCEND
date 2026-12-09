@@ -258,8 +258,18 @@ on `app-debug.apk` shows `REQUEST_INSTALL_PACKAGES`; the APK's
 cover the manifest rules, signature checking, throttling, the download and queue
 flow with a fake plugin, the refusals, and the boot-ready gate.
 
-Not verified here: the GitHub workflow has never run (no releases repository,
-no token, no keystore, no signing key); the APK has not been launched; no phone
-was attached, so the installer dialog, the rollback timer and the toast have not
-been seen. The debug APK is also not the file to hand out: the first install
-must be release-signed. Steps 1–8 above are the proof.
+Verified on GitHub: the `Release` workflow is green on this repository as a dry
+run (Actions → Release → Run workflow, 2026-12-09). It ran `pnpm check`, built
+and zipped `dist/`, took the keystore from the `ANDROID_KEYSTORE_BASE64` secret,
+built `ascend-0.6.2.apk`, wrote `latest.json`, and kept the three files as a run
+artifact. The artifact was checked here: `apksigner verify` names the signer
+`CN=ASCEND` — the keystore in the secret, not the debug key — and the APK is
+`app.ascend.desktop`, version 0.6.2 (code 3), `minSdk 26`, `compileSdk 37`.
+
+Not verified here: no release has been published, because that step only runs on
+a `v*` tag and no tag exists yet; the dry run also leaves `UPDATE_PUBLIC_KEY`
+unset, so nothing has been signed or checked against a signature. The APK has
+not been launched, and no phone was attached, so the installer dialog, the
+rollback timer and the toast have not been seen. The debug APK is also not the
+file to hand out: the first install must be release-signed. Steps 1–8 above are
+the proof.
