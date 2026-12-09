@@ -13,14 +13,16 @@ interface Props extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: Variant
 }
 
+const base =
+  'inline-flex h-9 items-center justify-center gap-2 whitespace-nowrap border px-3.5 text-[12.5px] font-semibold tracking-[0.01em] transition-[background,color,border-color,transform] duration-150 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50'
+
+/** The same look on an anchor, for actions that leave the app instead of running code. */
+export function buttonClass(variant: Variant = 'secondary', className = '') {
+  return `${base} ${styles[variant]} ${className}`
+}
+
 export function Button({ variant = 'secondary', className = '', type = 'button', ...rest }: Props) {
-  return (
-    <button
-      type={type}
-      className={`inline-flex h-9 items-center justify-center gap-2 whitespace-nowrap border px-3.5 text-[12.5px] font-semibold tracking-[0.01em] transition-[background,color,border-color,transform] duration-150 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50 ${styles[variant]} ${className}`}
-      {...rest}
-    />
-  )
+  return <button type={type} className={buttonClass(variant, className)} {...rest} />
 }
 
 /** Square icon button with a hairline border, as used in toolbars and drawers. */
