@@ -57,9 +57,11 @@ jobs:
         with:
           version: 12
 
+      # Node 24, not 22: the Capacitor CLI stops with "requires NodeJS >=24.0.0"
+      # during `cap sync`, which `pnpm android:release` runs.
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 24
           cache: pnpm
 
       - name: Install
