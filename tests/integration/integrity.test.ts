@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { AscendDB } from '../../src/database/db'
 import { DeleteBlockedError, deleteRule } from '../../src/database/integrity'
 import { createRepos, type Repos } from '../../src/database/repositories'
@@ -104,6 +104,27 @@ describe('cascaded deletes take their children and bring them back together', ()
     expect((await repos.habitLogs.get(gone.id))?.deletedAt).not.toBeNull()
     expect(await repos.habitLogs.list()).toHaveLength(1)
   })
+  it('keeps two deletes apart when they land in the same millisecond', async () => {
+    const h = await repos.habits.create({ name: 'Reading', unit: 'minutes', targetPerWeek: 5 })
+    const gone = await repos.habitLogs.create({ habitId: h.id, date: '2026-11-01', amount: 10, notes: '' })
+
+    // A frozen clock makes the two deletes share a millisecond, which is what
+    // used to turn them into one group for the restore.
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2026-12-01T09:00:00.000Z'))
+    try {
+      await repos.habitLogs.softDelete(gone.id)
+      await repos.habitLogs.create({ habitId: h.id, date: '2026-12-02', amount: 30, notes: '' })
+      await repos.habits.softDelete(h.id)
+      await repos.habits.restore(h.id)
+    } finally {
+      vi.useRealTimers()
+    }
+
+    expect((await repos.habitLogs.get(gone.id))?.deletedAt).not.toBeNull()
+    expect(await repos.habitLogs.list()).toHaveLength(1)
+  })
+
   it('does not touch another habit’s logs', async () => {
     const a = await repos.habits.create({ name: 'Reading', unit: 'minutes', targetPerWeek: 5 })
     const b = await repos.habits.create({ name: 'Walking', unit: 'sessions', targetPerWeek: 3 })

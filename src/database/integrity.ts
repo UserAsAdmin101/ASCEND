@@ -71,25 +71,34 @@ const BLOCK_RULES: Record<string, BlockRule> = {
 interface CascadeRule {
   /** The child table that only exists under this parent. */
   table: string
-  /** Children of one parent whose `deletedAt` matches `stamp` (null means live children). */
-  children(database: AscendDB, parentId: string, stamp: string | null): Promise<string[]>
+  /** Every child of one parent, live and trashed, with its own `deletedAt`. */
+  rows(database: AscendDB, parentId: string): Promise<Row[]>
 }
 
 const CASCADE_RULES: Record<string, CascadeRule> = {
   habits: {
     table: 'habitLogs',
-    children: async (database, id, stamp) =>
-      (await database.habitLogs.where('habitId').equals(id).toArray())
-        .filter((r) => r.deletedAt === stamp)
-        .map((r) => r.id),
+    rows: async (database, id) => database.habitLogs.where('habitId').equals(id).toArray(),
   },
   readingLists: {
     table: 'readingListItems',
-    children: async (database, id, stamp) =>
-      (await database.readingListItems.where('listId').equals(id).toArray())
-        .filter((r) => r.deletedAt === stamp)
-        .map((r) => r.id),
+    rows: async (database, id) => database.readingListItems.where('listId').equals(id).toArray(),
   },
+}
+
+/**
+ * The stamp that marks one delete and the children it took with it. A restore
+ * finds that group by comparing stamps, so two deletes must never share one —
+ * and an ISO timestamp only counts milliseconds. When this parent already has a
+ * child with the current stamp, the new one moves forward until it is its own.
+ */
+function freshStamp(children: Row[]): string {
+  const taken = new Set(children.map((child) => child.deletedAt))
+  const at = Date.now()
+  let stamp = new Date(at).toISOString()
+  let ahead = 0
+  while (taken.has(stamp)) stamp = new Date(at + ++ahead).toISOString()
+  return stamp
 }
 
 /**
@@ -107,18 +116,19 @@ export async function softDeleteChecked(database: AscendDB, tableName: string, i
   const record = await table.get(id)
   if (!record || record.deletedAt !== null) return
 
-  const stamp = new Date().toISOString()
-  const patch = { deletedAt: stamp, updatedAt: stamp }
   const rule = CASCADE_RULES[tableName]
-  const children = rule ? await rule.children(database, id, null) : []
-  if (!rule || children.length === 0) {
+  const children = rule ? await rule.rows(database, id) : []
+  const stamp = freshStamp(children)
+  const patch = { deletedAt: stamp, updatedAt: stamp }
+  const taken = children.filter((child) => child.deletedAt === null).map((child) => child.id)
+  if (!rule || taken.length === 0) {
     await table.update(id, patch)
     return
   }
 
   const childTable = tableOf(database, rule.table)
   await database.transaction('rw', [table, childTable], async () => {
-    for (const childId of children) await childTable.update(childId, patch)
+    for (const childId of taken) await childTable.update(childId, patch)
     await table.update(id, patch)
   })
 }
@@ -132,7 +142,9 @@ export async function restoreChecked(database: AscendDB, tableName: string, id: 
   const stamp = record.deletedAt
   const patch = { deletedAt: null, updatedAt: new Date().toISOString() }
   const rule = CASCADE_RULES[tableName]
-  const children = rule ? await rule.children(database, id, stamp) : []
+  const children = rule
+    ? (await rule.rows(database, id)).filter((child) => child.deletedAt === stamp).map((child) => child.id)
+    : []
   if (!rule || children.length === 0) {
     await table.update(id, patch)
     return
