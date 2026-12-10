@@ -18,7 +18,19 @@ export interface UpdaterBridge {
 export async function loadUpdater(): Promise<UpdaterBridge | null> {
   if (!isNativeApp()) return null
   const { CapacitorUpdater } = await import('@capgo/capacitor-updater')
-  return CapacitorUpdater as unknown as UpdaterBridge
+  // Capacitor plugins come back as a Proxy that answers every property with a
+  // function. Returning that proxy from an async function makes `await` treat it
+  // as a thenable and call a "then" method the plugin does not have
+  // ("CapacitorUpdater.then() is not implemented on android"). A plain object of
+  // closures has no `then`, and it also keeps the surface the service uses small.
+  return {
+    current: () => CapacitorUpdater.current(),
+    download: (options) => CapacitorUpdater.download(options),
+    next: (options) => CapacitorUpdater.next(options),
+    set: (options) => CapacitorUpdater.set(options),
+    notifyAppReady: () => CapacitorUpdater.notifyAppReady(),
+    reset: (options) => CapacitorUpdater.reset(options),
+  }
 }
 
 /** The installed shell's own version, which is what `minNativeVersionCode` is compared with. */
@@ -38,5 +50,7 @@ export interface ApkInstallerPlugin {
 export async function loadApkInstaller(): Promise<ApkInstallerPlugin | null> {
   if (!isNativeApp()) return null
   const { registerPlugin } = await import('@capacitor/core')
-  return registerPlugin<ApkInstallerPlugin>('ApkInstaller')
+  const plugin = registerPlugin<ApkInstallerPlugin>('ApkInstaller')
+  // Same reason as loadUpdater: never hand the plugin Proxy to `await`.
+  return { install: (options) => plugin.install(options) }
 }

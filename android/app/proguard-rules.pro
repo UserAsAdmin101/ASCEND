@@ -19,3 +19,13 @@
 # If you keep the line number information, uncomment this to
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
+
+# AndroidX Startup and WorkManager look their classes up by name at runtime, and
+# Room's generated database looks its own no-argument constructor up by name too.
+# Without these keeps, a minified release APK dies on launch with
+# "Unable to get provider androidx.startup.InitializationProvider" and
+# "NoSuchMethodException: androidx.work.impl.WorkDatabase_Impl.<init>".
+-keep class androidx.startup.** { *; }
+-keep class androidx.work.** { *; }
+-keep class * extends androidx.room.RoomDatabase { <init>(); }
+-keep class * extends androidx.room.RoomDatabase { *; }

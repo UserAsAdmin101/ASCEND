@@ -3,7 +3,12 @@
 ## Unreleased
 
 ### Added
-- **Download link for the Android app.** Settings → About ASCEND shows a **Download 0.7.0** button that points at this version's APK on the release page, beside an **All releases** link for the case where the site is a version ahead of the release. The address is built in `src/lib/releases.ts` from the app version, and the buttons use the same look as the rest of the app through a new `buttonClass()` in `Button.tsx`. The block is hidden inside the Android app, where it would download the app again.
+- **Download link for the Android app.** Settings → About ASCEND shows a **Download 0.7.0** button that points at this version's APK on the release page, beside an **All releases** link for the case where the site is a version ahead of the release. The address is built in `src/lib/releases.ts` from the app version, and the buttons use the same look as the rest of the app through a new `buttonClass()` in `Button.tsx`. The block is hidden inside the Android app, where it would download the app again. `README.md` carries the same link, so the app can be installed from GitHub while the site stays behind its login gate.
+
+### Fixed
+- **The release APK opened and closed again on Android.** The minified build removed the constructors that AndroidX Startup and WorkManager look up by name, so every release install died before the first screen with `Unable to get provider androidx.startup.InitializationProvider`. `android/app/proguard-rules.pro` now keeps `androidx.startup`, `androidx.work` and every Room database (its no-argument constructor included). Reproduced and cleared on an Android 37 emulator.
+- **`notifyAppReady()` never reached the native updater.** Capacitor hands a plugin back as a Proxy that answers every property with a function, so `await` on it called a method named `then` that does not exist (`"CapacitorUpdater.then()" is not implemented on android`). Every call was lost, the native layer waited 15 seconds and then treated the app as unhealthy — which, after a web update, would have rolled a good bundle back. `src/services/update/native.ts` now returns plain objects of closures for both the updater and the APK installer. On the emulator the launch now logs `'notifyAppReady()' was called` and `status: "success"`.
+- **The updater plugin sent anonymous statistics to Capgo.** `statsUrl` defaults to `https://plugin.capgo.app/stats`, and a launch was posting there — against the rule that the update check is the app's only network call. `capacitor.config.ts` sets `statsUrl: ''`; no statistics request appears in the launch log after the change.
 
 ## 0.7.0 - Automatic updates (2026-12-09)
 

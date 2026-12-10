@@ -275,10 +275,26 @@ APK was checked here: `apksigner verify` names the signer `CN=ASCEND` — the
 keystore in the secrets, not the debug key — and the APK is `app.ascend.desktop`,
 `minSdk 26`, `compileSdk 37`.
 
+The release APK was then installed on an Android 37 emulator. This found two
+faults that no desktop check could see, and both are fixed:
+
+- the minified build dropped the classes AndroidX Startup and WorkManager look
+  up by name, so the app crashed before its first screen
+  (`Unable to get provider androidx.startup.InitializationProvider`,
+  `NoSuchMethodException: androidx.work.impl.WorkDatabase_Impl.<init>`).
+  `android/app/proguard-rules.pro` keeps them now.
+- `notifyAppReady()` never arrived, because awaiting the Capacitor plugin Proxy
+  called a `then` method it does not have. `src/services/update/native.ts` now
+  returns plain objects instead of the Proxy, and the launch log shows
+  `'notifyAppReady()' was called` with `status: "success"`.
+
+The same launch showed the plugin posting anonymous statistics to
+`https://plugin.capgo.app/stats`, which the privacy rules do not allow;
+`capacitor.config.ts` sets `statsUrl: ''` and the request is gone.
+
 Not verified here: `UPDATE_PUBLIC_KEY` is still unset, so the published manifest
-carries no signature and no device has checked one. The APK has not been
-launched, and no phone was attached, so the installer dialog, the rollback timer
-and the toast have not been seen, and the released APK itself was not installed
-or checked with `apksigner` (only the dry-run one was). The debug APK is also not
-the file to hand out: the first install must be release-signed. Steps 1–8 above
-are the proof.
+carries no signature and no device has checked one. The emulator launch proves
+the app opens and reports itself healthy; the installer dialog, the rollback
+timer and the toast still need a real phone, and steps 1–8 above are the proof.
+The debug APK is also not the file to hand out: the first install must be
+release-signed.

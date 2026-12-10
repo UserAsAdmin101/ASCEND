@@ -23,6 +23,10 @@ const config: CapacitorConfig = {
     CapacitorUpdater: {
       autoUpdate: 'off',
       appReadyTimeout: 15000,
+      // The plugin would otherwise post anonymous usage statistics to
+      // https://plugin.capgo.app/stats. ASCEND's only network call is its own
+      // update check (README), so the endpoint is emptied.
+      statsUrl: '',
     },
   },
 }

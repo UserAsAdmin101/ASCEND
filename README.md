@@ -14,6 +14,15 @@ Requires Node 22 LTS and pnpm.
     pnpm android:sync            # copy the build into the Android project
     pnpm android:build           # ...and build a debug APK (needs a JDK and the SDK, see docs/ANDROID.md)
 
+## Get the Android app
+
+The app is sideloaded, not on Play. Download the newest APK from the public releases page:
+
+- **[Download the latest APK](https://github.com/UserAsAdmin101/ASCEND/releases/latest/download/ascend-0.7.0.apk)** (2 MB, Android 8.0 and newer)
+- [All releases](https://github.com/UserAsAdmin101/ASCEND/releases)
+
+Android asks for permission to install an app from this source the first time. The app then updates itself (docs/UPDATES.md).
+
 ## Rules the code follows
 
 - **Soft delete everywhere.** Repositories never remove rows. `softDelete` sets `deletedAt`; reads hide those rows; Settings > Trash restores them. Permanent delete exists only in Trash, behind a typed confirmation. Backups include deleted rows. (`settings` is configuration, not user records, so it is not soft-deleted.)
