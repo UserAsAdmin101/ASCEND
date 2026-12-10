@@ -125,6 +125,13 @@ without a keystore.
 
 Nothing is published from a tree that does not pass `pnpm check`.
 
+Before the upload, the workflow also opens the built APK on an Android emulator
+(`scripts/android-smoke.sh`) and waits for `Current bundle loaded successfully`
+in the device log. The app writes that line only after its web bundle calls
+`notifyAppReady()`, so an APK that crashes on a phone, as 0.7.0 did, fails the
+run before a release exists. A dry run performs the same check and keeps the
+emulator screenshot with the other artifacts.
+
 Free tier: GitHub Actions minutes are free for public repositories and capped on
 private ones (2,000 minutes a month when this was written). One release is a few
 minutes. The releases repository only stores files; its size limit is generous
@@ -235,7 +242,9 @@ comes from the APK itself.
 
 ## Manual checklist (on a real phone)
 
-Not yet done; these are the steps that turn "it builds" into "it works".
+The emulator check in the release workflow covers step 0: the APK starts and
+reports itself healthy. The rest still needs a phone; these are the steps that
+turn "it builds" into "it works".
 
 1. Install the release-signed APK (the first install must be release-signed; a
    debug-signed install cannot be updated by a release build).

@@ -132,6 +132,32 @@ jobs:
           VERSION=$(node -p "require('./package.json').version")
           cp android/app/build/outputs/apk/release/app-release.apk "ascend-$VERSION.apk"
           ls -l "ascend-$VERSION.apk"
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+
+      # An APK can build and still be dead on a phone: 0.7.0 was published and
+      # crashed before its first screen, and only a device showed it. This step
+      # runs the exact file that would be uploaded, and stops the workflow unless
+      # the app starts AND its web bundle calls notifyAppReady() — the report the
+      # native updater needs, and the same gate a real phone applies before it
+      # keeps an update. It runs on dry runs too.
+      - name: Enable KVM for the emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' \
+            | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Open the APK on an emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          emulator-boot-timeout: 600
+          disable-animations: true
+          emulator-options: -no-window -no-snapshot -no-audio -no-boot-anim -gpu swiftshader_indirect
+          script: bash scripts/android-smoke.sh "ascend-$VERSION.apk" smoke.png
 
       - name: Write latest.json
         env:
@@ -157,6 +183,7 @@ jobs:
             ascend-web-*.zip
             ascend-*.apk
             latest.json
+            smoke.png
           retention-days: 7
 
       - name: Publish the release

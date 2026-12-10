@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Added
+- **The release workflow opens the APK on an emulator before it publishes.** A device bug that a desktop build cannot show (0.7.0 crashed before its first screen) now stops the run instead of reaching the download page. `scripts/android-smoke.sh` installs the exact file the run would upload, starts it, and waits for `Current bundle loaded successfully` — the line the native updater writes only after the web bundle calls `notifyAppReady()`, which is also the gate a phone applies before it keeps an update. It fails on `FATAL EXCEPTION`, on a missing health line, or on an app that is no longer running, and keeps a screenshot with the other run artifacts. Dry runs execute it too, so the check can be proven without publishing.
+
 ## 0.7.1 - The Android app opens again (2026-12-10)
 
 ### Added
