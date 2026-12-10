@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.7.1 - The Android app opens again (2026-12-10)
 
 ### Added
 - **Download link for the Android app.** Settings → About ASCEND shows a **Download 0.7.0** button that points at this version's APK on the release page, beside an **All releases** link for the case where the site is a version ahead of the release. The address is built in `src/lib/releases.ts` from the app version, and the buttons use the same look as the rest of the app through a new `buttonClass()` in `Button.tsx`. The block is hidden inside the Android app, where it would download the app again. `README.md` carries the same link, so the app can be installed from GitHub while the site stays behind its login gate.
