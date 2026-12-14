@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 0.7.3 - The app finds its own update feed (2026-12-14)
+
+### Added
+- **A new install updates itself with no address to paste.** The Android build now compiles the public release feed into the app as the default update address (`scripts/release-url.mjs`, used by `scripts/build-web-android.mjs`), so Settings → Updates shows it filled in and the first check runs on the first launch. `VITE_UPDATE_MANIFEST_URL` still replaces it at build time, and the Settings field can still replace it on one phone. The address is the GitHub "latest release" file of this repository, `https://github.com/UserAsAdmin101/ASCEND/releases/latest/download/latest.json`, which needs no login. The site build is unchanged. A test (`tests/unit/release-url.test.ts`) fails if the built-in address and the one in `docs/UPDATES.md` ever differ.
+
 ## 0.7.2 - No cached shell inside the app (2026-12-14)
 
 ### Fixed

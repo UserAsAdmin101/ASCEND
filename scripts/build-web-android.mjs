@@ -6,10 +6,14 @@
  * with the APK, so a service worker has nothing to fetch, and its cache would
  * sit between the native update and the page. The build fails here if a worker
  * file still lands in `dist/`, so a release cannot ship one by accident.
+ *
+ * The public release feed is compiled in as the update address, so a new install
+ * updates itself without anyone pasting a URL in Settings.
  */
 import { existsSync, readdirSync } from 'node:fs'
 import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
+import { manifestUrl } from './release-url.mjs'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
 const dist = fileURLToPath(new URL('../dist/', import.meta.url))
@@ -18,10 +22,13 @@ const vite = fileURLToPath(new URL('../node_modules/vite/bin/vite.js', import.me
 /** Every name a bundler has been known to give a service worker. */
 const workerPattern = /^(sw|service-worker|registerSW)\.js$|^workbox-.*\.js$/i
 
+const updateUrl = manifestUrl()
+console.log(`Update address baked in: ${updateUrl}`)
+
 const result = spawnSync(process.execPath, [vite, 'build'], {
   cwd: root,
   stdio: 'inherit',
-  env: { ...process.env, BUILD_TARGET: 'android' },
+  env: { ...process.env, BUILD_TARGET: 'android', VITE_UPDATE_MANIFEST_URL: updateUrl },
 })
 
 if (result.error) {

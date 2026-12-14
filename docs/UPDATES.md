@@ -41,9 +41,12 @@ The address the app reads is the GitHub "latest release" shortcut:
 
     https://github.com/UserAsAdmin101/ASCEND/releases/latest/download/latest.json
 
-It is set either at build time (`VITE_UPDATE_MANIFEST_URL`) or in
-Settings → Updates on the phone. GitHub serves it without a login, follows the
-redirect to the asset, and gives the newest non-prerelease release.
+`pnpm android:web` compiles this address into the APK as the default
+(`scripts/release-url.mjs`), so a new install checks for updates with no URL to
+paste. `VITE_UPDATE_MANIFEST_URL` still replaces it at build time, and
+Settings → Updates on the phone replaces it for that one install. GitHub serves
+the file without a login, follows the redirect to the asset, and gives the
+newest non-prerelease release.
 
 ## One-time setup
 
