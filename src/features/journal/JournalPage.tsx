@@ -9,7 +9,9 @@ import { repos } from '../../database/repositories'
 import type { JournalEntry, JournalTag, JournalType } from '../../database/schema'
 import { useSetting } from '../../hooks/useSetting'
 import { todayIn, weekRange } from '../../lib/dates'
+import { journalTasks, withoutPlanned } from '../../lib/journalTasks'
 import { trash } from '../../lib/trash'
+import { toast } from '../../stores/toasts'
 import { PROMPTS, findJournalEntry, journalKey, searchJournal } from '../../services/calculations/analytics'
 import { JOURNAL_LIMITS, saveJournalEntry } from '../../services/journalActions'
 import { setJournalUnsaved } from '../../services/update/busy'
@@ -56,6 +58,7 @@ export function JournalPage() {
   const [view, setView] = useState(date.slice(0, 7))
   const [query, setQuery] = useState('')
   const [tagFilter, setTagFilter] = useState<JournalTag | 'all'>('all')
+  const [addedTasks, setAddedTasks] = useState<string[]>([])
 
   const draftRef = useRef<Draft>(BLANK)
   const dirty = useRef(false)
@@ -177,6 +180,33 @@ export function JournalPage() {
         : format(parseISO(key), 'MMMM yyyy')
   const shiftView = (n: number) => setView(format(addMonths(parseISO(`${view}-01`), n), 'yyyy-MM'))
   const hasPrompts = Object.values(draft.prompts).some((v) => v.trim())
+
+  // Lines that read like work, from a rule pass over this entry (src/lib/journalTasks).
+  // A line already planned for today is left out, so a reload adds no duplicate.
+  const plannedToday = useLiveQuery(() => repos.missions.forDate(today), [today])
+  const suggestions = useMemo(
+    () => withoutPlanned(journalTasks(draft.content), plannedToday ?? [], today).filter((t) => !addedTasks.includes(t)),
+    [draft.content, plannedToday, today, addedTasks],
+  )
+
+  async function addMission(title: string) {
+    await repos.missions.create({
+      title,
+      description: '',
+      categoryId: null,
+      skillId: null,
+      templateId: null,
+      scheduledDate: today,
+      status: 'planned',
+      priority: 'medium',
+      estimateMin: null,
+      actualMin: 0,
+      completionNotes: '',
+      completedAt: null,
+    })
+    setAddedTasks((list) => [...list, title])
+    toast('Mission added for today', { tone: 'success' })
+  }
 
   return (
     <div>
@@ -364,6 +394,27 @@ export function JournalPage() {
                 ))}
               </div>
             </details>
+            {suggestions.length ? (
+              <section className="border border-line">
+                <h3 className="mono px-3 py-2.5 text-[10px] uppercase tracking-[0.1em]">From this entry</h3>
+                <p className="border-t border-line px-3 py-2 text-[12px] text-muted">
+                  Lines that read like work. Add one as a mission for today.
+                </p>
+                <ul className="border-t border-line">
+                  {suggestions.map((task) => (
+                    <li
+                      key={task}
+                      className="flex flex-wrap items-baseline gap-x-3 gap-y-1 border-b border-dashed border-line px-3 py-2 last:border-b-0"
+                    >
+                      <span className="min-w-0 flex-1 text-[13px]">{task}</span>
+                      <button type="button" className="chip-toggle" onClick={() => void addMission(task)}>
+                        + Add as mission
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ) : null}
             {existing ? (
               <Button
                 variant="ghost"

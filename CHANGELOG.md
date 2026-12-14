@@ -1,6 +1,12 @@
 # Changelog
 
-## Unreleased
+## 0.7.6 - A journal line becomes a mission only once (2026-12-14)
+
+### Fixed
+- **The same journal line could become two missions.** The "From this entry" box read only the text of the entry, so after a reload it offered a line again that had just been added. A second tap made a duplicate mission for the same day. The box now also reads the missions planned for that day, and leaves out any line whose title matches one of them, whatever the case, spacing or final full stop. A mission on another day, a completed mission and one in the Trash do not hide the line. `withoutPlanned` in `src/lib/journalTasks.ts` does this, and `tests/unit/journal-tasks.test.ts` pins the four cases.
+
+### Added
+- **A journal entry offers its own work as missions.** Under the entry, a "From this entry" box lists up to five lines that read like work — a bullet or numbered item, or a sentence with a cue such as "I need to", "I should" or "remember to". Each has **+ Add as mission**, which plans it for today and names it after the action, with the cue words removed ("I should send the invoice." becomes "Send the invoice"). Questions, short fragments and plain prose are ignored, repeats are dropped, and a long line is cut at a word. It is `src/lib/journalTasks.ts`, a rule pass over text that is already on the device: no model, no download, no network call, no cost. The writer confirms every mission; nothing is created without a tap.
 
 ## 0.7.5 - The update check gets past the WebView (2026-12-14)
 
