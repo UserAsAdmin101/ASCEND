@@ -32,9 +32,11 @@ export default defineConfig({
   plugins: [react(), tailwindcss(), serviceWorker()],
   define: {
     __APP_VERSION__: JSON.stringify(pkg.version),
-    // Release builds set this from a GitHub secret; an unsigned manifest is still
-    // accepted, but SHA-256 is then the only integrity check (docs/UPDATES.md).
-    __UPDATE_PUBLIC_KEY__: JSON.stringify((process.env.UPDATE_PUBLIC_KEY ?? '').trim()),
+    // Release builds set this from a GitHub variable; an unsigned manifest is
+    // still accepted, but SHA-256 is then the only integrity check (docs/UPDATES.md).
+    // The test run never inherits it: a shell that exports the key would change
+    // what the updater tests see, and they pass `publicKey` themselves.
+    __UPDATE_PUBLIC_KEY__: JSON.stringify(process.env.VITEST ? '' : (process.env.UPDATE_PUBLIC_KEY ?? '').trim()),
   },
   test: {
     environment: 'node',
