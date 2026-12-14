@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 0.7.5 - The update check gets past the WebView (2026-12-14)
+
+### Fixed
+- **"Failed to fetch" in Settings → Updates, so no update could ever arrive.** The app is served from `https://localhost`, so the release file on github.com is another origin, and GitHub answers without an `Access-Control-Allow-Origin` header. The WebView therefore refused the request before the app saw an answer, and 0.7.4 recorded "Failed to fetch" on every check: baked-in address, correct file, no download. The release file is now fetched by native code (`CapacitorHttp`, already part of `@capacitor/core`), where an origin rule does not apply. The browser build still uses a plain `fetch`. `tests/unit/update-fetch.test.ts` pins both paths, and the fix was seen on an emulator: published 0.7.4 says "Failed to fetch", the fixed build says "ASCEND is up to date. (0.7.4)".
+
 ## 0.7.4 - Updates must be signed (2026-12-14)
 
 ### Changed

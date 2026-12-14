@@ -42,6 +42,28 @@ export async function loadAppIdentity(): Promise<{ version: string; versionCode:
   return { version: info.version || __APP_VERSION__, versionCode: Number.isFinite(code) ? code : 0 }
 }
 
+/**
+ * A plain `GET` that runs in native code, not in the WebView. The page is served
+ * from `https://localhost`, so a fetch to github.com is cross-origin, and GitHub
+ * sends no `Access-Control-Allow-Origin` header: the WebView rejects it with
+ * "Failed to fetch" before the app sees an answer. A native request has no such
+ * rule. `CapacitorHttp` ships inside `@capacitor/core`; nothing new is added.
+ */
+export interface HttpBridge {
+  get(options: {
+    url: string
+    responseType: 'text'
+    connectTimeout?: number
+    readTimeout?: number
+  }): Promise<{ status: number; data: unknown }>
+}
+
+export async function loadHttp(): Promise<HttpBridge | null> {
+  if (!isNativeApp()) return null
+  const { CapacitorHttp } = await import('@capacitor/core')
+  return { get: (options) => CapacitorHttp.get(options) }
+}
+
 export interface ApkInstallerPlugin {
   install(options: { path: string }): Promise<void>
 }

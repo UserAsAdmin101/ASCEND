@@ -17,7 +17,7 @@ import {
   type RunningApp,
   type UpdateManifest,
 } from './manifest'
-import { loadApkInstaller, loadAppIdentity, loadUpdater, type UpdaterBridge } from './native'
+import { loadApkInstaller, loadAppIdentity, loadHttp, loadUpdater, type UpdaterBridge } from './native'
 import { writePreMigrationSnapshot } from './snapshot'
 
 /**
@@ -143,8 +143,32 @@ export function readConnection(): { saveData?: boolean; type?: string } | undefi
   return (navigator as { connection?: { saveData?: boolean; type?: string } }).connection
 }
 
+/** The answer of one request, whichever layer made it. */
+export function textOfResponse(response: { status: number; data: unknown }): string {
+  if (response.status < 200 || response.status >= 300) {
+    throw new Error(`The release server answered ${response.status}.`)
+  }
+  if (typeof response.data === 'string') return response.data
+  throw new Error('The release server answered with something that is not text.')
+}
+
 /** The only network request ASCEND makes: no identifiers, no custom headers, no credentials. */
 export async function fetchText(url: string, timeoutMs = FETCH_TIMEOUT_MS): Promise<string> {
+  // On the phone the page lives at https://localhost, so github.com is another
+  // origin and GitHub sends no CORS header: a plain fetch fails with "Failed to
+  // fetch" and the check never reaches the release file. Native code has no
+  // origin, so the app asks it instead. The web build keeps the plain fetch.
+  const http = await loadHttp()
+  if (http) {
+    const response = await http.get({
+      url,
+      responseType: 'text',
+      connectTimeout: timeoutMs,
+      readTimeout: timeoutMs,
+    })
+    return textOfResponse(response)
+  }
+
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), timeoutMs)
   try {
