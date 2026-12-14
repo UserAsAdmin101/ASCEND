@@ -2,7 +2,14 @@
 
 ## Unreleased
 
+## 0.7.2 - No cached shell inside the app (2026-12-14)
+
+### Fixed
+- **The APK shipped a service worker it never used.** `pnpm build` emits `sw.js` for the website, and `cap sync` copied it into `assets/public` — the published 0.7.1 APK holds `assets/public/sw.js`. Inside the app the worker was never registered, but the file was there for the WebView to serve, and a cached shell is exactly what beats the native update. `pnpm android:web` (`scripts/build-web-android.mjs`) now builds the Android bundle with `BUILD_TARGET=android`, which stops `vite.config.ts` from emitting the worker, and fails the build if a worker file still lands in `dist/`. `scripts/build-android.mjs` also deletes a stale `sw.js` or `workbox-*.js` from `android/app/src/main/assets/public` before Gradle runs, and refuses to build if one survives. The website build is unchanged: `pnpm build` still emits `/sw.js`.
+
 ### Added
+- **A thumb slide from the left edge opens the menu on a phone.** The drawer was only reachable through the top bar button. A touch that starts within 72 px of the left edge and moves at least 56 px to the right now opens it, and a slide back to the left closes it. A mostly vertical move is ignored, so scrolling a page or a table never pulls the menu out, and the gesture is switched off from `md` up, where the sidebar is always visible. The 72 px is there because Android gives the outer strip of the screen to its own back gesture: on the emulator, a slide that started on the edge left the app instead of opening the menu.
+- **Desk notes: one card that says what needs attention.** A new dashboard card (`src/lib/tips.ts`) reads only local data and prints up to three short lines, each with the link that fixes it: missions from earlier still open, a day with nothing planned, no backup or one older than a week, habit targets not met, no accounts recorded, a week under half done, no active goal. It is a rule engine, not a model — no download, no network call, no permission, and it keeps the rule that the update check is the app's only network call. It sits in the card list like every other card, so it can be reordered or hidden with **Customise**.
 - **The release workflow opens the APK on an emulator before it publishes.** A device bug that a desktop build cannot show (0.7.0 crashed before its first screen) now stops the run instead of reaching the download page. `scripts/android-smoke.sh` installs the exact file the run would upload, starts it, and waits for `Current bundle loaded successfully` — the line the native updater writes only after the web bundle calls `notifyAppReady()`, which is also the gate a phone applies before it keeps an update. It fails on `FATAL EXCEPTION`, on a missing health line, or on an app that is no longer running, and keeps a screenshot with the other run artifacts. Dry runs execute it too, so the check can be proven without publishing.
 
 ## 0.7.1 - The Android app opens again (2026-12-10)

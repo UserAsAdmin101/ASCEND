@@ -1,6 +1,6 @@
 import type { DashboardCardState } from '../../database/settings'
 
-export type CardId = 'daily' | 'career' | 'habits' | 'heat' | 'priorities' | 'finance' | 'activity'
+export type CardId = 'daily' | 'career' | 'habits' | 'heat' | 'priorities' | 'finance' | 'activity' | 'tips'
 
 export const CARD_META: Record<CardId, { title: string; span: string }> = {
   daily: { title: 'Today · missions', span: 'lg:col-span-7' },
@@ -10,6 +10,7 @@ export const CARD_META: Record<CardId, { title: string; span: string }> = {
   priorities: { title: 'Today’s missions', span: 'lg:col-span-7' },
   finance: { title: 'Finance snapshot', span: 'lg:col-span-5' },
   activity: { title: 'Recent activity', span: 'lg:col-span-12' },
+  tips: { title: 'Desk notes', span: 'lg:col-span-12' },
 }
 
 export const DEFAULT_LAYOUT: DashboardCardState[] = (Object.keys(CARD_META) as CardId[]).map((id) => ({

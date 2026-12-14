@@ -13,8 +13,29 @@
  * rather than leaving an unsigned file that looks finished.
  */
 import { spawnSync } from 'node:child_process'
-import { existsSync } from 'node:fs'
+import { existsSync, readdirSync, rmSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
+
+/**
+ * `pnpm android:web` never emits a service worker, but `cap sync` copies into a
+ * folder it also keeps old files in: a `sw.js` left by an earlier build would
+ * survive there and still be packaged. Delete it, then refuse to build if
+ * anything worker-shaped is left, so the APK cannot carry a cached shell that
+ * outlives the update system.
+ */
+const assetsDir = fileURLToPath(new URL('../android/app/src/main/assets/public/', import.meta.url))
+const workerPattern = /^(sw|service-worker|registerSW)\.js$|^workbox-.*\.js$/i
+if (existsSync(assetsDir)) {
+  for (const name of readdirSync(assetsDir).filter((n) => workerPattern.test(n))) {
+    rmSync(`${assetsDir}${name}`, { force: true })
+    console.log(`Removed ${name} from the Android assets: the app must not ship a service worker.`)
+  }
+  const left = readdirSync(assetsDir).filter((n) => workerPattern.test(n))
+  if (left.length > 0) {
+    console.error(`Refusing to build: ${left.join(', ')} is still in android/app/src/main/assets/public.`)
+    process.exit(1)
+  }
+}
 
 const release = process.argv[2] === 'release'
 const task = release ? 'assembleRelease' : 'assembleDebug'

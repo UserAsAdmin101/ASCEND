@@ -20,6 +20,7 @@ const LINKS: Record<CardId, string> = {
   priorities: '/missions',
   finance: '/finance/overview',
   activity: '/missions/history',
+  tips: '/missions',
 }
 
 export function DashboardPage() {
@@ -42,6 +43,7 @@ export function DashboardPage() {
     priorities: (d) => <C.PrioritiesCard data={d} today={today} tz={tz} weekStart={weekStart} />,
     finance: (d) => <C.FinanceCard data={d} today={today} tz={tz} weekStart={weekStart} />,
     activity: (d) => <C.ActivityCard data={d} today={today} tz={tz} weekStart={weekStart} />,
+    tips: (d) => <C.TipsCard data={d} today={today} tz={tz} weekStart={weekStart} />,
   }
 
   const visible = layout.filter((c) => !c.hidden)

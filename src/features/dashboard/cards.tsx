@@ -17,12 +17,15 @@ import {
   openFromEarlier,
   sortForToday,
   studySecondsInWeek,
+  weekCompletion,
   weeklyCompleted,
 } from '../../services/calculations/dashboard'
 import { formatINR, formatINRWhole } from '../../lib/money'
 import { monthSummary, netWorth } from '../../services/calculations/finance'
 import { habitWeekTotal } from '../../services/calculations/habits'
 import { useUi } from '../../stores/ui'
+import { useSetting } from '../../hooks/useSetting'
+import { buildTips } from '../../lib/tips'
 import type { useDashboardData } from './useDashboardData'
 
 export type Data = NonNullable<ReturnType<typeof useDashboardData>>
@@ -304,6 +307,43 @@ function activityItems(missions: Mission[], sessions: StudySession[]): ActivityI
     kind: 'study' as const,
   }))
   return [...done, ...study].sort((a, b) => b.at.localeCompare(a.at)).slice(0, 8)
+}
+
+export function TipsCard({ data, today, weekStart }: Ctx) {
+  const [lastBackupAt] = useSetting<string | null>('lastBackupAt', null)
+  const s = dailySummary(data.todays, today)
+  const wk = weekCompletion(data.allMissions, today, weekStart)
+  const habitsMet = data.habits.filter((h) => {
+    const total = habitWeekTotal(data.habitLogs, h.id, today, weekStart)
+    return h.targetPerWeek ? total >= h.targetPerWeek : total > 0
+  }).length
+  const tips = buildTips({
+    todayTotal: s.total,
+    earlierOpen: openFromEarlier(data.allMissions, today),
+    weekDone: wk.done,
+    weekTotal: wk.total,
+    activeGoals: data.goals.filter((g) => g.status === 'active').length,
+    habitsMet,
+    habitsTotal: data.habits.length,
+    accounts: data.ledger.accounts.filter((a) => a.deletedAt === null).length,
+    lastBackupAt,
+  })
+  if (tips.length === 0) return <EmptyState title="All clear">Nothing needs attention right now.</EmptyState>
+  return (
+    <ul className="mt-2 flex flex-col">
+      {tips.map((t) => (
+        <li
+          key={t.id}
+          className="flex flex-wrap items-baseline gap-x-3 gap-y-1 border-b border-dashed border-line px-1 py-3 last:border-b-0"
+        >
+          <span className="min-w-0 flex-1 text-[13px]">{t.text}</span>
+          <Link to={t.to} className={linkClass}>
+            {t.link}
+          </Link>
+        </li>
+      ))}
+    </ul>
+  )
 }
 
 export function ActivityCard({ data }: Ctx) {

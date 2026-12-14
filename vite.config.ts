@@ -15,6 +15,10 @@ function serviceWorker(): Plugin {
     name: 'ascend-service-worker',
     apply: 'build',
     generateBundle() {
+      // `pnpm android:web` builds the same app for the APK. A service worker
+      // there has nothing to fetch — the shell ships inside the APK — and a
+      // cached one would outlive the native update, so the file is left out.
+      if (process.env.BUILD_TARGET === 'android') return
       const template = readFileSync(new URL('./src/pwa/service-worker.js', import.meta.url), 'utf8')
       const source = template
         .replaceAll('__APP_VERSION__', pkg.version)

@@ -17,7 +17,7 @@ phone's IndexedDB.
 
 |                | Web                       | Android app                                                                 |
 | -------------- | ------------------------- | --------------------------------------------------------------------------- |
-| Service worker | registered, update prompt | **not registered**: the APK ships the shell, a new version is a new install |
+| Service worker | registered, update prompt | **not registered and not shipped**: `pnpm android:web` builds `dist/` without `sw.js`, and the Android build deletes any copy `cap sync` left from an older build. The APK ships the shell, so a new version is a new install |
 | Backup export | browser download | written to the app cache, handed to the **share sheet** (Files, Drive, …), and only counted when the target is named |
 | Backup import  | file picker               | file picker, same code                                                      |
 | Back button    | browser history           | hardware/gesture back closes the menu drawer, then goes back in the router, then exits the app |
@@ -69,9 +69,14 @@ because it brings the SDK manager, an emulator and a JDK 21 together.
 ## Build and install
 
     pnpm install
-    pnpm android:sync      # pnpm build + cap sync android
+    pnpm android:sync      # pnpm android:web + cap sync android
     pnpm android:build     # ... + gradlew assembleDebug
     adb install -r android/app/build/outputs/apk/debug/app-debug.apk
+
+`pnpm android:web` is the web build with `BUILD_TARGET=android`: it skips the
+service worker and stops if a worker file still lands in `dist/`. A service
+worker inside the APK has nothing to fetch — the shell is already on the phone —
+and its cache would sit between the native update and the page.
 
 ### From a fresh shell
 

@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect, useRef, useState } from 'react'
+import { Suspense, lazy, useEffect, useRef, useState, type TouchEvent as ReactTouchEvent } from 'react'
 import { Outlet, useLocation, useNavigate } from 'react-router'
 import { BackupNudge } from './BackupNudge'
 import { ParticleField } from '../particles/ParticleField'
@@ -30,6 +30,8 @@ function RouteFallback() {
   )
 }
 
+const EDGE_ZONE_PX = 72
+
 function isTyping(target: EventTarget | null): boolean {
   const el = target as HTMLElement | null
   if (!el) return false
@@ -44,6 +46,8 @@ export function AppShell() {
   const { pathname } = useLocation()
   const [raised, setRaised] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
+  // Thumb gesture: a slide to the right from the screen edge opens the menu.
+  const touchStart = useRef<{ x: number; y: number } | null>(null)
   // The listener is registered once, so it reads the drawer state through a ref.
   const menuOpenRef = useRef(menuOpen)
   useEffect(() => {
@@ -101,8 +105,37 @@ export function AppShell() {
     return () => remove?.()
   }, [navigate])
 
+  const onTouchStart = (e: ReactTouchEvent) => {
+    touchStart.current = null
+    // The drawer only exists below md; on a desktop the rail is always visible.
+    if (!window.matchMedia('(max-width: 767px)').matches) return
+    if (document.querySelector('dialog[open]')) return
+    const t = e.touches[0]
+    if (!t) return
+    // Opening needs a start near the left edge, so a sideways scroll of a chart
+    // or a table never pulls the menu out by accident. Not the first few pixels
+    // though: Android reserves that strip for its own back gesture, and a swipe
+    // that starts there leaves the app instead of opening the menu (seen on the
+    // emulator). At 72 px every thumb still reaches it.
+    if (!menuOpen && t.clientX > EDGE_ZONE_PX) return
+    touchStart.current = { x: t.clientX, y: t.clientY }
+  }
+
+  const onTouchEnd = (e: ReactTouchEvent) => {
+    const start = touchStart.current
+    touchStart.current = null
+    if (!start) return
+    const t = e.changedTouches[0]
+    if (!t) return
+    const dx = t.clientX - start.x
+    const dy = Math.abs(t.clientY - start.y)
+    if (dy > 60 || Math.abs(dx) < 56) return
+    if (menuOpen && dx < 0) setMenuOpen(false)
+    else if (!menuOpen && dx > 0) setMenuOpen(true)
+  }
+
   return (
-    <div className="isolate flex h-full">
+    <div className="isolate flex h-full" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
       <div
         aria-hidden
         className="pointer-events-none fixed inset-0 z-0"
