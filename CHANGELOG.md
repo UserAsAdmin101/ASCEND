@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 0.7.4 - Updates must be signed (2026-12-14)
+
+### Changed
+- **The app now refuses any release it cannot verify.** An Ed25519 key pair was made for this repository: the public key is a repository variable (`UPDATE_PUBLIC_KEY`) and is compiled into every Android build, and the private key is a repository secret (`UPDATE_SIGNING_KEY`) that signs `latest.json`. Until now the SHA-256 in `latest.json` was the only check, and that file comes from the same server it describes, so a host that could change one could change both. From this version on, a manifest with a missing, invalid or non-Ed25519 signature is refused before any download, and Settings → Updates says which case it was. The release workflow stops if the public key is set but the signing secret is empty, and it stops if the file it wrote has no signature, so a broken signing setup cannot reach the download page. The private key is kept outside the repository; the public half is listed in `docs/UPDATES.md`.
+
 ## 0.7.3 - The app finds its own update feed (2026-12-14)
 
 ### Added

@@ -159,6 +159,19 @@ jobs:
           emulator-options: -no-window -no-snapshot -no-audio -no-boot-anim -gpu swiftshader_indirect
           script: bash scripts/android-smoke.sh "ascend-$VERSION.apk" smoke.png
 
+      # The app refuses any manifest it cannot verify once UPDATE_PUBLIC_KEY is
+      # set, so a run without the signing secret would publish a file that no
+      # install accepts. Fail here, before the long build, not at the download.
+      - name: Refuse a release that cannot be signed
+        env:
+          UPDATE_SIGNING_KEY: ${{ secrets.UPDATE_SIGNING_KEY }}
+        run: |
+          if [ -n "$UPDATE_PUBLIC_KEY" ] && [ -z "$UPDATE_SIGNING_KEY" ]; then
+            echo "UPDATE_PUBLIC_KEY is set but UPDATE_SIGNING_KEY is empty: every install would refuse this release."
+            echo "Add the secret (docs/UPDATES.md step 4) or remove the variable."
+            exit 1
+          fi
+
       - name: Write latest.json
         env:
           UPDATE_SIGNING_KEY: ${{ secrets.UPDATE_SIGNING_KEY }}
@@ -173,6 +186,10 @@ jobs:
             --tag "v$VERSION" \
             --notes-file notes.json \
             --out latest.json
+          if [ -n "$UPDATE_PUBLIC_KEY" ] && ! grep -q '"signature"' latest.json; then
+            echo "latest.json has no signature, but the app refuses an unsigned release."
+            exit 1
+          fi
           cat latest.json
 
       - name: Keep the files as artifacts

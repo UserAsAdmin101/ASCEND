@@ -71,10 +71,10 @@ newest non-prerelease release.
    | `ANDROID_STORE_PASSWORD` | the keystore password |
    | `ANDROID_KEY_ALIAS` | `ascend` |
    | `ANDROID_KEY_PASSWORD` | the key password |
-   | `UPDATE_SIGNING_KEY` | optional: the Ed25519 signing key, base64 PKCS#8 DER (step 4) |
+   | `UPDATE_SIGNING_KEY` | the Ed25519 signing key, base64 PKCS#8 DER (step 4). Required while `UPDATE_PUBLIC_KEY` is set: the release stops without it |
    | `RELEASES_TOKEN` | only for a separate releases repository: a fine-grained token with **Contents: read and write** on it |
 
-4. **Sign the release file** (recommended). Without a signature the SHA-256 in
+4. **Sign the release file** (required once the public key is set). Without a signature the SHA-256 in
    the manifest is the only integrity check, and that manifest comes from the
    same server it describes. With a signature, a compromised host cannot publish
    code the app will run.
@@ -94,6 +94,13 @@ newest non-prerelease release.
    Android WebView can verify Ed25519 only from version 113. If Settings →
    Updates says the signature is `unsupported`, update Android System WebView or
    build without the key — do not treat it as a pass.
+
+   This repository has the key: created 2026-12-14, public key
+   `57588bf31c30edf839368bbef4afc7f1b25b0282bf8786aac9ceb717b40ba36e`,
+   private key kept outside the repository at
+   `~/.ascend-keys/update-signing-2026-12-14.pem` on the owner's machine. Copy
+   it to two offline places. The workflow now stops if the secret is missing, so
+   an unsigned release cannot be published by accident.
 
    Keep `update-signing.pem` as carefully as the keystore: without it, unsigned
    releases can still ship only by building an APK with the key removed, which
