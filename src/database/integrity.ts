@@ -84,6 +84,10 @@ const CASCADE_RULES: Record<string, CascadeRule> = {
     table: 'readingListItems',
     rows: async (database, id) => database.readingListItems.where('listId').equals(id).toArray(),
   },
+  lessonProgress: {
+    table: 'reviewCards',
+    rows: async (database, id) => database.reviewCards.where('lessonId').equals(id).toArray(),
+  },
 }
 
 /**

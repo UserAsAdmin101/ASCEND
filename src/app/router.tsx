@@ -5,6 +5,7 @@ import { RouteError } from '../components/layout/RouteError'
 import { AnalyticsLayout } from '../features/analytics/AnalyticsLayout'
 import { CareerLayout } from '../features/career/CareerLayout'
 import { FinanceLayout } from '../features/finance/FinanceLayout'
+import { KnowledgeLayout } from '../features/knowledge/KnowledgeLayout'
 import { MissionsLayout } from '../features/missions/MissionsLayout'
 import { SettingsLayout } from '../features/settings/SettingsLayout'
 
@@ -39,6 +40,10 @@ const MissionsHistory = lazy(() => import('../features/missions/HistoryTab').the
 const KnowledgePage = lazy(() =>
   import('../features/knowledge/KnowledgePage').then((m) => ({ default: m.KnowledgePage })),
 )
+const LearnHome = lazy(() => import('../features/knowledge/LearnHome').then((m) => ({ default: m.LearnHome })))
+const SubjectPage = lazy(() => import('../features/knowledge/SubjectPage').then((m) => ({ default: m.SubjectPage })))
+const LessonPage = lazy(() => import('../features/knowledge/LessonPage').then((m) => ({ default: m.LessonPage })))
+const ReviewPage = lazy(() => import('../features/knowledge/ReviewPage').then((m) => ({ default: m.ReviewPage })))
 
 const FinanceOverview = lazy(() => import('../features/finance/OverviewTab').then((m) => ({ default: m.OverviewTab })))
 const FinanceTransactions = lazy(() =>
@@ -126,8 +131,19 @@ export const router = createBrowserRouter([
           { path: 'history', element: <MissionsHistory /> },
         ],
       },
-      { path: 'knowledge', element: <KnowledgePage />, errorElement: <RouteError /> },
-      { path: 'knowledge/:resourceId', element: <KnowledgePage />, errorElement: <RouteError /> },
+      {
+        path: 'knowledge',
+        element: <KnowledgeLayout />,
+        errorElement: <RouteError />,
+        children: [
+          { index: true, element: <KnowledgePage /> },
+          { path: ':resourceId', element: <KnowledgePage /> },
+          { path: 'learn', element: <LearnHome /> },
+          { path: 'learn/review', element: <ReviewPage /> },
+          { path: 'learn/:subjectId', element: <SubjectPage /> },
+          { path: 'learn/:subjectId/:courseId/:lessonId', element: <LessonPage /> },
+        ],
+      },
       {
         path: 'finance',
         element: <FinanceLayout />,

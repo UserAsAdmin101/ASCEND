@@ -84,6 +84,14 @@ export function DashboardPage() {
       {data ? (
         <>
           <FieldBand density={wk.ratio} bursts={earlier} caption={caption} />
+          {data.due.length > 0 ? (
+            <p className="mb-4 text-sm">
+              Reviews due:{' '}
+              <Link to="/knowledge/learn/review" className="font-semibold text-accent-text underline">
+                {data.due.length}
+              </Link>
+            </p>
+          ) : null}
           <div className="grid grid-cols-12 gap-y-4 gap-x-0 lg:gap-y-0 lg:gap-x-12">
             {visible.map((card, i) => {
               const meta = CARD_META[card.id as CardId]

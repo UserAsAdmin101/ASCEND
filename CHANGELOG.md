@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.7.7 - A learning knowledge base, starting with guitar (2026-12-15)
+
+### Added
+- **Lessons inside the app, with their own subjects and courses.** Knowledge gains a second tab, **Learn**. A subject (Guitar first) holds courses, and a course holds short lessons. A lesson is text, its sources with the date they were checked, and 3 to 5 check questions: a choice or a short typed answer, each with an explanation. Guitar starts with one course, Open chords, and three lessons: the C major chord, the G major chord, and standard tuning and frets. Lesson content is code (`content/`, types in `src/content/types.ts`), lazy-loaded per subject and checked by `src/content/validate.ts` against the rules in `docs/LEARNING-KB.md`. It never enters the database or a backup, so a lesson opens with no table read and a backup holds only your progress.
+- **Review cards that bring checks back on a schedule.** Finishing a lesson creates one card per check. A check answered right on the first try starts at step 1, anything else at step 0. Reviews use a fixed five-step table — 1, 3, 7, 14 and 30 days — with three ratings: Again, Hard and Good. The buttons show keys 1, 2 and 3. The Review screen shows the cards due today, at most 20 in a session, and skips cards whose lesson or check is no longer in the app without deleting them. Cards are stored apart from the question text, so a fixed typo reaches every card at once. `src/services/calculations/learning.ts` holds the pure rules and `src/services/learning.ts` the actions.
+- **Progress that fits the rest of the app.** The Knowledge page sits under one layout with Resources and Learn tabs, and the command palette finds subjects and courses. The Command Centre shows a "Reviews due" link when something is waiting. Reset progress moves the lesson row and its cards to Trash together, and Undo or Trash restores both. A finished lesson links to the next one.
+
+### Changed
+- **Schema 5 adds two tables, `lessonProgress` and `reviewCards`.** `lessonProgress` is keyed by the lesson id, so one lesson can never have two progress rows. `reviewCards` has a unique index on lesson and check. Existing data is untouched; the 4 → 5 backup migration is the identity, like the earlier table-only upgrades. A schema 5 fixture joins the upgrade matrix (`tests/fixtures/schema/v5.json`).
+
 ## 0.7.6 - A journal line becomes a mission only once (2026-12-14)
 
 ### Fixed

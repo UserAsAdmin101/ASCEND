@@ -4,7 +4,6 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { Bookmark, Plus } from 'lucide-react'
 import { Button, inputClass } from '../../components/ui/Button'
 import { Card } from '../../components/ui/Card'
-import { PageHead } from '../../components/ui/PageHead'
 import { EmptyState } from '../../components/ui/EmptyState'
 import { Field, FormDialog } from '../../components/ui/FormDialog'
 import { ProgressBar } from '../../components/ui/Progress'
@@ -78,12 +77,6 @@ export function KnowledgePage() {
 
   return (
     <div>
-      <PageHead
-        index="IV"
-        kicker="Library"
-        title="Knowledge"
-        meta={`${data.resources.length} resources · ${data.lists.length} reading lists`}
-      />
       {/* Container queries: the sidebar takes 236px of the window, so viewport breakpoints squeeze this grid to nothing. */}
       <div className="@container">
         <div className="grid gap-5 border-t border-line pt-5 @min-[720px]:grid-cols-[210px_minmax(0,1fr)] @min-[1180px]:grid-cols-[210px_minmax(0,1fr)_340px]">

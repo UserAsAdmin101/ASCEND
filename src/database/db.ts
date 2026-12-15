@@ -40,6 +40,8 @@ export class AscendDB extends Dexie {
   netWorthSnapshots!: Table<S.NetWorthSnapshot, string>
   importBatches!: Table<S.ImportBatch, string>
   journalEntries!: Table<S.JournalEntry, string>
+  lessonProgress!: Table<S.LessonProgress, string>
+  reviewCards!: Table<S.ReviewCard, string>
 
   constructor(name = 'ascend') {
     super(name)

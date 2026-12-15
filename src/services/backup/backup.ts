@@ -82,6 +82,8 @@ const backupMigrations: Record<number, (tables: BackupFile['tables']) => BackupF
   2: (tables) => tables,
   // 3 -> 4 only added an empty table (Journal), so the data is unchanged.
   3: (tables) => tables,
+  // 4 -> 5 only added empty tables (learning progress and review cards), so the data is unchanged.
+  4: (tables) => tables,
 }
 
 export type ValidationResult = { ok: true; backup: BackupFile } | { ok: false; errors: string[] }

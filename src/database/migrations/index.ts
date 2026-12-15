@@ -71,6 +71,15 @@ export const migrations: Migration[] = [
     version: 4,
     stores: { journalEntries: 'id, date, type' },
   },
+  {
+    // Learning knowledge base (docs/LEARNING-KB.md). Only adds tables, so existing data is untouched.
+    // `lessonProgress` is keyed by the lesson id; a card is unique per (lesson, check).
+    version: 5,
+    stores: {
+      lessonProgress: 'id, status, completedAt',
+      reviewCards: 'id, lessonId, dueDate, &[lessonId+checkId]',
+    },
+  },
 ]
 
 export const SCHEMA_VERSION = migrations[migrations.length - 1]!.version

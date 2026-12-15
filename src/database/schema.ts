@@ -295,3 +295,26 @@ export interface JournalEntry extends BaseRecord {
   prompts: Record<string, string>
   tags: JournalTag[]
 }
+
+/* ---------- Learning (schema 5). Lesson content is code; only progress and review cards are stored. ---------- */
+export type LessonProgressStatus = 'in_progress' | 'done'
+/** One row per lesson opened. The record `id` is the lesson id, so a duplicate row is impossible. */
+export interface LessonProgress extends BaseRecord {
+  status: LessonProgressStatus
+  firstViewedAt: string
+  completedAt: string | null
+}
+export type ReviewResult = 'again' | 'hard' | 'good'
+/** One row per check answered in a lesson. Stores the schedule, never the question text. */
+export interface ReviewCard extends BaseRecord {
+  lessonId: string
+  checkId: string
+  /** 0 to 4: the position in the interval table. */
+  step: number
+  /** Local date YYYY-MM-DD. */
+  dueDate: string
+  reps: number
+  lapses: number
+  lastResult: ReviewResult | null
+  lastReviewedAt: string | null
+}

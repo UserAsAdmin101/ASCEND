@@ -1,0 +1,47 @@
+{
+  "version": 5,
+  "note": "Learning knowledge base added progress and review cards. Delta on top of v4; no existing field changed.",
+  "tables": {
+    "lessonProgress": [
+      {
+        "id": "guitar/open-chords/c-major",
+        "status": "done",
+        "firstViewedAt": "2026-06-01T18:00:00.000Z",
+        "completedAt": "2026-06-01T18:20:00.000Z",
+        "createdAt": "2026-06-01T18:00:00.000Z",
+        "updatedAt": "2026-06-01T18:20:00.000Z",
+        "deletedAt": null
+      }
+    ],
+    "reviewCards": [
+      {
+        "id": "rc-1",
+        "lessonId": "guitar/open-chords/c-major",
+        "checkId": "q1",
+        "step": 1,
+        "dueDate": "2026-06-04",
+        "reps": 0,
+        "lapses": 0,
+        "lastResult": null,
+        "lastReviewedAt": null,
+        "createdAt": "2026-06-01T18:20:00.000Z",
+        "updatedAt": "2026-06-01T18:20:00.000Z",
+        "deletedAt": null
+      },
+      {
+        "id": "rc-2",
+        "lessonId": "guitar/open-chords/c-major",
+        "checkId": "q2",
+        "step": 0,
+        "dueDate": "2026-06-02",
+        "reps": 1,
+        "lapses": 1,
+        "lastResult": "again",
+        "lastReviewedAt": "2026-06-02T08:00:00.000Z",
+        "createdAt": "2026-06-01T18:20:00.000Z",
+        "updatedAt": "2026-06-02T08:00:00.000Z",
+        "deletedAt": "2026-06-02T09:00:00.000Z"
+      }
+    ]
+  }
+}

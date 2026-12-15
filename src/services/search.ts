@@ -1,3 +1,4 @@
+import { SORTED_SUBJECTS, loadSubject, type Subject } from '../content'
 import type { AscendDB } from '../database/db'
 import { createRepos } from '../database/repositories'
 
@@ -18,17 +19,20 @@ export async function searchAll(database: AscendDB, query: string, today: string
   const q = query.trim().toLowerCase()
   if (q.length < 2) return []
   const r = createRepos(database)
-  const [missions, skills, goals, milestones, projects, habits, resources, notes, journal] = await Promise.all([
-    r.missions.list(),
-    r.skills.list(),
-    r.careerGoals.list(),
-    r.milestones.list(),
-    r.projects.list(),
-    r.habits.list(),
-    r.resources.list(),
-    r.resourceNotes.list(),
-    r.journalEntries.list(),
-  ])
+  const [missions, skills, goals, milestones, projects, habits, resources, notes, journal, content] = await Promise.all(
+    [
+      r.missions.list(),
+      r.skills.list(),
+      r.careerGoals.list(),
+      r.milestones.list(),
+      r.projects.list(),
+      r.habits.list(),
+      r.resources.list(),
+      r.resourceNotes.list(),
+      r.journalEntries.list(),
+      Promise.all(SORTED_SUBJECTS.map((meta) => loadSubject(meta.id))),
+    ],
+  )
   const hits: SearchHit[] = []
   const take = <T>(items: T[], f: (x: T) => SearchHit) => hits.push(...items.slice(0, PER_KIND).map(f))
 
@@ -153,6 +157,38 @@ export async function searchAll(database: AscendDB, query: string, today: string
         ['Type', j.type],
         ['Period', j.date],
         ['Tags', j.tags.join(', ') || 'none'],
+      ],
+    }),
+  )
+  // One hit per subject and per course, not per lesson (docs/LEARNING-KB.md).
+  const subjects = content.filter((s): s is Subject => s !== undefined)
+  take(
+    subjects.filter((s) => has(s.title, q) || has(s.summary, q)),
+    (s) => ({
+      kind: 'Subject',
+      id: s.id,
+      label: s.title,
+      detail: `${s.courses.length} course${s.courses.length === 1 ? '' : 's'}`,
+      to: `/knowledge/learn/${s.id}`,
+      meta: [
+        ['Courses', String(s.courses.length)],
+        ['Lessons', String(s.courses.reduce((n, c) => n + c.lessons.length, 0))],
+      ],
+    }),
+  )
+  const courses = subjects.flatMap((s) => s.courses.map((c) => ({ subject: s, course: c })))
+  take(
+    courses.filter(({ course }) => has(course.title, q) || has(course.summary, q)),
+    ({ subject, course }) => ({
+      kind: 'Course',
+      id: `${subject.id}/${course.id}`,
+      label: course.title,
+      detail: subject.title,
+      to: `/knowledge/learn/${subject.id}`,
+      meta: [
+        ['Subject', subject.title],
+        ['Level', course.level],
+        ['Lessons', String(course.lessons.length)],
       ],
     }),
   )

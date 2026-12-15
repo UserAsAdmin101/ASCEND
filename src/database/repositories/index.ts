@@ -1,10 +1,13 @@
 import type { AscendDB } from '../db'
 import { db } from '../db'
-import type { Mission, MissionStatus } from '../schema'
+import { restoreChecked, softDeleteChecked } from '../integrity'
+import type { LessonProgress, Mission, MissionStatus, ReviewCard } from '../schema'
 import { createRepository } from './base'
 
 export function createRepos(database: AscendDB) {
   const missions = createRepository(database.missions)
+  const progress = database.lessonProgress
+  const cards = database.reviewCards
   return {
     profiles: createRepository(database.profiles),
     categories: createRepository(database.categories),
@@ -38,6 +41,43 @@ export function createRepos(database: AscendDB) {
     netWorthSnapshots: createRepository(database.netWorthSnapshots),
     importBatches: createRepository(database.importBatches),
     journalEntries: createRepository(database.journalEntries),
+    lessonProgress: {
+      table: progress,
+      /** Live progress for one lesson, or undefined when it was never opened (or is in Trash). */
+      async get(id: string): Promise<LessonProgress | undefined> {
+        const row = await progress.get(id)
+        return row && row.deletedAt === null ? row : undefined
+      },
+      /** Live progress rows for a subject, by the lesson-id prefix. */
+      async forSubject(subjectId: string): Promise<LessonProgress[]> {
+        const rows = await progress.where('id').startsWith(`${subjectId}/`).toArray()
+        return rows.filter((row) => row.deletedAt === null)
+      },
+      /** Soft delete; the integrity rules cascade the lesson's review cards with it. */
+      async softDelete(id: string): Promise<void> {
+        await softDeleteChecked(database, 'lessonProgress', id)
+      },
+      async restore(id: string): Promise<void> {
+        await restoreChecked(database, 'lessonProgress', id)
+      },
+      async purge(id: string): Promise<void> {
+        await progress.delete(id)
+      },
+    },
+    reviewCards: {
+      ...createRepository(database.reviewCards),
+      /** Every card of one lesson, live and trashed, so a reset can start fresh. */
+      async forLesson(lessonId: string): Promise<ReviewCard[]> {
+        return cards.where('lessonId').equals(lessonId).toArray()
+      },
+      /** Live cards due on or before `today`, by the `dueDate` index, oldest first. */
+      async due(today: string): Promise<ReviewCard[]> {
+        const rows = await cards.where('dueDate').belowOrEqual(today).toArray()
+        return rows
+          .filter((card) => card.deletedAt === null)
+          .sort((a, b) => a.dueDate.localeCompare(b.dueDate) || a.createdAt.localeCompare(b.createdAt))
+      },
+    },
     missions: {
       ...missions,
       async forDate(date: string): Promise<Mission[]> {
