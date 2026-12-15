@@ -399,9 +399,15 @@ export async function installApkUpdate(
   if (!installer) return 'unsupported'
 
   const { Directory, Filesystem } = await import('@capacitor/filesystem')
-  const path = `updates/ascend-${apk.version}.apk`
+  const folder = 'updates'
+  const path = `${folder}/ascend-${apk.version}.apk`
   const remove = () => Filesystem.deleteFile({ path, directory: Directory.Cache }).catch(() => {})
   try {
+    // Capacitor Filesystem's downloadFile does not create missing folders on Android,
+    // even with recursive: true. The first APK download failed with ENOENT on
+    // .../cache/updates/ascend-0.7.6.apk. Make the folder first; an existing folder
+    // makes mkdir reject, which is fine.
+    await Filesystem.mkdir({ path: folder, directory: Directory.Cache, recursive: true }).catch(() => {})
     await Filesystem.downloadFile({ url: apk.url, path, directory: Directory.Cache, recursive: true })
     const file = await Filesystem.readFile({ path, directory: Directory.Cache })
     if (typeof file.data !== 'string') throw new Error('The downloaded file could not be read.')

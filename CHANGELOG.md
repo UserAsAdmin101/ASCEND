@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.7.8 - The APK update makes its folder first (2026-12-15)
+
+### Fixed
+- **The full APK download failed on every phone with "No such file or directory".** Settings → Updates offered the full APK, then stopped with `Error downloading file: /data/user/0/app.ascend.desktop/cache/updates/ascend-0.7.6.apk: open failed: ENOENT (No such file or directory)`. The Capacitor Filesystem plugin's `downloadFile` does not create a missing folder on Android, even with `recursive: true`, so the first download into `cache/updates` had no folder to write to. `installApkUpdate` in `src/services/update/index.ts` now calls `Filesystem.mkdir` for the `updates` folder in the cache before the download and ignores "already exists". A phone on 0.7.5 or older could not update by the web bundle either, because those releases need a newer Android app; this APK is the one it can install. The fix is pinned by `tests/unit/apk-update.test.ts`: the folder call comes before the download, an existing folder does not stop it, and a wrong digest still deletes the file and never opens the installer. Not yet seen on a real phone.
+
 ## 0.7.7 - A learning knowledge base, starting with guitar (2026-12-15)
 
 ### Added
