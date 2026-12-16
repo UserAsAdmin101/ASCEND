@@ -9,7 +9,7 @@ import { repos } from '../../database/repositories'
 import type { Mission } from '../../database/schema'
 import { useSetting } from '../../hooks/useSetting'
 import { formatLongDate, todayIn } from '../../lib/dates'
-import { MissionWhy } from './MissionWhy'
+import { GoalWhy } from '../../components/ui/GoalWhy'
 import { RescheduleDialog } from './dialogs'
 import { trash } from '../../lib/trash'
 
@@ -48,7 +48,7 @@ export function UpcomingTab() {
                     {m.title}
                     {m.templateId ? <span className="ml-2 text-xs text-muted">recurring</span> : null}
                   </span>
-                  <MissionWhy goalId={m.strategicGoalId} goals={goals} />
+                  <GoalWhy goalId={m.strategicGoalId} goals={goals} />
                 </div>
                 <span className="num text-xs text-muted">{m.estimateMin ? `${m.estimateMin} min` : ''}</span>
                 <Button

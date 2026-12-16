@@ -7,7 +7,7 @@ import { groupBy } from '../../lib/group'
 import { repos } from '../../database/repositories'
 import type { MissionStatus } from '../../database/schema'
 import { formatLongDate } from '../../lib/dates'
-import { MissionWhy } from './MissionWhy'
+import { GoalWhy } from '../../components/ui/GoalWhy'
 
 const LABEL: Record<string, string> = { completed: 'Completed', skipped: 'Skipped', rescheduled: 'Rescheduled' }
 
@@ -58,7 +58,7 @@ export function HistoryTab() {
                 <div className="flex items-center gap-3">
                   <div className="min-w-0 flex-1">
                     <span className="block truncate">{m.title}</span>
-                    <MissionWhy goalId={m.strategicGoalId} goals={goals} />
+                    <GoalWhy goalId={m.strategicGoalId} goals={goals} />
                   </div>
                   <span className="num text-xs text-muted">
                     {m.actualMin ? `${m.actualMin} min · ` : ''}

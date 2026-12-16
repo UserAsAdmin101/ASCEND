@@ -95,6 +95,16 @@ export const migrations: Migration[] = [
       missions: 'id, scheduledDate, status, skillId, categoryId, strategicGoalId',
     },
   },
+  {
+    // V0.8 milestone, project, project-task and skill links to a life goal (task V080-004). Indexes only; old rows mean no link.
+    version: 8,
+    stores: {
+      milestones: 'id, quarterId, status, strategicGoalId',
+      projects: 'id, status, strategicGoalId',
+      projectTasks: 'id, projectId, status, strategicGoalId',
+      skills: 'id, categoryId, strategicGoalId',
+    },
+  },
 ]
 
 export const SCHEMA_VERSION = migrations[migrations.length - 1]!.version

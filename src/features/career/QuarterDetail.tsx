@@ -5,6 +5,7 @@ import { ArrowLeft, Check, Plus, Trash2 } from 'lucide-react'
 import { Button, inputClass } from '../../components/ui/Button'
 import { Card, CardHeader } from '../../components/ui/Card'
 import { EmptyState } from '../../components/ui/EmptyState'
+import { GoalWhy } from '../../components/ui/GoalWhy'
 import { repos } from '../../database/repositories'
 import type { Quarter } from '../../database/schema'
 import { QUARTER_STATUS } from './RoadmapTab'
@@ -18,6 +19,7 @@ export function QuarterDetail() {
       milestones: (await repos.milestones.list()).filter((m) => m.quarterId === quarterId),
       links: await repos.resourceMilestones.list(),
       resources: await repos.resources.list(),
+      goals: await repos.strategicGoals.list(),
     }),
     [quarterId],
   )
@@ -27,6 +29,7 @@ export function QuarterDetail() {
   const [saved, setSaved] = useState(false)
   const [newTitle, setNewTitle] = useState('')
   const [newDue, setNewDue] = useState('')
+  const [newGoal, setNewGoal] = useState('')
 
   const q = data?.quarter
   useEffect(() => {
@@ -56,9 +59,16 @@ export function QuarterDetail() {
 
   async function addMilestone() {
     if (!newTitle.trim()) return
-    await repos.milestones.create({ quarterId, title: newTitle.trim(), status: 'todo', dueDate: newDue || null })
+    await repos.milestones.create({
+      quarterId,
+      title: newTitle.trim(),
+      status: 'todo',
+      dueDate: newDue || null,
+      strategicGoalId: newGoal || null,
+    })
     setNewTitle('')
     setNewDue('')
+    setNewGoal('')
   }
 
   return (
@@ -150,6 +160,7 @@ export function QuarterDetail() {
                     <span className={`min-w-0 flex-1 ${done ? 'text-muted line-through' : ''}`}>
                       {m.title}
                       {m.dueDate ? <span className="num ml-2 text-xs text-muted">due {m.dueDate}</span> : null}
+                      <GoalWhy goalId={m.strategicGoalId} goals={data.goals} />
                       {data.links
                         .filter((l) => l.milestoneId === m.id)
                         .map((l) => data.resources.find((r) => r.id === l.resourceId))
@@ -199,6 +210,19 @@ export function QuarterDetail() {
               value={newDue}
               onChange={(e) => setNewDue(e.target.value)}
             />
+            <select
+              className={`${inputClass} w-44!`}
+              aria-label="Life goal (optional)"
+              value={newGoal}
+              onChange={(e) => setNewGoal(e.target.value)}
+            >
+              <option value="">No life goal</option>
+              {data.goals.map((g) => (
+                <option key={g.id} value={g.id}>
+                  {g.title}
+                </option>
+              ))}
+            </select>
             <Button type="submit" variant="primary">
               <Plus size={15} aria-hidden /> Add
             </Button>

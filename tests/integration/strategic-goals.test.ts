@@ -197,6 +197,60 @@ describe('missions link to a life goal', () => {
   })
 })
 
+describe('milestones, projects, project tasks and skills link to a life goal', () => {
+  it('stores the life goal on each record and blocks trashing the goal until they are gone', async () => {
+    const broad = await goal()
+    const ms = await repos.milestones.create({
+      quarterId: 'q-1',
+      title: 'Pass a CCNA practice exam',
+      status: 'todo',
+      dueDate: null,
+      strategicGoalId: broad.id,
+    })
+    const project = await repos.projects.create({
+      title: 'Home lab for CCNA',
+      description: '',
+      status: 'planned',
+      startDate: null,
+      deadline: null,
+      repoUrl: '',
+      notes: '',
+      strategicGoalId: broad.id,
+    })
+    const task = await repos.projectTasks.create({
+      projectId: project.id,
+      title: 'Configure inter-VLAN routing',
+      status: 'todo',
+      strategicGoalId: broad.id,
+    })
+    const skill = await repos.skills.create({
+      name: 'OSPF',
+      categoryId: null,
+      currentLevel: 1,
+      targetLevel: 4,
+      status: 'not_started',
+      strategicGoalId: broad.id,
+    })
+
+    expect((await repos.milestones.get(ms.id))?.strategicGoalId).toBe(broad.id)
+    expect((await repos.projects.get(project.id))?.strategicGoalId).toBe(broad.id)
+    expect((await repos.projectTasks.get(task.id))?.strategicGoalId).toBe(broad.id)
+    expect((await repos.skills.get(skill.id))?.strategicGoalId).toBe(broad.id)
+
+    await expect(repos.strategicGoals.softDelete(broad.id)).rejects.toThrow(/still has 4 linked records/)
+    expect((await repos.strategicGoals.get(broad.id))?.deletedAt).toBeNull()
+
+    await repos.milestones.softDelete(ms.id)
+    await repos.projects.softDelete(project.id)
+    await repos.projectTasks.softDelete(task.id)
+    expect((await repos.strategicGoals.get(broad.id))?.deletedAt).toBeNull()
+
+    await repos.skills.softDelete(skill.id)
+    await repos.strategicGoals.softDelete(broad.id)
+    expect(await repos.strategicGoals.list()).toHaveLength(0)
+  })
+})
+
 describe('search', () => {
   it('finds a live strategic goal and leaves a trashed one out', async () => {
     const broad = await goal({ title: 'Move into cloud security' })

@@ -14,7 +14,7 @@ import { sortForToday } from '../../services/calculations/dashboard'
 import { skipMission } from '../../services/missionActions'
 import { useUi } from '../../stores/ui'
 import { FinishDialog, RescheduleDialog } from './dialogs'
-import { MissionWhy } from './MissionWhy'
+import { GoalWhy } from '../../components/ui/GoalWhy'
 import { trash } from '../../lib/trash'
 
 const TIMES = [20, 45, 90, 120]
@@ -56,7 +56,7 @@ export function TodayTab() {
               {m.estimateMin ?? DEFAULT_ESTIMATE_MIN} min{m.estimateMin ? '' : ' (assumed)'}
               {m.actualMin ? ` · ${m.actualMin} min spent` : ''}
             </p>
-            <MissionWhy goalId={m.strategicGoalId} goals={goals} />
+            <GoalWhy goalId={m.strategicGoalId} goals={goals} />
           </div>
           <select
             aria-label={`Priority for ${m.title}`}

@@ -164,13 +164,14 @@ The version order is intentional. A reliable goal/mission data model comes befor
 
 ### V080-004 — Connect goals, milestones, projects and missions (P0)
 
-- [ ] Link milestones to broader goals/outcomes.
-- [ ] Link projects to goals, milestones and relevant skills.
-- [ ] Link project tasks to missions or create an explicit conversion workflow.
-- [x] Link missions to one or more goal/milestone/project/skill references (a mission links to one life goal; milestone, project and skill references follow).
+- [x] Link milestones to a life goal; Quarter detail picks the goal and shows "Why".
+- [x] Link projects to a life goal; the project board picks the goal and shows "Why" (project-to-milestone and project-to-skill links follow).
+- [x] Link project tasks to a life goal (task-to-mission conversion follows; tasks have no screen yet, so the link is data-only for now).
+- [x] Link skills to a life goal; the Skills screen picks the goal and shows "Why".
+- [x] Link missions to a life goal; Add mission picks the goal and Today, Upcoming and History show "Why".
 - [x] Keep existing mission skill linkage compatible.
-- [ ] Add relationship chips/summary panels to relevant detail screens.
-- [ ] Prevent broken references and define soft-delete handling.
+- [ ] Add relationship chips/summary panels to relevant detail screens ("Why" lines exist on the mission, milestone, project and skill screens; dedicated detail screens follow).
+- [x] Prevent broken references and define soft-delete handling: a life goal with live sub-goals, missions, milestones, projects, tasks or skills cannot move to Trash; trashed records do not block it.
 
 **Done when:** user can open a goal and trace it down to projects and individual missions; user can open a mission and see why it exists.
 

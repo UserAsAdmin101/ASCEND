@@ -50,8 +50,9 @@ export interface Milestone extends BaseRecord {
   title: string
   status: 'todo' | 'in_progress' | 'done'
   dueDate: string | null
+  /** Life goal this milestone works toward. Absent on rows written before schema 8; treat it as null. */
+  strategicGoalId?: string | null
 }
-
 export type SkillLevel = 1 | 2 | 3 | 4 | 5 | 6
 export interface Skill extends BaseRecord {
   name: string
@@ -59,6 +60,8 @@ export interface Skill extends BaseRecord {
   currentLevel: SkillLevel
   targetLevel: SkillLevel
   status: 'not_started' | 'in_progress' | 'completed'
+  /** Life goal this skill works toward. Absent on rows written before schema 8; treat it as null. */
+  strategicGoalId?: string | null
 }
 export interface SkillAssessment extends BaseRecord {
   skillId: string
@@ -79,6 +82,8 @@ export interface Project extends BaseRecord {
   deadline: string | null
   repoUrl: string
   notes: string
+  /** Life goal this project works toward. Absent on rows written before schema 8; treat it as null. */
+  strategicGoalId?: string | null
 }
 export interface ProjectSkill extends BaseRecord {
   projectId: string
@@ -88,6 +93,8 @@ export interface ProjectTask extends BaseRecord {
   projectId: string
   title: string
   status: 'todo' | 'done'
+  /** Life goal this task works toward. Absent on rows written before schema 8; treat it as null. */
+  strategicGoalId?: string | null
 }
 
 export type MissionStatus = 'planned' | 'in_progress' | 'completed' | 'skipped' | 'rescheduled'

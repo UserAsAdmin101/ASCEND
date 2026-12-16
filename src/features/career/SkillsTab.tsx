@@ -6,6 +6,7 @@ import { Button, inputClass } from '../../components/ui/Button'
 import { Card } from '../../components/ui/Card'
 import { EmptyState } from '../../components/ui/EmptyState'
 import { Field, FormDialog } from '../../components/ui/FormDialog'
+import { GoalWhy } from '../../components/ui/GoalWhy'
 import { repos } from '../../database/repositories'
 import type { Skill, SkillLevel } from '../../database/schema'
 import { SKILL_LEVELS, levelBlocker, practiceHours } from '../../services/calculations/career'
@@ -24,6 +25,7 @@ export function SkillsTab() {
       sessions: await repos.studySessions.list(),
       resourceLinks: await repos.resourceSkills.list(),
       categories: (await repos.categories.list()).filter((c) => c.type === 'skill'),
+      goals: await repos.strategicGoals.list(),
     }),
     [],
   )
@@ -32,6 +34,7 @@ export function SkillsTab() {
   const [name, setName] = useState('')
   const [categoryId, setCategoryId] = useState('')
   const [target, setTarget] = useState<SkillLevel>(5)
+  const [goalId, setGoalId] = useState('')
   const [blocked, setBlocked] = useState<Record<string, string>>({})
   const [evidenceFor, setEvidenceFor] = useState<Skill | null>(null)
   const [evText, setEvText] = useState('')
@@ -72,8 +75,10 @@ export function SkillsTab() {
       currentLevel: 1,
       targetLevel: target,
       status: 'not_started',
+      strategicGoalId: goalId || null,
     })
     setName('')
+    setGoalId('')
   }
 
   async function addEvidence() {
@@ -131,7 +136,10 @@ export function SkillsTab() {
                 return (
                   <li key={s.id} className="rounded-lg border border-line bg-surface p-4">
                     <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
-                      <p className="min-w-40 flex-1 font-medium">{s.name}</p>
+                      <div className="min-w-40 flex-1">
+                        <p className="font-medium">{s.name}</p>
+                        <GoalWhy goalId={s.strategicGoalId} goals={data.goals} />
+                      </div>
                       <label className="flex items-center gap-2 text-sm text-muted">
                         Level
                         <select
@@ -240,6 +248,16 @@ export function SkillsTab() {
             </select>
           </Field>
         </div>
+        <Field label="Life goal (optional)">
+          <select className={inputClass} value={goalId} onChange={(e) => setGoalId(e.target.value)}>
+            <option value="">None</option>
+            {data.goals.map((g) => (
+              <option key={g.id} value={g.id}>
+                {g.title}
+              </option>
+            ))}
+          </select>
+        </Field>
       </FormDialog>
 
       <FormDialog

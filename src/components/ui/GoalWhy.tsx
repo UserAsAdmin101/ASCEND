@@ -1,8 +1,8 @@
 import { Link2 } from 'lucide-react'
 import type { StrategicGoal } from '../../database/schema'
 
-/** Shows the life goal a mission works toward, so the mission says why it exists. */
-export function MissionWhy({ goalId, goals }: { goalId?: string | null; goals?: StrategicGoal[] }) {
+/** Shows the life goal a record works toward, so the record says why it exists. */
+export function GoalWhy({ goalId, goals }: { goalId?: string | null; goals?: StrategicGoal[] }) {
   // Wait for the goals list: before it loads, a linked goal is not known to be in Trash.
   if (!goalId || !goals) return null
   const goal = goals.find((g) => g.id === goalId)

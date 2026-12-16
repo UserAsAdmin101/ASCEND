@@ -1,0 +1,61 @@
+{
+  "version": 8,
+  "note": "Milestone, project, project-task and skill links to a life goal: each table gains an optional strategicGoalId index. Delta on top of v7; old rows are unchanged and have no link.",
+  "tables": {
+    "milestones": [
+      {
+        "id": "ms-life-1",
+        "quarterId": "q-2026-2",
+        "title": "Pass a CCNA practice exam",
+        "status": "todo",
+        "dueDate": "2027-02-20",
+        "strategicGoalId": "sg-1",
+        "createdAt": "2026-06-03T07:00:00.000Z",
+        "updatedAt": "2026-06-03T07:00:00.000Z",
+        "deletedAt": null
+      }
+    ],
+    "projects": [
+      {
+        "id": "pr-life-1",
+        "title": "Home lab for CCNA",
+        "description": "Two routers, a switch and a firewall",
+        "status": "planned",
+        "startDate": null,
+        "deadline": "2027-01-15",
+        "repoUrl": "",
+        "notes": "",
+        "strategicGoalId": "sg-1",
+        "createdAt": "2026-06-03T07:05:00.000Z",
+        "updatedAt": "2026-06-03T07:05:00.000Z",
+        "deletedAt": null
+      }
+    ],
+    "projectTasks": [
+      {
+        "id": "pt-life-1",
+        "projectId": "pr-life-1",
+        "title": "Configure inter-VLAN routing",
+        "status": "todo",
+        "strategicGoalId": "sg-1",
+        "createdAt": "2026-06-03T07:10:00.000Z",
+        "updatedAt": "2026-06-03T07:10:00.000Z",
+        "deletedAt": null
+      }
+    ],
+    "skills": [
+      {
+        "id": "sk-life-1",
+        "name": "OSPF",
+        "categoryId": "cat-skill",
+        "currentLevel": 1,
+        "targetLevel": 4,
+        "status": "not_started",
+        "strategicGoalId": "sg-1",
+        "createdAt": "2026-06-03T07:15:00.000Z",
+        "updatedAt": "2026-06-03T07:15:00.000Z",
+        "deletedAt": null
+      }
+    ]
+  }
+}

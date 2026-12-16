@@ -84,9 +84,13 @@ const BLOCK_RULES: Record<string, BlockRule> = {
   strategicGoals: {
     references: async (database, id) =>
       live(await database.strategicGoals.where('parentId').equals(id).toArray()).length +
-      live(await database.missions.where('strategicGoalId').equals(id).toArray()).length,
+      live(await database.missions.where('strategicGoalId').equals(id).toArray()).length +
+      live(await database.milestones.where('strategicGoalId').equals(id).toArray()).length +
+      live(await database.projects.where('strategicGoalId').equals(id).toArray()).length +
+      live(await database.projectTasks.where('strategicGoalId').equals(id).toArray()).length +
+      live(await database.skills.where('strategicGoalId').equals(id).toArray()).length,
     message: (n) =>
-      `This goal still has ${count(n, 'linked record')} (sub-goals or missions). Delete, move or unlink ${n === 1 ? 'it' : 'them'} first.`,
+      `This goal still has ${count(n, 'linked record')}. Delete, move or unlink ${n === 1 ? 'it' : 'them'} first.`,
   },
 }
 

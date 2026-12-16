@@ -3,6 +3,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { ArrowLeft, ArrowRight, ExternalLink, Plus, Trash2 } from 'lucide-react'
 import { Button, IconButton, inputClass } from '../../components/ui/Button'
 import { Field, FormDialog } from '../../components/ui/FormDialog'
+import { GoalWhy } from '../../components/ui/GoalWhy'
 import { repos } from '../../database/repositories'
 import type { Project } from '../../database/schema'
 import { useSetting } from '../../hooks/useSetting'
@@ -22,11 +23,13 @@ export function ProjectsTab() {
   const [tz] = useSetting('timezone', 'Asia/Kolkata')
   const today = todayIn(tz)
   const projects = useLiveQuery(() => repos.projects.list(), [])
+  const goals = useLiveQuery(() => repos.strategicGoals.list(), [])
   const [adding, setAdding] = useState(false)
   const [title, setTitle] = useState('')
   const [description, setDescription] = useState('')
   const [deadline, setDeadline] = useState('')
   const [repoUrl, setRepoUrl] = useState('')
+  const [goalId, setGoalId] = useState('')
 
   async function add() {
     if (!title.trim()) return 'Enter a project name.'
@@ -39,11 +42,13 @@ export function ProjectsTab() {
       deadline: deadline || null,
       repoUrl: repoUrl.trim(),
       notes: '',
+      strategicGoalId: goalId || null,
     })
     setTitle('')
     setDescription('')
     setDeadline('')
     setRepoUrl('')
+    setGoalId('')
   }
 
   const move = (p: Project, dir: -1 | 1) => {
@@ -91,6 +96,7 @@ export function ProjectsTab() {
                       {p.description ? (
                         <p className="mt-1 line-clamp-3 text-[12px] text-muted">{p.description}</p>
                       ) : null}
+                      <GoalWhy goalId={p.strategicGoalId} goals={goals} />
                       <div className="mt-2.5 flex flex-wrap items-center gap-2">
                         {p.deadline ? (
                           <span
@@ -175,6 +181,16 @@ export function ProjectsTab() {
             />
           </Field>
         </div>
+        <Field label="Life goal (optional)">
+          <select className={inputClass} value={goalId} onChange={(e) => setGoalId(e.target.value)}>
+            <option value="">None</option>
+            {goals?.map((g) => (
+              <option key={g.id} value={g.id}>
+                {g.title}
+              </option>
+            ))}
+          </select>
+        </Field>
       </FormDialog>
     </div>
   )
