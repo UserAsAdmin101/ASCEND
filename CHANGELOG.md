@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.7.9 - The Install button goes away when the app is up to date (2026-12-16)
+
+### Fixed
+- **The Install APK button stayed after the app was already current.** Settings → Updates remembered the last APK it was offered (`updateApkAvailable`) and showed **Install** from that stored value alone. After the APK had been installed and a later check found nothing newer, the button stayed on screen. `runUpdateCheck` in `src/services/update/index.ts` now clears the remembered APK when the check ends as up to date. A check that still offers a newer APK keeps it. Pinned by an integration test in `tests/integration/update-flow.test.ts`: a stored APK is gone after an up-to-date check. Not yet seen on a real phone.
+
 ## 0.7.8 - The APK update makes its folder first (2026-12-15)
 
 ### Fixed

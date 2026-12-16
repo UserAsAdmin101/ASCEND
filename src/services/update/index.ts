@@ -284,6 +284,9 @@ export async function runUpdateCheck(run: UpdateRun = {}): Promise<UpdateOutcome
 
   switch (plan.kind) {
     case 'up-to-date':
+      // Nothing newer is on offer, so an APK remembered from an earlier check
+      // (before this version was installed) must not keep its Install button.
+      await setSetting(database, UPDATE_KEYS.apk, null)
       await record(database, { at: now.toISOString(), status: 'up-to-date', version: manifest.version })
       return { status: 'up-to-date', version: manifest.version }
 

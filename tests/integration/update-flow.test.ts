@@ -134,6 +134,30 @@ describe('a successful check', () => {
     expect(calls).toEqual([])
   })
 
+  it('forgets a remembered APK when the check says up to date', async () => {
+    const db = await newDatabase()
+    const { bridge } = fakeUpdater()
+    await setSetting(db, UPDATE_KEYS.apk, {
+      version: '0.7.0',
+      versionCode: 12,
+      notes: [],
+      url: MANIFEST.apk.url,
+      sha256: MANIFEST.apk.sha256,
+      size: MANIFEST.apk.size,
+    })
+
+    const outcome = await runUpdateCheck({
+      database: db,
+      updater: bridge,
+      running: { version: '0.7.0', versionCode: 12 },
+      now: NOW,
+      ...responders(),
+    })
+
+    expect(outcome).toEqual({ status: 'up-to-date', version: '0.7.0' })
+    expect(await getSetting(db, UPDATE_KEYS.apk, null)).toBeNull()
+  })
+
   it('verifies a signed manifest and refuses an unsigned one once a key is set', async () => {
     const { privateKey, publicKey } = generateKeyPairSync('ed25519')
     const publicHex = Buffer.from(publicKey.export({ format: 'der', type: 'spki' }))
