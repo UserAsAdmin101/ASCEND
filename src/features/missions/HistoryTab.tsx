@@ -7,6 +7,7 @@ import { groupBy } from '../../lib/group'
 import { repos } from '../../database/repositories'
 import type { MissionStatus } from '../../database/schema'
 import { formatLongDate } from '../../lib/dates'
+import { MissionWhy } from './MissionWhy'
 
 const LABEL: Record<string, string> = { completed: 'Completed', skipped: 'Skipped', rescheduled: 'Rescheduled' }
 
@@ -19,6 +20,7 @@ export function HistoryTab() {
         .sort((a, b) => b.scheduledDate.localeCompare(a.scheduledDate) || b.createdAt.localeCompare(a.createdAt)),
     [],
   )
+  const goals = useLiveQuery(() => repos.strategicGoals.list(), [])
   if (!missions) return null
   const shown = missions.filter((m) => filter === 'all' || m.status === filter).slice(0, 200)
   const groups = groupBy(shown, (m) => m.scheduledDate)
@@ -54,7 +56,10 @@ export function HistoryTab() {
             {list.map((m) => (
               <li key={m.id} className="py-2">
                 <div className="flex items-center gap-3">
-                  <span className="min-w-0 flex-1 truncate">{m.title}</span>
+                  <div className="min-w-0 flex-1">
+                    <span className="block truncate">{m.title}</span>
+                    <MissionWhy goalId={m.strategicGoalId} goals={goals} />
+                  </div>
                   <span className="num text-xs text-muted">
                     {m.actualMin ? `${m.actualMin} min · ` : ''}
                     {LABEL[m.status]}

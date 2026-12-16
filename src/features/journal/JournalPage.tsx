@@ -196,6 +196,7 @@ export function JournalPage() {
       categoryId: null,
       skillId: null,
       templateId: null,
+      strategicGoalId: null,
       scheduledDate: today,
       status: 'planned',
       priority: 'medium',

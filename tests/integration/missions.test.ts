@@ -81,11 +81,13 @@ describe('mission actions', () => {
     expect(await repos.studySessions.list()).toHaveLength(0)
   })
   it('rescheduling keeps the original in history and plans a copy', async () => {
-    const mission = await repos.missions.create({ ...base, title: 'Lab' })
+    const mission = await repos.missions.create({ ...base, title: 'Lab', strategicGoalId: 'sg-1' })
     await rescheduleMission(mission, '2026-11-20', db)
     const all = await repos.missions.list()
     expect(all.find((x) => x.id === mission.id)?.status).toBe('rescheduled')
-    expect(all.filter((x) => x.scheduledDate === '2026-11-20' && x.status === 'planned')).toHaveLength(1)
+    const copy = all.filter((x) => x.scheduledDate === '2026-11-20' && x.status === 'planned')
+    expect(copy).toHaveLength(1)
+    expect(copy[0]?.strategicGoalId).toBe('sg-1')
   })
   it('skipped missions stay recorded and are not overdue', async () => {
     const mission = await repos.missions.create({ ...base, title: 'x' })

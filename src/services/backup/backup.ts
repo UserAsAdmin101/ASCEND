@@ -84,6 +84,10 @@ const backupMigrations: Record<number, (tables: BackupFile['tables']) => BackupF
   3: (tables) => tables,
   // 4 -> 5 only added empty tables (learning progress and review cards), so the data is unchanged.
   4: (tables) => tables,
+  // 5 -> 6 only added empty tables (strategic goals and their links), so the data is unchanged.
+  5: (tables) => tables,
+  // 6 -> 7 only added an index on missions; older mission rows have no life goal, so the data is unchanged.
+  6: (tables) => tables,
 }
 
 export type ValidationResult = { ok: true; backup: BackupFile } | { ok: false; errors: string[] }

@@ -98,6 +98,8 @@ export interface Mission extends BaseRecord {
   categoryId: string | null
   skillId: string | null
   templateId: string | null
+  /** Life goal this mission works toward. Absent on rows written before schema 7; treat it as null. */
+  strategicGoalId?: string | null
   scheduledDate: string
   status: MissionStatus
   priority: Priority
@@ -317,4 +319,25 @@ export interface ReviewCard extends BaseRecord {
   lapses: number
   lastResult: ReviewResult | null
   lastReviewedAt: string | null
+}
+
+/* ---------- Strategic goals (schema 6). One goal layer across life domains. Domain goals are linked, never moved. ---------- */
+export type LifeDomain = 'career' | 'finance' | 'learning' | 'health' | 'relationships' | 'personal' | 'other'
+export interface StrategicGoal extends BaseRecord {
+  title: string
+  description: string
+  domain: LifeDomain
+  priority: Priority
+  targetDate: string | null
+  status: GoalStatus
+  successCriteria: string
+  /** Another strategic goal this one sits under, or null for a top-level goal. */
+  parentId: string | null
+}
+export type StrategicGoalTarget = 'career' | 'financial'
+/** Join row: a strategic goal points at an existing career or financial goal. */
+export interface StrategicGoalLink extends BaseRecord {
+  strategicGoalId: string
+  targetType: StrategicGoalTarget
+  targetId: string
 }

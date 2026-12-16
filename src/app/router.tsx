@@ -20,6 +20,7 @@ const DashboardPage = lazy(() =>
 )
 
 const CareerOverview = lazy(() => import('../features/career/OverviewTab').then((m) => ({ default: m.OverviewTab })))
+const CareerLifeGoals = lazy(() => import('../features/career/LifeGoalsTab').then((m) => ({ default: m.LifeGoalsTab })))
 const CareerRoadmap = lazy(() => import('../features/career/RoadmapTab').then((m) => ({ default: m.RoadmapTab })))
 const CareerQuarterDetail = lazy(() =>
   import('../features/career/QuarterDetail').then((m) => ({ default: m.QuarterDetail })),
@@ -112,6 +113,7 @@ export const router = createBrowserRouter([
         children: [
           { index: true, element: <Navigate to="overview" replace /> },
           { path: 'overview', element: <CareerOverview /> },
+          { path: 'goals', element: <CareerLifeGoals /> },
           { path: 'roadmap', element: <CareerRoadmap /> },
           { path: 'roadmap/:quarterId', element: <CareerQuarterDetail /> },
           { path: 'skills', element: <CareerSkills /> },

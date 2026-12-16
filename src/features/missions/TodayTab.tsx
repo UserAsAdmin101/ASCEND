@@ -14,6 +14,7 @@ import { sortForToday } from '../../services/calculations/dashboard'
 import { skipMission } from '../../services/missionActions'
 import { useUi } from '../../stores/ui'
 import { FinishDialog, RescheduleDialog } from './dialogs'
+import { MissionWhy } from './MissionWhy'
 import { trash } from '../../lib/trash'
 
 const TIMES = [20, 45, 90, 120]
@@ -22,6 +23,7 @@ export function TodayTab() {
   const [tz] = useSetting('timezone', 'Asia/Kolkata')
   const today = todayIn(tz)
   const missions = useLiveQuery(() => repos.missions.forDate(today), [today])
+  const goals = useLiveQuery(() => repos.strategicGoals.list(), [])
   const openQuickAdd = useUi((s) => s.openQuickAdd)
   const t = useTimer()
   const [available, setAvailable] = useState<number>(45)
@@ -54,6 +56,7 @@ export function TodayTab() {
               {m.estimateMin ?? DEFAULT_ESTIMATE_MIN} min{m.estimateMin ? '' : ' (assumed)'}
               {m.actualMin ? ` · ${m.actualMin} min spent` : ''}
             </p>
+            <MissionWhy goalId={m.strategicGoalId} goals={goals} />
           </div>
           <select
             aria-label={`Priority for ${m.title}`}

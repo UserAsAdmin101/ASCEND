@@ -17,6 +17,7 @@ const schema = z.object({
   priority: z.enum(['low', 'medium', 'high']),
   categoryId: z.string(),
   skillId: z.string(),
+  strategicGoalId: z.string(),
 })
 type FormValues = z.infer<typeof schema>
 
@@ -29,6 +30,7 @@ export function QuickAddDialog() {
   const [tz] = useSetting('timezone', 'Asia/Kolkata')
   const categories = useLiveQuery(async () => (await repos.categories.list()).filter((c) => c.type === 'mission'), [])
   const skills = useLiveQuery(() => repos.skills.list(), [])
+  const goals = useLiveQuery(() => repos.strategicGoals.list(), [])
 
   const {
     register,
@@ -45,6 +47,7 @@ export function QuickAddDialog() {
       priority: 'medium',
       categoryId: '',
       skillId: '',
+      strategicGoalId: '',
     },
   })
 
@@ -59,6 +62,7 @@ export function QuickAddDialog() {
         priority: 'medium',
         categoryId: '',
         skillId: '',
+        strategicGoalId: '',
       })
       dialog.showModal()
       setFocus('title')
@@ -73,6 +77,7 @@ export function QuickAddDialog() {
       categoryId: values.categoryId || null,
       skillId: values.skillId || null,
       templateId: null,
+      strategicGoalId: values.strategicGoalId || null,
       scheduledDate: values.scheduledDate,
       status: 'planned',
       priority: values.priority,
@@ -162,6 +167,18 @@ export function QuickAddDialog() {
             {skills?.map((s) => (
               <option key={s.id} value={s.id}>
                 {s.name}
+              </option>
+            ))}
+          </select>
+        </label>
+
+        <label className="block">
+          <span className="label mb-1.5 block">Life goal (optional)</span>
+          <select className={inputClass} {...register('strategicGoalId')}>
+            <option value="">None</option>
+            {goals?.map((g) => (
+              <option key={g.id} value={g.id}>
+                {g.title}
               </option>
             ))}
           </select>

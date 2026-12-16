@@ -9,6 +9,7 @@ import { repos } from '../../database/repositories'
 import type { Mission } from '../../database/schema'
 import { useSetting } from '../../hooks/useSetting'
 import { formatLongDate, todayIn } from '../../lib/dates'
+import { MissionWhy } from './MissionWhy'
 import { RescheduleDialog } from './dialogs'
 import { trash } from '../../lib/trash'
 
@@ -22,6 +23,7 @@ export function UpcomingTab() {
         .sort((a, b) => a.scheduledDate.localeCompare(b.scheduledDate)),
     [today],
   )
+  const goals = useLiveQuery(() => repos.strategicGoals.list(), [])
   const [moving, setMoving] = useState<Mission | null>(null)
   if (!missions) return null
   const groups = groupBy(missions, (m) => m.scheduledDate)
@@ -41,10 +43,13 @@ export function UpcomingTab() {
           <ul className="divide-y divide-line">
             {list.map((m) => (
               <li key={m.id} className="flex items-center gap-3 py-2">
-                <span className="min-w-0 flex-1 truncate">
-                  {m.title}
-                  {m.templateId ? <span className="ml-2 text-xs text-muted">recurring</span> : null}
-                </span>
+                <div className="min-w-0 flex-1">
+                  <span className="block truncate">
+                    {m.title}
+                    {m.templateId ? <span className="ml-2 text-xs text-muted">recurring</span> : null}
+                  </span>
+                  <MissionWhy goalId={m.strategicGoalId} goals={goals} />
+                </div>
                 <span className="num text-xs text-muted">{m.estimateMin ? `${m.estimateMin} min` : ''}</span>
                 <Button
                   variant="ghost"

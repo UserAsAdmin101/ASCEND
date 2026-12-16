@@ -17,7 +17,12 @@ interface TrashItem {
 }
 
 const label = (r: Record<string, unknown>): string =>
-  String(r.title ?? r.name ?? r.displayName ?? (r.lessonId ? `${r.lessonId} · check ${r.checkId}` : r.id))
+  String(
+    r.title ??
+      r.name ??
+      r.displayName ??
+      (r.strategicGoalId ? 'Life goal link' : r.lessonId ? `${r.lessonId} · check ${r.checkId}` : r.id),
+  )
 
 export function TrashSettings() {
   const items = useLiveQuery(async (): Promise<TrashItem[]> => {

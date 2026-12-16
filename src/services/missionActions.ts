@@ -53,6 +53,7 @@ export async function rescheduleMission(
       categoryId: mission.categoryId,
       skillId: mission.skillId,
       templateId: mission.templateId,
+      strategicGoalId: mission.strategicGoalId ?? null,
       scheduledDate: newDate,
       status: 'planned',
       priority: mission.priority,

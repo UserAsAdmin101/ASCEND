@@ -1,8 +1,9 @@
 # Development Plan Review — V0.9 to V2.0
 
-Reviewed on 7 December 2026 against the code in this folder (`ascend-v0.6.0`).
-The review keeps the plan's own vocabulary (task IDs, S/M/L, P0/P1/P2) so the
-sections below can be pasted back into it.
+Reviewed on 7 December 2026 against the v0.6.0 tree, and **re-baselined on
+16 December 2026 against ASCEND 0.7.9** (the current `package.json` version,
+Dexie schema 7, 41 tables). The review keeps the plan's own vocabulary (task IDs,
+S/M/L, P0/P1/P2) so the sections below can be pasted back into it.
 
 ## 1. Verdict
 
@@ -12,27 +13,46 @@ delete, accessibility). Phase A is close to complete as a definition of V1.0,
 and the Library plan is realistic because it puts a throw-away spike (B0) before
 any commitment.
 
-Two things need attention before task A2 starts: **the baseline named in the
-plan is not the code in this folder**, and **several V1.0 safety nets the plan
-assumes already exist are absent here**.
+Two things still need attention before task A2 starts: **the baseline named in
+the plan is older than the code in this folder** (the plan names
+`ascend-v0.9.0`, the repository is 0.7.9), and **a few V1.0 safety nets the plan
+assumes already exist are still absent**.
 
-## 2. Baseline mismatch (decide first)
+## 2. Baseline: 0.7.9, not 0.6.0 and not 0.9.0
+
+An earlier draft of this review was written against `ascend-v0.6.0`. The
+repository is now `package.json` version **0.7.9** (16 December 2026).
 
 The plan says "Baseline code: `ascend-v0.9.0.zip` … Do not start from anything
-older". This folder is `package.json` version **0.6.0**. What that changes:
+older". So the plan is still ahead of the code. What the plan assumes against
+what is in this folder now:
 
-| Plan assumes (V0.9)            | What is in this folder                                                                                     |
-| ------------------------------ | ---------------------------------------------------------------------------------------------------------- |
-| Encrypted backup, AES-256-GCM  | `src/services/backup/backup.ts` writes `encrypted: false`; only a SHA-256 checksum. No WebCrypto anywhere. |
-| Content-Security-Policy        | No CSP meta tag in `index.html`; nothing else sets one.                                                    |
-| Accessibility audit, 0 issues  | No axe dependency, no Playwright, no audit harness.                                                        |
-| 125 passing tests              | 12 spec files (`tests/unit`, `tests/integration`); `CHANGELOG.md` reports 113 at 0.6.0.                     |
-| Tooling done (A1)              | ESLint, Prettier and `lint`/`format`/`typecheck`/`test` scripts exist. No `.editorconfig`, no aggregate `check` script, no pre-commit hook. |
-| schema 4, 37 tables, 28 routes | Matches exactly.                                                                                            |
+| Plan assumes (V0.9)            | What is in this folder (0.7.9)                                                                                                                                                          |
+| ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Encrypted backup, AES-256-GCM  | **Present.** `src/services/backup/encryption.ts` seals a backup with AES-256-GCM under a PBKDF2-SHA-256 key (600 000 iterations). `tests/integration/backup-encryption.test.ts` covers it. The live IndexedDB is still not encrypted at rest. |
+| Content-Security-Policy        | **Present as response headers** in `vercel.json` (browser deploy only). There is no meta CSP in `index.html`, so the Android package does not get one from here.                          |
+| Accessibility audit, 0 issues  | **Present.** `tests/e2e/a11y.spec.ts` runs `@axe-core/playwright` over 38 routes in light and dark, plus `tests/e2e/keyboard.spec.ts`.                                                   |
+| 125 passing tests              | 41 spec files: 16 unit, 12 integration and 13 Playwright E2E, plus the schema fixtures v1–v5. Run `pnpm test` for the current count.                                                     |
+| Tooling done (A1)              | **Present.** `.editorconfig`, ESLint, Prettier and `pnpm check` (`typecheck && lint && test && format:check`). No pre-commit hook.                                                        |
+| schema 4, 37 tables, 28 routes | Now **schema 7, 41 tables** (5 added `lessonProgress` and `reviewCards`; 6 adds `strategicGoals` and `strategicGoalLinks`; 7 adds a life-goal index on `missions`) and 38 routes.                 |
 
-Recommendation: confirm which tree is the baseline before A2. E2E specs written
-against the wrong tree are a rewrite, not a port. If this folder is the
-baseline, fold A15/A16/A17 below into Phase A — V1.0 cannot ship without them.
+### 2.1 Review items from section 3 that have since landed
+
+| Item                               | Status in 0.7.9                                                                                                        |
+| ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| A15 CSP                            | Partly done: headers in `vercel.json`; no meta tag in `index.html` for the Android build.                              |
+| A16 Encrypted backup               | Done (`src/services/backup/encryption.ts`, `tests/integration/backup-encryption.test.ts`).                              |
+| A17 Accessibility harness          | Done (`tests/e2e/a11y.spec.ts`, `tests/e2e/keyboard.spec.ts`).                                                         |
+| A18 Service worker and schema safety | Done (`src/pwa/schemaGuard.ts`, `tests/integration/schema-guard.test.ts`, reload prompt on update).                    |
+| A19 Storage quota guard            | Settings → Storage exists (`src/features/settings/StorageSettings.tsx`). Check the 80 % / 90 % thresholds before closing. |
+| A20 Backup nudge                   | Done (`src/components/layout/BackupNudge.tsx`, `tests/integration/backup-reminder.test.ts`).                           |
+| A22 Error boundaries per section   | Done (`RouteError` in `src/app/router.tsx`).                                                                           |
+| A23 Aggregate `check` script       | Done (`.editorconfig`, `pnpm check`; the hook was not added).                                                          |
+| A25 Deterministic seed for E2E     | Done (`tests/e2e/seed.ts`).                                                                                            |
+
+Not yet confirmed in the 0.7.9 tree: A19 thresholds, A21 (referential integrity
+rules on soft delete), A24 (performance budget in CI) and A26
+(`docs/DECISIONS.md`).
 
 ## 3. Additions to Phase A
 
@@ -216,7 +236,9 @@ measurements rather than guessing.
 
 ## 9. Where I would start
 
-If this folder is the baseline: **A21 + A22 + A23** first (a week of agent work,
-no new features, removes the classes of bug that are expensive later), then
-**A5**, then **A2/A3/A25** as one job, then **A15/A16/A17**. B0 can run on the
-side as soon as the real drive details are known.
+On 0.7.9, A22, A23 and A25 are already done, and the schema 5 fixture matrix
+(A5) exists in `tests/fixtures/schema/v1.json`–`v5.json`. Start with **A21**
+(integrity rules on soft delete — no new features, removes the class of bug that
+is expensive later), then **A2/A3** on the existing E2E harness, then the open
+items **A15** (meta CSP for the Android build), **A19**, **A24** and **A26**.
+B0 can run on the side as soon as the real drive details are known.

@@ -1,0 +1,56 @@
+{
+  "version": 6,
+  "note": "Strategic goals: a top-level goal layer with links to existing career and financial goals. Delta on top of v5; adds two tables and changes no existing field.",
+  "tables": {
+    "strategicGoals": [
+      {
+        "id": "sg-1",
+        "title": "Become a network engineer",
+        "description": "Move from help desk to network operations",
+        "domain": "career",
+        "priority": "high",
+        "targetDate": "2027-03-31",
+        "status": "active",
+        "successCriteria": "CCNA certified and one lab project live",
+        "parentId": null,
+        "createdAt": "2026-06-03T05:00:00.000Z",
+        "updatedAt": "2026-06-03T05:00:00.000Z",
+        "deletedAt": null
+      },
+      {
+        "id": "sg-2",
+        "title": "Finish CCNA before March",
+        "description": "",
+        "domain": "learning",
+        "priority": "medium",
+        "targetDate": "2027-03-01",
+        "status": "active",
+        "successCriteria": "Pass a practice exam above 80%",
+        "parentId": "sg-1",
+        "createdAt": "2026-06-03T05:05:00.000Z",
+        "updatedAt": "2026-06-03T05:05:00.000Z",
+        "deletedAt": null
+      }
+    ],
+    "strategicGoalLinks": [
+      {
+        "id": "sgl-1",
+        "strategicGoalId": "sg-1",
+        "targetType": "career",
+        "targetId": "goal-1",
+        "createdAt": "2026-06-03T05:10:00.000Z",
+        "updatedAt": "2026-06-03T05:10:00.000Z",
+        "deletedAt": null
+      },
+      {
+        "id": "sgl-2",
+        "strategicGoalId": "sg-2",
+        "targetType": "financial",
+        "targetId": "fg-1",
+        "createdAt": "2026-06-03T05:11:00.000Z",
+        "updatedAt": "2026-06-03T05:11:00.000Z",
+        "deletedAt": null
+      }
+    ]
+  }
+}

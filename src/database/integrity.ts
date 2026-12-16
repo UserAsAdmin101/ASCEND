@@ -66,6 +66,28 @@ const BLOCK_RULES: Record<string, BlockRule> = {
     message: (n) =>
       `This skill still has ${count(n, 'assessment')} as evidence. Delete ${n === 1 ? 'it' : 'them'} first, or keep the skill and mark it complete.`,
   },
+  careerGoals: {
+    references: async (database, id) =>
+      live(await database.strategicGoalLinks.where('targetId').equals(id).toArray()).filter(
+        (r) => r.targetType === 'career',
+      ).length,
+    message: (n) => `This career goal is linked to ${count(n, 'strategic goal')}. Remove the link in Life goals first.`,
+  },
+  financialGoals: {
+    references: async (database, id) =>
+      live(await database.strategicGoalLinks.where('targetId').equals(id).toArray()).filter(
+        (r) => r.targetType === 'financial',
+      ).length,
+    message: (n) =>
+      `This financial goal is linked to ${count(n, 'strategic goal')}. Remove the link in Life goals first.`,
+  },
+  strategicGoals: {
+    references: async (database, id) =>
+      live(await database.strategicGoals.where('parentId').equals(id).toArray()).length +
+      live(await database.missions.where('strategicGoalId').equals(id).toArray()).length,
+    message: (n) =>
+      `This goal still has ${count(n, 'linked record')} (sub-goals or missions). Delete, move or unlink ${n === 1 ? 'it' : 'them'} first.`,
+  },
 }
 
 interface CascadeRule {
@@ -87,6 +109,10 @@ const CASCADE_RULES: Record<string, CascadeRule> = {
   lessonProgress: {
     table: 'reviewCards',
     rows: async (database, id) => database.reviewCards.where('lessonId').equals(id).toArray(),
+  },
+  strategicGoals: {
+    table: 'strategicGoalLinks',
+    rows: async (database, id) => database.strategicGoalLinks.where('strategicGoalId').equals(id).toArray(),
   },
 }
 

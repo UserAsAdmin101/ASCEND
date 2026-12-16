@@ -19,11 +19,12 @@ export async function searchAll(database: AscendDB, query: string, today: string
   const q = query.trim().toLowerCase()
   if (q.length < 2) return []
   const r = createRepos(database)
-  const [missions, skills, goals, milestones, projects, habits, resources, notes, journal, content] = await Promise.all(
-    [
+  const [missions, skills, goals, lifeGoals, milestones, projects, habits, resources, notes, journal, content] =
+    await Promise.all([
       r.missions.list(),
       r.skills.list(),
       r.careerGoals.list(),
+      r.strategicGoals.list(),
       r.milestones.list(),
       r.projects.list(),
       r.habits.list(),
@@ -31,8 +32,7 @@ export async function searchAll(database: AscendDB, query: string, today: string
       r.resourceNotes.list(),
       r.journalEntries.list(),
       Promise.all(SORTED_SUBJECTS.map((meta) => loadSubject(meta.id))),
-    ],
-  )
+    ])
   const hits: SearchHit[] = []
   const take = <T>(items: T[], f: (x: T) => SearchHit) => hits.push(...items.slice(0, PER_KIND).map(f))
 
@@ -80,6 +80,21 @@ export async function searchAll(database: AscendDB, query: string, today: string
       detail: g.status,
       to: '/career/overview',
       meta: [
+        ['Status', g.status],
+        ['Target', g.targetDate ?? 'none'],
+      ],
+    }),
+  )
+  take(
+    lifeGoals.filter((g) => has(g.title, q) || has(g.description, q) || has(g.successCriteria, q)),
+    (g) => ({
+      kind: 'Life goal',
+      id: g.id,
+      label: g.title,
+      detail: g.domain,
+      to: '/career/goals',
+      meta: [
+        ['Domain', g.domain],
         ['Status', g.status],
         ['Target', g.targetDate ?? 'none'],
       ],

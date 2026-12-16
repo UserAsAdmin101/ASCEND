@@ -29,6 +29,7 @@ const mission = (id: string, title: string, over: Record<string, unknown> = {}) 
   categoryId: null,
   skillId: null,
   templateId: null,
+  strategicGoalId: null,
   scheduledDate: SEED_TODAY,
   status: 'planned',
   priority: 'medium',
@@ -173,6 +174,19 @@ const DATASET: Record<string, Record<string, unknown>[]> = {
       progressPct: 35,
     },
   ],
+  strategicGoals: [
+    {
+      ...at('sg-1'),
+      title: 'Become a network engineer',
+      description: 'Move from help desk to network operations',
+      domain: 'career',
+      priority: 'high',
+      targetDate: '2027-03-31',
+      status: 'active',
+      successCriteria: 'CCNA certified and one lab project live',
+      parentId: null,
+    },
+  ],
   readingLists: [{ ...at('rl-1'), name: 'Q4 reading', description: 'Before the exam' }],
   readingListItems: [{ ...at('rli-1'), listId: 'rl-1', resourceId: 'res-1', position: 0 }],
   investmentAssets: [
@@ -191,6 +205,7 @@ const DATASET: Record<string, Record<string, unknown>[]> = {
 export const ROUTES = [
   '/dashboard',
   '/career/overview',
+  '/career/goals',
   '/career/roadmap',
   `/career/roadmap/${'q-2026-4'}`,
   '/career/skills',

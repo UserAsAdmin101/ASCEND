@@ -80,6 +80,21 @@ export const migrations: Migration[] = [
       reviewCards: 'id, lessonId, dueDate, &[lessonId+checkId]',
     },
   },
+  {
+    // V0.8 strategic-goal layer. Only adds tables; existing career and financial goals stay where they are.
+    version: 6,
+    stores: {
+      strategicGoals: 'id, status, domain, parentId',
+      strategicGoalLinks: 'id, strategicGoalId, targetType, targetId',
+    },
+  },
+  {
+    // V0.8 mission-to-life-goal link (task V080-004). Adds one index; old mission rows keep their fields and mean no link.
+    version: 7,
+    stores: {
+      missions: 'id, scheduledDate, status, skillId, categoryId, strategicGoalId',
+    },
+  },
 ]
 
 export const SCHEMA_VERSION = migrations[migrations.length - 1]!.version
