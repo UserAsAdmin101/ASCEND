@@ -255,7 +255,11 @@ describe('search', () => {
   it('finds a live strategic goal and leaves a trashed one out', async () => {
     const broad = await goal({ title: 'Move into cloud security' })
     let hits = await searchAll(db, 'cloud security', '2026-12-16')
-    expect(hits.map((h) => [h.kind, h.label, h.to])).toContainEqual(['Life goal', broad.title, '/career/goals'])
+    expect(hits.map((h) => [h.kind, h.label, h.to])).toContainEqual([
+      'Life goal',
+      broad.title,
+      `/career/goals/${broad.id}`,
+    ])
 
     await repos.strategicGoals.softDelete(broad.id)
     hits = await searchAll(db, 'cloud security', '2026-12-16')

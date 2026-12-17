@@ -15,7 +15,7 @@ const PER_KIND = 6
 const has = (text: string, q: string) => text.toLowerCase().includes(q)
 
 /** Searches active (not deleted) records across modules. Queries shorter than 2 characters return nothing. */
-export async function searchAll(database: AscendDB, query: string, today: string): Promise<SearchHit[]> {
+export async function searchAll(database: AscendDB, query: string, _today: string): Promise<SearchHit[]> {
   const q = query.trim().toLowerCase()
   if (q.length < 2) return []
   const r = createRepos(database)
@@ -49,12 +49,7 @@ export async function searchAll(database: AscendDB, query: string, today: string
         ['Priority', m.priority],
         ['Estimate', m.estimateMin ? `${m.estimateMin} min` : 'none'],
       ],
-      to:
-        m.scheduledDate === today
-          ? '/missions/today'
-          : m.scheduledDate > today
-            ? '/missions/upcoming'
-            : '/missions/history',
+      to: `/missions/mission/${m.id}`,
     }),
   )
   take(
@@ -92,7 +87,7 @@ export async function searchAll(database: AscendDB, query: string, today: string
       id: g.id,
       label: g.title,
       detail: g.domain,
-      to: '/career/goals',
+      to: `/career/goals/${g.id}`,
       meta: [
         ['Domain', g.domain],
         ['Status', g.status],

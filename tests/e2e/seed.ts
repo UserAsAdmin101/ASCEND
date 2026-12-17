@@ -129,13 +129,28 @@ const DATASET: Record<string, Record<string, unknown>[]> = {
   ],
   milestones: [
     { ...at('ms-1'), quarterId: 'q-2026-4', title: 'Subnetting drills', status: 'done', dueDate: '2026-11-15' },
-    { ...at('ms-2'), quarterId: 'q-2026-4', title: 'OSPF lab', status: 'todo', dueDate: '2026-12-20' },
+    {
+      ...at('ms-2'),
+      quarterId: 'q-2026-4',
+      title: 'OSPF lab',
+      status: 'todo',
+      dueDate: '2026-12-20',
+      strategicGoalId: 'sg-1',
+    },
   ],
   skills: [
-    { ...at('sk-1'), name: 'Subnetting', categoryId: null, currentLevel: 3, targetLevel: 5, status: 'in_progress' },
+    {
+      ...at('sk-1'),
+      name: 'Subnetting',
+      categoryId: null,
+      currentLevel: 3,
+      targetLevel: 5,
+      status: 'in_progress',
+      strategicGoalId: 'sg-1',
+    },
   ],
   missions: [
-    mission('mis-today-1', 'Subnetting drill', { priority: 'high' }),
+    mission('mis-today-1', 'Subnetting drill', { priority: 'high', strategicGoalId: 'sg-1' }),
     mission('mis-today-2', 'Read OSPF chapter', { priority: 'medium', estimateMin: 45 }),
     mission('mis-today-3', 'Gym: push day', { priority: 'low', estimateMin: 20 }),
     mission('mis-done-today', 'Inbox zero', {
@@ -189,6 +204,15 @@ const DATASET: Record<string, Record<string, unknown>[]> = {
   ],
   projectMilestones: [{ ...at('pm-1'), projectId: 'pr-1', milestoneId: 'ms-2' }],
   projectSkills: [{ ...at('ps-1'), projectId: 'pr-1', skillId: 'sk-1' }],
+  projectTasks: [
+    {
+      ...at('pt-1'),
+      projectId: 'pr-1',
+      title: 'Configure inter-VLAN routing',
+      status: 'todo',
+      strategicGoalId: 'sg-1',
+    },
+  ],
   strategicGoals: [
     {
       ...at('sg-1'),
@@ -221,6 +245,7 @@ export const ROUTES = [
   '/dashboard',
   '/career/overview',
   '/career/goals',
+  '/career/goals/sg-1',
   '/career/roadmap',
   `/career/roadmap/${'q-2026-4'}`,
   '/career/skills',
@@ -231,6 +256,7 @@ export const ROUTES = [
   '/missions/recurring',
   '/missions/habits',
   '/missions/history',
+  '/missions/mission/mis-today-1',
   '/knowledge',
   '/knowledge/res-1',
   '/knowledge/learn',

@@ -34,7 +34,7 @@ what is in this folder now:
 | Accessibility audit, 0 issues  | **Present.** `tests/e2e/a11y.spec.ts` runs `@axe-core/playwright` over 38 routes in light and dark, plus `tests/e2e/keyboard.spec.ts`.                                                   |
 | 125 passing tests              | 41 spec files: 16 unit, 12 integration and 13 Playwright E2E, plus the schema fixtures v1–v5. Run `pnpm test` for the current count.                                                     |
 | Tooling done (A1)              | **Present.** `.editorconfig`, ESLint, Prettier and `pnpm check` (`typecheck && lint && test && format:check`). No pre-commit hook.                                                        |
-| schema 4, 37 tables, 28 routes | Now **schema 9, 42 tables** (5 added `lessonProgress` and `reviewCards`; 6 adds `strategicGoals` and `strategicGoalLinks`; 7 adds a life-goal index on `missions`; 8 adds one on `milestones`, `projects`, `projectTasks` and `skills`; 9 adds `projectMilestones`) and 39 routes. |
+| schema 4, 37 tables, 28 routes | Now **schema 9, 42 tables** (5 added `lessonProgress` and `reviewCards`; 6 adds `strategicGoals` and `strategicGoalLinks`; 7 adds a life-goal index on `missions`; 8 adds one on `milestones`, `projects`, `projectTasks` and `skills`; 9 adds `projectMilestones`) and 41 routes. |
 
 ### 2.1 Review items from section 3 that have since landed
 

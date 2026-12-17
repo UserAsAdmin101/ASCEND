@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { Link } from 'react-router'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { CalendarClock, Check, Pause, Play, SkipForward, Square, Trash2 } from 'lucide-react'
 import { Button, inputClass } from '../../components/ui/Button'
@@ -47,7 +48,12 @@ export function TodayTab() {
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
           <div className="min-w-48 flex-1">
             <p className="font-medium">
-              {m.title}
+              <Link
+                to={`/missions/mission/${m.id}`}
+                className="hover:text-accent-text hover:underline hover:underline-offset-2"
+              >
+                {m.title}
+              </Link>
               {suggestedIds.has(m.id) ? (
                 <span className="ml-2 rounded-md bg-elevated px-1.5 py-0.5 text-xs text-accent-text">Suggested</span>
               ) : null}
@@ -199,7 +205,9 @@ export function TodayTab() {
           <ul className="divide-y divide-line">
             {done.map((m) => (
               <li key={m.id} className="flex items-center justify-between gap-3 py-2">
-                <span className="text-muted line-through">{m.title}</span>
+                <Link to={`/missions/mission/${m.id}`} className="text-muted line-through hover:text-accent-text">
+                  {m.title}
+                </Link>
                 <span className="num text-xs text-muted">{m.actualMin ? `${m.actualMin} min` : ''}</span>
                 <Button variant="ghost" onClick={() => void repos.missions.setStatus(m.id, 'planned')}>
                   Reopen

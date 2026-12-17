@@ -4,6 +4,7 @@ import {
   isHttpUrl,
   levelBlocker,
   lifeGoalProgress,
+  lifeGoalRelations,
   practiceHours,
 } from '../../src/services/calculations/career'
 import type { Mission, SkillAssessment, StudySession } from '../../src/database/schema'
@@ -97,5 +98,107 @@ describe('career calculations', () => {
   it('reports zero progress when no missions are linked', () => {
     const progress = lifeGoalProgress('g1', { missions: [], links: [], careerGoals: [], financialGoals: [] })
     expect(progress).toEqual({ missionsDone: 0, missionsTotal: 0, percent: 0, activeGoals: [], inactiveGoals: [] })
+  })
+  it('groups the live records that work toward one life goal', () => {
+    const rel = lifeGoalRelations('g1', {
+      goals: [
+        { id: 'g1', title: 'Root', status: 'active', parentId: null, deletedAt: null },
+        { id: 'g2', title: 'Child', status: 'active', parentId: 'g1', deletedAt: null },
+        { id: 'g3', title: 'Other', status: 'active', parentId: 'g1', deletedAt: null },
+        { id: 'g4', title: 'Child in Trash', status: 'paused', parentId: 'g1', deletedAt: '2026-12-01T00:00:00Z' },
+      ],
+      missions: [
+        {
+          id: 'm1',
+          title: 'Practice OSPF',
+          status: 'completed',
+          scheduledDate: '2026-12-02',
+          strategicGoalId: 'g1',
+          deletedAt: null,
+        },
+        {
+          id: 'm2',
+          title: 'Later mission',
+          status: 'planned',
+          scheduledDate: '2026-12-09',
+          strategicGoalId: 'g1',
+          deletedAt: null,
+        },
+        {
+          id: 'm3',
+          title: 'Trashed mission',
+          status: 'planned',
+          scheduledDate: '2026-12-10',
+          strategicGoalId: 'g1',
+          deletedAt: '2026-12-01T00:00:00Z',
+        },
+        {
+          id: 'm4',
+          title: 'Other goal mission',
+          status: 'planned',
+          scheduledDate: '2026-12-10',
+          strategicGoalId: 'g3',
+          deletedAt: null,
+        },
+      ],
+      milestones: [
+        {
+          id: 'ms1',
+          title: 'Pass CCNA',
+          status: 'todo',
+          dueDate: '2026-12-20',
+          quarterId: 'q1',
+          strategicGoalId: 'g1',
+          deletedAt: null,
+        },
+      ],
+      projects: [
+        { id: 'p1', title: 'Home lab', status: 'in_progress', strategicGoalId: 'g1', deletedAt: null },
+        {
+          id: 'p2',
+          title: 'Gone project',
+          status: 'planned',
+          strategicGoalId: 'g1',
+          deletedAt: '2026-12-01T00:00:00Z',
+        },
+      ],
+      projectTasks: [
+        { id: 't1', title: 'Configure VLANs', status: 'todo', projectId: 'p1', strategicGoalId: 'g1', deletedAt: null },
+        { id: 't2', title: 'Orphan task', status: 'todo', projectId: 'p2', strategicGoalId: 'g1', deletedAt: null },
+        {
+          id: 't3',
+          title: 'Task in Trash',
+          status: 'todo',
+          projectId: 'p1',
+          strategicGoalId: 'g1',
+          deletedAt: '2026-12-01T00:00:00Z',
+        },
+      ],
+      skills: [
+        {
+          id: 's1',
+          name: 'OSPF',
+          currentLevel: 2,
+          targetLevel: 4,
+          status: 'in_progress',
+          strategicGoalId: 'g1',
+          deletedAt: null,
+        },
+      ],
+    })
+    expect(rel.subGoals).toEqual([
+      { id: 'g2', title: 'Child', status: 'active' },
+      { id: 'g3', title: 'Other', status: 'active' },
+    ])
+    expect(rel.missions.map((m) => m.id)).toEqual(['m2', 'm1'])
+    expect(rel.milestones).toEqual([
+      { id: 'ms1', title: 'Pass CCNA', status: 'todo', dueDate: '2026-12-20', quarterId: 'q1' },
+    ])
+    expect(rel.projects.map((p) => p.id)).toEqual(['p1'])
+    expect(rel.tasks).toEqual([
+      { id: 't1', title: 'Configure VLANs', status: 'todo', projectId: 'p1', projectTitle: 'Home lab' },
+      { id: 't2', title: 'Orphan task', status: 'todo', projectId: 'p2', projectTitle: 'Project in Trash' },
+    ])
+    expect(rel.skills.map((s) => s.name)).toEqual(['OSPF'])
   })
 })

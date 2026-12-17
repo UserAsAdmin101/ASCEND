@@ -143,6 +143,10 @@ const CASCADE_RULES: Record<string, CascadeRule> = {
         table: 'projectMilestones',
         rows: async (database, id) => database.projectMilestones.where('projectId').equals(id).toArray(),
       },
+      {
+        table: 'projectTasks',
+        rows: async (database, id) => database.projectTasks.where('projectId').equals(id).toArray(),
+      },
     ],
   },
   skills: {

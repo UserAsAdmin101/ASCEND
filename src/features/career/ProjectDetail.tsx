@@ -1,18 +1,24 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { ArrowLeft, ExternalLink, Link2 } from 'lucide-react'
-import { Button } from '../../components/ui/Button'
+import { ArrowLeft, ExternalLink, Link2, Trash2 } from 'lucide-react'
+import { Button, inputClass } from '../../components/ui/Button'
 import { Card, CardHeader } from '../../components/ui/Card'
 import { EmptyState } from '../../components/ui/EmptyState'
 import { FormDialog } from '../../components/ui/FormDialog'
 import { GoalWhy } from '../../components/ui/GoalWhy'
 import { repos } from '../../database/repositories'
+import { useSetting } from '../../hooks/useSetting'
+import { todayIn } from '../../lib/dates'
+import { trash } from '../../lib/trash'
 import { isHttpUrl } from '../../services/calculations/career'
 import { setProjectMilestones, setProjectSkills } from '../../services/projectActions'
+import { convertTaskToMission } from '../../services/taskActions'
 
 export function ProjectDetail() {
   const { projectId = '' } = useParams()
+  const [tz] = useSetting('timezone', 'Asia/Kolkata')
+  const today = todayIn(tz)
   const data = useLiveQuery(
     async () => ({
       project: await repos.projects.get(projectId),
@@ -22,6 +28,7 @@ export function ProjectDetail() {
       quarters: await repos.quarters.list(),
       milestoneLinks: await repos.projectMilestones.list(),
       skillLinks: await repos.projectSkills.list(),
+      projectTasks: await repos.projectTasks.list(),
     }),
     [projectId],
   )
@@ -29,6 +36,9 @@ export function ProjectDetail() {
   const [skillDialog, setSkillDialog] = useState(false)
   const [milestoneIds, setMilestoneIds] = useState<string[]>([])
   const [skillIds, setSkillIds] = useState<string[]>([])
+  const [taskTitle, setTaskTitle] = useState('')
+  const [taskGoal, setTaskGoal] = useState('')
+  const [taskMessage, setTaskMessage] = useState<{ missionId: string; date: string } | null>(null)
 
   if (!data) return null
   const p = data.project
@@ -46,13 +56,34 @@ export function ProjectDetail() {
       </EmptyState>
     )
 
-  const linkedMilestoneIds = new Set(data.milestoneLinks.filter((l) => l.projectId === p.id).map((l) => l.milestoneId))
-  const linkedSkillIds = new Set(data.skillLinks.filter((l) => l.projectId === p.id).map((l) => l.skillId))
+  const project = p
+  const linkedMilestoneIds = new Set(
+    data.milestoneLinks.filter((l) => l.projectId === project.id).map((l) => l.milestoneId),
+  )
+  const linkedSkillIds = new Set(data.skillLinks.filter((l) => l.projectId === project.id).map((l) => l.skillId))
   const linkedMilestones = data.milestones.filter((m) => linkedMilestoneIds.has(m.id))
   const linkedSkills = data.skills.filter((s) => linkedSkillIds.has(s.id))
+  const tasks = data.projectTasks.filter((t) => t.projectId === project.id)
 
   const toggle = (list: string[], id: string, set: (next: string[]) => void) =>
     set(list.includes(id) ? list.filter((x) => x !== id) : [...list, id])
+
+  async function addTask() {
+    if (!taskTitle.trim()) return
+    await repos.projectTasks.create({
+      projectId: project.id,
+      title: taskTitle.trim(),
+      status: 'todo',
+      strategicGoalId: taskGoal || null,
+    })
+    setTaskTitle('')
+    setTaskGoal('')
+  }
+
+  async function convertTask(taskId: string) {
+    const mission = await convertTaskToMission(taskId, { scheduledDate: today })
+    if (mission) setTaskMessage({ missionId: mission.id, date: today })
+  }
 
   return (
     <div className="space-y-4">
@@ -80,6 +111,85 @@ export function ProjectDetail() {
           ) : null}
         </div>
         {p.notes ? <p className="mt-3 text-sm">{p.notes}</p> : null}
+      </Card>
+
+      <Card>
+        <CardHeader title="Tasks" />
+        {tasks.length === 0 ? (
+          <p className="text-sm text-muted">No tasks yet. Add the next concrete step, then convert it to a mission.</p>
+        ) : (
+          <ul className="divide-y divide-line">
+            {tasks.map((t) => {
+              const done = t.status === 'done'
+              return (
+                <li key={t.id} className="flex flex-wrap items-center gap-3 py-2">
+                  <input
+                    type="checkbox"
+                    className="size-4"
+                    aria-label={`Mark ${t.title} as ${done ? 'not done' : 'done'}`}
+                    checked={done}
+                    onChange={() => void repos.projectTasks.update(t.id, { status: done ? 'todo' : 'done' })}
+                  />
+                  <span className={`min-w-0 flex-1 ${done ? 'text-muted line-through' : ''}`}>
+                    <span className="block">{t.title}</span>
+                    <GoalWhy goalId={t.strategicGoalId} goals={data.goals} />
+                  </span>
+                  <Button aria-label={`Convert to mission: ${t.title}`} onClick={() => void convertTask(t.id)}>
+                    Convert to mission
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    className="size-8! px-0!"
+                    aria-label={`Move ${t.title} to Trash`}
+                    onClick={() => void trash(repos.projectTasks, t.id)}
+                  >
+                    <Trash2 size={15} />
+                  </Button>
+                </li>
+              )
+            })}
+          </ul>
+        )}
+        {taskMessage ? (
+          <p role="status" className="mt-2 text-sm text-accent-text">
+            Mission planned for {taskMessage.date}.{' '}
+            <Link to={`/missions/mission/${taskMessage.missionId}`} className="underline underline-offset-2">
+              Open mission
+            </Link>
+          </p>
+        ) : null}
+        <form
+          className="mt-4 flex flex-wrap gap-2"
+          onSubmit={(e) => {
+            e.preventDefault()
+            void addTask()
+          }}
+        >
+          <input
+            className={`${inputClass} min-w-40 flex-1`}
+            aria-label="New task"
+            placeholder="Configure inter-VLAN routing"
+            value={taskTitle}
+            onChange={(e) => setTaskTitle(e.target.value)}
+            maxLength={120}
+          />
+          <select
+            className={`${inputClass} w-44!`}
+            aria-label="Task life goal (optional)"
+            value={taskGoal}
+            onChange={(e) => setTaskGoal(e.target.value)}
+          >
+            <option value="">No life goal</option>
+            {data.goals.map((g) => (
+              <option key={g.id} value={g.id}>
+                {g.title}
+              </option>
+            ))}
+          </select>
+          <Button type="submit" variant="primary">
+            Add task
+          </Button>
+        </form>
       </Card>
 
       <div className="grid gap-4 lg:grid-cols-2">

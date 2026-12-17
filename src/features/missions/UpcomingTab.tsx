@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from 'react-router'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { CalendarClock, Trash2 } from 'lucide-react'
 import { Button } from '../../components/ui/Button'
@@ -45,7 +46,12 @@ export function UpcomingTab() {
               <li key={m.id} className="flex items-center gap-3 py-2">
                 <div className="min-w-0 flex-1">
                   <span className="block truncate">
-                    {m.title}
+                    <Link
+                      to={`/missions/mission/${m.id}`}
+                      className="hover:text-accent-text hover:underline hover:underline-offset-2"
+                    >
+                      {m.title}
+                    </Link>
                     {m.templateId ? <span className="ml-2 text-xs text-muted">recurring</span> : null}
                   </span>
                   <GoalWhy goalId={m.strategicGoalId} goals={goals} />

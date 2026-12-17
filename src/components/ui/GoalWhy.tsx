@@ -1,3 +1,4 @@
+import { Link } from 'react-router'
 import { Link2 } from 'lucide-react'
 import type { StrategicGoal } from '../../database/schema'
 
@@ -9,7 +10,14 @@ export function GoalWhy({ goalId, goals }: { goalId?: string | null; goals?: Str
   return (
     <span className="mt-0.5 flex items-center gap-1 text-xs text-muted">
       <Link2 size={11} aria-hidden />
-      Why: {goal ? goal.title : 'Life goal in Trash'}
+      Why:{' '}
+      {goal ? (
+        <Link to={`/career/goals/${goal.id}`} className="underline underline-offset-2 hover:text-accent-text">
+          {goal.title}
+        </Link>
+      ) : (
+        'Life goal in Trash'
+      )}
     </span>
   )
 }

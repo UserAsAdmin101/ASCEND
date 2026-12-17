@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from 'react-router'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { Card } from '../../components/ui/Card'
 import { inputClass } from '../../components/ui/Button'
@@ -57,7 +58,12 @@ export function HistoryTab() {
               <li key={m.id} className="py-2">
                 <div className="flex items-center gap-3">
                   <div className="min-w-0 flex-1">
-                    <span className="block truncate">{m.title}</span>
+                    <Link
+                      to={`/missions/mission/${m.id}`}
+                      className="block truncate hover:text-accent-text hover:underline hover:underline-offset-2"
+                    >
+                      {m.title}
+                    </Link>
                     <GoalWhy goalId={m.strategicGoalId} goals={goals} />
                   </div>
                   <span className="num text-xs text-muted">

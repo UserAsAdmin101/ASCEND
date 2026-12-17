@@ -3,10 +3,15 @@ import type {
   CareerGoal,
   FinancialGoal,
   GoalStatus,
+  Milestone,
   Mission,
+  Project,
+  ProjectTask,
   Quarter,
+  Skill,
   SkillAssessment,
   SkillLevel,
+  StrategicGoal,
   StrategicGoalLink,
   StudySession,
 } from '../../database/schema'
@@ -164,6 +169,86 @@ export function lifeGoalProgress(
     percent: missionsTotal > 0 ? Math.round((missionsDone / missionsTotal) * 100) : 0,
     activeGoals: goals.filter((g) => g.active),
     inactiveGoals: goals.filter((g) => !g.active),
+  }
+}
+
+export interface LifeGoalRelations {
+  subGoals: { id: string; title: string; status: GoalStatus }[]
+  missions: { id: string; title: string; status: Mission['status']; scheduledDate: string }[]
+  milestones: {
+    id: string
+    title: string
+    status: Milestone['status']
+    dueDate: string | null
+    quarterId: string
+  }[]
+  projects: { id: string; title: string; status: Project['status'] }[]
+  tasks: {
+    id: string
+    title: string
+    status: ProjectTask['status']
+    projectId: string
+    projectTitle: string
+  }[]
+  skills: {
+    id: string
+    name: string
+    currentLevel: SkillLevel
+    targetLevel: SkillLevel
+    status: Skill['status']
+  }[]
+}
+
+/**
+ * Records that work toward one life goal, grouped for the goal detail screen.
+ * Trashed records are ignored. A task whose project is gone names its project
+ * as “Project in Trash”.
+ */
+export function lifeGoalRelations(
+  goalId: string,
+  data: {
+    goals: Pick<StrategicGoal, 'id' | 'title' | 'status' | 'parentId' | 'deletedAt'>[]
+    missions: Pick<Mission, 'id' | 'title' | 'status' | 'scheduledDate' | 'strategicGoalId' | 'deletedAt'>[]
+    milestones: Pick<Milestone, 'id' | 'title' | 'status' | 'dueDate' | 'quarterId' | 'strategicGoalId' | 'deletedAt'>[]
+    projects: Pick<Project, 'id' | 'title' | 'status' | 'strategicGoalId' | 'deletedAt'>[]
+    projectTasks: Pick<ProjectTask, 'id' | 'title' | 'status' | 'projectId' | 'strategicGoalId' | 'deletedAt'>[]
+    skills: Pick<Skill, 'id' | 'name' | 'currentLevel' | 'targetLevel' | 'status' | 'strategicGoalId' | 'deletedAt'>[]
+  },
+): LifeGoalRelations {
+  const projectTitle = (id: string) =>
+    data.projects.find((p) => p.id === id && p.deletedAt === null)?.title ?? 'Project in Trash'
+  return {
+    subGoals: data.goals
+      .filter((g) => g.deletedAt === null && g.parentId === goalId)
+      .map((g) => ({ id: g.id, title: g.title, status: g.status })),
+    missions: data.missions
+      .filter((m) => m.deletedAt === null && m.strategicGoalId === goalId)
+      .map((m) => ({ id: m.id, title: m.title, status: m.status, scheduledDate: m.scheduledDate }))
+      .sort((a, b) => b.scheduledDate.localeCompare(a.scheduledDate)),
+    milestones: data.milestones
+      .filter((m) => m.deletedAt === null && m.strategicGoalId === goalId)
+      .map((m) => ({ id: m.id, title: m.title, status: m.status, dueDate: m.dueDate, quarterId: m.quarterId })),
+    projects: data.projects
+      .filter((p) => p.deletedAt === null && p.strategicGoalId === goalId)
+      .map((p) => ({ id: p.id, title: p.title, status: p.status })),
+    tasks: data.projectTasks
+      .filter((t) => t.deletedAt === null && t.strategicGoalId === goalId)
+      .map((t) => ({
+        id: t.id,
+        title: t.title,
+        status: t.status,
+        projectId: t.projectId,
+        projectTitle: projectTitle(t.projectId),
+      })),
+    skills: data.skills
+      .filter((s) => s.deletedAt === null && s.strategicGoalId === goalId)
+      .map((s) => ({
+        id: s.id,
+        name: s.name,
+        currentLevel: s.currentLevel,
+        targetLevel: s.targetLevel,
+        status: s.status,
+      })),
   }
 }
 

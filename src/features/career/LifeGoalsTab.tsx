@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from 'react-router'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { Link2, Pencil, Plus, Trash2 } from 'lucide-react'
 import { Button, inputClass } from '../../components/ui/Button'
@@ -141,7 +142,12 @@ export function LifeGoalsTab() {
                 <li key={g.id} className="py-3">
                   <div className="flex items-start gap-3">
                     <div className="min-w-0 flex-1">
-                      <p className="font-medium">{g.title}</p>
+                      <Link
+                        to={`/career/goals/${g.id}`}
+                        className="font-medium hover:text-accent-text hover:underline hover:underline-offset-2"
+                      >
+                        {g.title}
+                      </Link>
                       <p className="text-xs text-muted">
                         {DOMAIN_LABEL[g.domain]} · {STATUS_LABEL[g.status]} · {PRIORITY_LABEL[g.priority]} priority
                         {g.targetDate ? ` · target ${g.targetDate}` : ''}

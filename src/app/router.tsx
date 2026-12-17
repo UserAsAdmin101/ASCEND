@@ -21,6 +21,9 @@ const DashboardPage = lazy(() =>
 
 const CareerOverview = lazy(() => import('../features/career/OverviewTab').then((m) => ({ default: m.OverviewTab })))
 const CareerLifeGoals = lazy(() => import('../features/career/LifeGoalsTab').then((m) => ({ default: m.LifeGoalsTab })))
+const CareerLifeGoalDetail = lazy(() =>
+  import('../features/career/LifeGoalDetail').then((m) => ({ default: m.LifeGoalDetail })),
+)
 const CareerRoadmap = lazy(() => import('../features/career/RoadmapTab').then((m) => ({ default: m.RoadmapTab })))
 const CareerQuarterDetail = lazy(() =>
   import('../features/career/QuarterDetail').then((m) => ({ default: m.QuarterDetail })),
@@ -40,6 +43,9 @@ const MissionsRecurring = lazy(() =>
 )
 const MissionsHabits = lazy(() => import('../features/missions/HabitsTab').then((m) => ({ default: m.HabitsTab })))
 const MissionsHistory = lazy(() => import('../features/missions/HistoryTab').then((m) => ({ default: m.HistoryTab })))
+const MissionsDetail = lazy(() =>
+  import('../features/missions/MissionDetail').then((m) => ({ default: m.MissionDetail })),
+)
 
 const KnowledgePage = lazy(() =>
   import('../features/knowledge/KnowledgePage').then((m) => ({ default: m.KnowledgePage })),
@@ -117,6 +123,7 @@ export const router = createBrowserRouter([
           { index: true, element: <Navigate to="overview" replace /> },
           { path: 'overview', element: <CareerOverview /> },
           { path: 'goals', element: <CareerLifeGoals /> },
+          { path: 'goals/:goalId', element: <CareerLifeGoalDetail /> },
           { path: 'roadmap', element: <CareerRoadmap /> },
           { path: 'roadmap/:quarterId', element: <CareerQuarterDetail /> },
           { path: 'skills', element: <CareerSkills /> },
@@ -135,6 +142,7 @@ export const router = createBrowserRouter([
           { path: 'recurring', element: <MissionsRecurring /> },
           { path: 'habits', element: <MissionsHabits /> },
           { path: 'history', element: <MissionsHistory /> },
+          { path: 'mission/:missionId', element: <MissionsDetail /> },
         ],
       },
       {
