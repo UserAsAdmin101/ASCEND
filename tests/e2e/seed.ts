@@ -54,6 +54,7 @@ const DATASET: Record<string, Record<string, unknown>[]> = {
     { key: 'weekStart', value: 1 },
     { key: 'theme', value: 'light' },
     { key: 'density', value: 'comfortable' },
+    { key: 'setupDone', value: true },
   ],
   accounts: [
     { ...at('acc-bank'), name: 'HDFC Bank', type: 'bank', openingBalance: 1000000, archived: false, notes: '' },
@@ -244,6 +245,7 @@ const DATASET: Record<string, Record<string, unknown>[]> = {
 /** Every route in the app, including the detail routes, which need a seeded id. */
 export const ROUTES = [
   '/dashboard',
+  '/setup',
   '/career/overview',
   '/career/goals',
   '/career/goals/sg-1',

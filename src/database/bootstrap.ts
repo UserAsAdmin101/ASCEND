@@ -43,9 +43,17 @@ export async function bootstrap(database: AscendDB = defaultDb): Promise<Bootstr
   await setSetting(database, 'appVersion', __APP_VERSION__)
 
   // Written once: the backup reminder treats the first week of use as settling-in.
+  // A fresh install starts with setup open. An install from before guided setup (no setupDone row yet)
+  // counts as already set up, so an update never opens setup on its own.
   await database.transaction('rw', database.settings, async () => {
-    if (await getSetting<string | null>(database, 'firstUsedAt', null)) return
+    if (await getSetting<string | null>(database, 'firstUsedAt', null)) {
+      if ((await getSetting<boolean | null>(database, 'setupDone', null)) === null) {
+        await setSetting(database, 'setupDone', true)
+      }
+      return
+    }
     await setSetting(database, 'firstUsedAt', new Date().toISOString())
+    await setSetting(database, 'setupDone', false)
   })
 
   await database.transaction('rw', database.settings, database.categories, async () => {

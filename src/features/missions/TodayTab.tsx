@@ -22,16 +22,19 @@ const TIMES = [20, 45, 90, 120]
 
 export function TodayTab() {
   const [tz] = useSetting('timezone', 'Asia/Kolkata')
+  const [preferred] = useSetting<number[]>('preferredDurations', [])
   const today = todayIn(tz)
   const missions = useLiveQuery(() => repos.missions.forDate(today), [today])
   const goals = useLiveQuery(() => repos.strategicGoals.list(), [])
   const openQuickAdd = useUi((s) => s.openQuickAdd)
   const t = useTimer()
-  const [available, setAvailable] = useState<number>(45)
+  const [picked, setPicked] = useState<number | null>(null)
   const [custom, setCustom] = useState('')
   const [finishing, setFinishing] = useState<Mission | null>(null)
   const [rescheduling, setRescheduling] = useState<Mission | null>(null)
 
+  const available = picked ?? preferred[0] ?? 45
+  const times = [...new Set([...preferred, ...TIMES])].sort((a, b) => a - b)
   const minutes = custom ? Number(custom) || 0 : available
   const suggestion = useMemo(() => suggestMissions(missions ?? [], minutes), [missions, minutes])
   const suggestedIds = new Set(suggestion.suggested.map((m) => m.id))
@@ -136,7 +139,7 @@ export function TodayTab() {
         <CardHeader title="Plan your session" />
         <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Available time">
           <span className="text-muted">I have</span>
-          {TIMES.map((x) => (
+          {times.map((x) => (
             <button
               key={x}
               type="button"
@@ -144,7 +147,7 @@ export function TodayTab() {
               aria-pressed={!custom && available === x}
               onClick={() => {
                 setCustom('')
-                setAvailable(x)
+                setPicked(x)
               }}
             >
               {x < 120 ? `${x} min` : '2 hours'}

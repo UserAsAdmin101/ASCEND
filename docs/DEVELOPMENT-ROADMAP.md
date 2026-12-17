@@ -190,13 +190,13 @@ The version order is intentional. A reliable goal/mission data model comes befor
 
 ### V080-006 — Guided onboarding (P0)
 
-- [ ] Add optional onboarding after first launch.
-- [ ] Ask the user's name and preferred timezone (reuse current settings).
-- [ ] Let users select life domains to enable or hide.
-- [ ] Let users add one or more current goals.
-- [ ] Ask for usual available time windows and preferred mission durations.
-- [ ] Let the user skip any question and return to setup later.
-- [ ] Create no sample finance transactions or fake achievements.
+- [x] Add optional onboarding after first launch. `/setup` (`src/features/onboarding/SetupPage.tsx`) opens on a new install: the dashboard sends a user without `setupDone` to it. An install from before this version is marked set up in `bootstrap`, so an update never opens setup on its own.
+- [x] Ask the user's name and preferred timezone (reuse current settings). Step 1 writes the existing `displayName` and `timezone` settings and rejects an unknown timezone.
+- [x] Let users select life domains to enable or hide. Step 2 stores `enabledDomains`. Life goals in hidden domains leave the Career → Life goals list, with a note and a link back to setup; the goals stay saved.
+- [x] Let users add one or more current goals. Step 3 creates life goals (`strategicGoals`) with title, domain and priority. Blank rows are ignored.
+- [x] Ask for usual available time windows and preferred mission durations. Step 4 stores `availableWindows` (start and end local times) and `preferredDurations`. Missions → Today adds the preferred durations to the “I have” chips and starts on the shortest one.
+- [x] Let the user skip any question and return to setup later. Each step has **Skip this step**; **Skip setup** leaves without writing answers. Settings → Profile → **Guided setup** opens `/setup` again.
+- [x] Create no sample finance transactions or fake achievements. Setup writes only settings and the goals the user typed. `saveOnboarding` and `skipOnboarding` live in `src/services/onboarding.ts`.
 
 **Done when:** a new user can reach a useful personalized dashboard without filling a long mandatory questionnaire.
 

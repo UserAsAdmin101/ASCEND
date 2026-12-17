@@ -9,8 +9,10 @@ import { Field, FormDialog } from '../../components/ui/FormDialog'
 import { ProgressBar } from '../../components/ui/Progress'
 import { repos } from '../../database/repositories'
 import type { GoalStatus, LifeDomain, Priority, StrategicGoal } from '../../database/schema'
+import { useSetting } from '../../hooks/useSetting'
 import { trash } from '../../lib/trash'
 import { lifeGoalProgress } from '../../services/calculations/career'
+import { LIFE_DOMAINS, visibleGoals } from '../../services/onboarding'
 import { descendantsOf, setGoalLinks, wouldCycle } from '../../services/strategicGoalActions'
 
 const DOMAIN_LABEL: Record<LifeDomain, string> = {
@@ -39,6 +41,9 @@ export function LifeGoalsTab() {
   const careerGoals = useLiveQuery(() => repos.careerGoals.list(), [])
   const financialGoals = useLiveQuery(() => repos.financialGoals.list(), [])
   const missions = useLiveQuery(() => repos.missions.list(), [])
+  const [enabledDomains] = useSetting<LifeDomain[]>('enabledDomains', LIFE_DOMAINS)
+  const shownGoals = visibleGoals(goals ?? [], enabledDomains)
+  const hiddenGoals = (goals?.length ?? 0) - shownGoals.length
 
   const [editing, setEditing] = useState<StrategicGoal | 'new' | null>(null)
   const [title, setTitle] = useState('')
@@ -128,9 +133,17 @@ export function LifeGoalsTab() {
             Add a long-term goal, for example “Become a network engineer by 2027”, then link the career and finance
             goals that support it.
           </EmptyState>
+        ) : shownGoals.length === 0 ? (
+          <p className="text-muted">
+            All your life goals are in hidden domains.{' '}
+            <Link to="/setup" className="underline underline-offset-2">
+              Change active domains in Setup
+            </Link>
+            .
+          </p>
         ) : (
           <ul className="divide-y divide-line">
-            {goals?.map((g) => {
+            {shownGoals.map((g) => {
               const progress = lifeGoalProgress(g.id, {
                 missions: missions ?? [],
                 links: links ?? [],
@@ -239,6 +252,15 @@ export function LifeGoalsTab() {
             })}
           </ul>
         )}
+        {hiddenGoals > 0 ? (
+          <p className="mt-3 text-xs text-muted">
+            {hiddenGoals} {hiddenGoals === 1 ? 'goal is' : 'goals are'} in hidden domains.{' '}
+            <Link to="/setup" className="underline underline-offset-2">
+              Change active domains in Setup
+            </Link>
+            .
+          </p>
+        ) : null}
       </Card>
 
       <FormDialog

@@ -19,6 +19,8 @@ const DashboardPage = lazy(() =>
   import('../features/dashboard/DashboardPage').then((m) => ({ default: m.DashboardPage })),
 )
 
+const SetupPage = lazy(() => import('../features/onboarding/SetupPage').then((m) => ({ default: m.SetupPage })))
+
 const CareerOverview = lazy(() => import('../features/career/OverviewTab').then((m) => ({ default: m.OverviewTab })))
 const CareerLifeGoals = lazy(() => import('../features/career/LifeGoalsTab').then((m) => ({ default: m.LifeGoalsTab })))
 const CareerLifeGoalDetail = lazy(() =>
@@ -115,6 +117,7 @@ export const router = createBrowserRouter([
     children: [
       { index: true, element: <Navigate to="/dashboard" replace /> },
       { path: 'dashboard', element: <DashboardPage />, errorElement: <RouteError /> },
+      { path: 'setup', element: <SetupPage />, errorElement: <RouteError /> },
       {
         path: 'career',
         element: <CareerLayout />,

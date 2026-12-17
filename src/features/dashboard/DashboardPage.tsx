@@ -1,9 +1,11 @@
 import { useState, type ReactNode } from 'react'
-import { Link } from 'react-router'
+import { Link, Navigate } from 'react-router'
+import { useLiveQuery } from 'dexie-react-hooks'
 import { ArrowDown, ArrowUp, Eye, EyeOff, SlidersHorizontal } from 'lucide-react'
 import { FieldBand } from '../../components/dither/FieldBand'
 import { Button, IconButton } from '../../components/ui/Button'
 import { PageHead } from '../../components/ui/PageHead'
+import { db } from '../../database/db'
 import type { DashboardCardState } from '../../database/settings'
 import { useSetting } from '../../hooks/useSetting'
 import { formatLongDate, greetingFor, hourIn, todayIn } from '../../lib/dates'
@@ -32,7 +34,11 @@ export function DashboardPage() {
 
   const today = todayIn(tz)
   const data = useDashboardData(today)
+  // `undefined` means the query is still loading; `false` means setup is not done yet.
+  const setupDone = useLiveQuery(async () => (await db.settings.get('setupDone'))?.value === true, [])
   const layout = normalizeLayout(saved)
+  // New installs go to guided setup first. The check waits for the query so a saved value never flashes.
+  if (setupDone === false) return <Navigate to="/setup" replace />
 
   const ctx = (d: C.Data): C.Data => d
   const renderers: Record<CardId, (d: C.Data) => ReactNode> = {
