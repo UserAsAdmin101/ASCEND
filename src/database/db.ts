@@ -15,6 +15,7 @@ export class AscendDB extends Dexie {
   milestoneSkills!: Table<S.MilestoneSkill, string>
   projects!: Table<S.Project, string>
   projectSkills!: Table<S.ProjectSkill, string>
+  projectMilestones!: Table<S.ProjectMilestone, string>
   projectTasks!: Table<S.ProjectTask, string>
   missions!: Table<S.Mission, string>
   missionTemplates!: Table<S.MissionTemplate, string>

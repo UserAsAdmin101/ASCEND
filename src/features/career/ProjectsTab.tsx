@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from 'react-router'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { ArrowLeft, ArrowRight, ExternalLink, Plus, Trash2 } from 'lucide-react'
 import { Button, IconButton, inputClass } from '../../components/ui/Button'
@@ -92,7 +93,12 @@ export function ProjectsTab() {
                       key={p.id}
                       className={`lift border border-line bg-surface px-3 pb-2.5 pt-3 ${overdue ? 'risky' : ''} ${p.status === 'completed' ? 'won' : ''}`}
                     >
-                      <p className="text-[13.5px] font-semibold leading-snug">{p.title}</p>
+                      <Link
+                        to={`/career/projects/${p.id}`}
+                        className="block text-[13.5px] font-semibold leading-snug hover:text-accent-text"
+                      >
+                        {p.title}
+                      </Link>
                       {p.description ? (
                         <p className="mt-1 line-clamp-3 text-[12px] text-muted">{p.description}</p>
                       ) : null}

@@ -21,7 +21,15 @@ const label = (r: Record<string, unknown>): string =>
     r.title ??
       r.name ??
       r.displayName ??
-      (r.strategicGoalId ? 'Life goal link' : r.lessonId ? `${r.lessonId} · check ${r.checkId}` : r.id),
+      (r.strategicGoalId
+        ? 'Life goal link'
+        : r.milestoneId && r.projectId
+          ? 'Project–milestone link'
+          : r.skillId && r.projectId
+            ? 'Project–skill link'
+            : r.lessonId
+              ? `${r.lessonId} · check ${r.checkId}`
+              : r.id),
   )
 
 export function TrashSettings() {

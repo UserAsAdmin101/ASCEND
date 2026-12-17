@@ -165,7 +165,8 @@ The version order is intentional. A reliable goal/mission data model comes befor
 ### V080-004 — Connect goals, milestones, projects and missions (P0)
 
 - [x] Link milestones to a life goal; Quarter detail picks the goal and shows "Why".
-- [x] Link projects to a life goal; the project board picks the goal and shows "Why" (project-to-milestone and project-to-skill links follow).
+- [x] Link projects to a life goal; the project board picks the goal and shows "Why".
+- [x] Link projects to milestones and skills; a project detail view shows the life goal, milestones and skills.
 - [x] Link project tasks to a life goal (task-to-mission conversion follows; tasks have no screen yet, so the link is data-only for now).
 - [x] Link skills to a life goal; the Skills screen picks the goal and shows "Why".
 - [x] Link missions to a life goal; Add mission picks the goal and Today, Upcoming and History show "Why".

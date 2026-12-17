@@ -121,7 +121,7 @@ export async function searchAll(database: AscendDB, query: string, today: string
       id: p.id,
       label: p.title,
       detail: p.status.replace('_', ' '),
-      to: '/career/projects',
+      to: `/career/projects/${p.id}`,
       meta: [
         ['Status', p.status.replace('_', ' ')],
         ['Deadline', p.deadline ?? 'none'],

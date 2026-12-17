@@ -27,6 +27,9 @@ const CareerQuarterDetail = lazy(() =>
 )
 const CareerSkills = lazy(() => import('../features/career/SkillsTab').then((m) => ({ default: m.SkillsTab })))
 const CareerProjects = lazy(() => import('../features/career/ProjectsTab').then((m) => ({ default: m.ProjectsTab })))
+const CareerProjectDetail = lazy(() =>
+  import('../features/career/ProjectDetail').then((m) => ({ default: m.ProjectDetail })),
+)
 
 const MissionsToday = lazy(() => import('../features/missions/TodayTab').then((m) => ({ default: m.TodayTab })))
 const MissionsUpcoming = lazy(() =>
@@ -118,6 +121,7 @@ export const router = createBrowserRouter([
           { path: 'roadmap/:quarterId', element: <CareerQuarterDetail /> },
           { path: 'skills', element: <CareerSkills /> },
           { path: 'projects', element: <CareerProjects /> },
+          { path: 'projects/:projectId', element: <CareerProjectDetail /> },
         ],
       },
       {

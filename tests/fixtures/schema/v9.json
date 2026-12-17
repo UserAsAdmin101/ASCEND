@@ -1,0 +1,16 @@
+{
+  "version": 9,
+  "note": "Project-to-milestone links: adds the projectMilestones join table. Delta on top of v8; older projects have no milestone links.",
+  "tables": {
+    "projectMilestones": [
+      {
+        "id": "pms-1",
+        "projectId": "pr-1",
+        "milestoneId": "ms-2",
+        "createdAt": "2026-06-03T07:20:00.000Z",
+        "updatedAt": "2026-06-03T07:20:00.000Z",
+        "deletedAt": null
+      }
+    ]
+  }
+}

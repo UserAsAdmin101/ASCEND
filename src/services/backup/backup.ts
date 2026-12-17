@@ -90,6 +90,8 @@ const backupMigrations: Record<number, (tables: BackupFile['tables']) => BackupF
   6: (tables) => tables,
   // 7 -> 8 only added indexes on milestones, projects, project tasks and skills; older rows have no life goal.
   7: (tables) => tables,
+  // 8 -> 9 only added an empty table (project-to-milestone links), so the data is unchanged.
+  8: (tables) => tables,
 }
 
 export type ValidationResult = { ok: true; backup: BackupFile } | { ok: false; errors: string[] }

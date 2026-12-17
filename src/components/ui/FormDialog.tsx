@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { X } from 'lucide-react'
 import { Button, IconButton } from './Button'
 
@@ -14,6 +14,7 @@ interface Props {
 
 export function FormDialog({ open, title, submitLabel, onClose, onSubmit, children }: Props) {
   const ref = useRef<HTMLDialogElement>(null)
+  const titleId = useId()
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
 
@@ -31,11 +32,11 @@ export function FormDialog({ open, title, submitLabel, onClose, onSubmit, childr
     <dialog
       ref={ref}
       onClose={onClose}
-      aria-labelledby="form-dialog-title"
+      aria-labelledby={titleId}
       className="modal m-auto max-h-[calc(100vh-40px)] w-[min(560px,calc(100vw-28px))]"
     >
       <div className="modal-head">
-        <span id="form-dialog-title">{title}</span>
+        <span id={titleId}>{title}</span>
         <IconButton aria-label="Close" onClick={onClose}>
           <X size={14} />
         </IconButton>

@@ -174,6 +174,21 @@ const DATASET: Record<string, Record<string, unknown>[]> = {
       progressPct: 35,
     },
   ],
+  projects: [
+    {
+      ...at('pr-1'),
+      title: 'Home lab for CCNA',
+      description: 'Build a small lab to practise routing and switching.',
+      status: 'in_progress',
+      startDate: '2026-11-10',
+      deadline: '2026-12-31',
+      repoUrl: '',
+      notes: '',
+      strategicGoalId: 'sg-1',
+    },
+  ],
+  projectMilestones: [{ ...at('pm-1'), projectId: 'pr-1', milestoneId: 'ms-2' }],
+  projectSkills: [{ ...at('ps-1'), projectId: 'pr-1', skillId: 'sk-1' }],
   strategicGoals: [
     {
       ...at('sg-1'),
@@ -210,6 +225,7 @@ export const ROUTES = [
   `/career/roadmap/${'q-2026-4'}`,
   '/career/skills',
   '/career/projects',
+  '/career/projects/pr-1',
   '/missions/today',
   '/missions/upcoming',
   '/missions/recurring',

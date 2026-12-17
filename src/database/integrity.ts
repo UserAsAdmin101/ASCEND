@@ -95,28 +95,79 @@ const BLOCK_RULES: Record<string, BlockRule> = {
 }
 
 interface CascadeRule {
-  /** The child table that only exists under this parent. */
-  table: string
-  /** Every child of one parent, live and trashed, with its own `deletedAt`. */
-  rows(database: AscendDB, parentId: string): Promise<BaseRecord[]>
+  /** The child tables that only mean something under this parent. */
+  children: {
+    table: string
+    /** Every child of one parent, live and trashed, with its own `deletedAt`. */
+    rows(database: AscendDB, parentId: string): Promise<BaseRecord[]>
+  }[]
 }
 
 const CASCADE_RULES: Record<string, CascadeRule> = {
   habits: {
-    table: 'habitLogs',
-    rows: async (database, id) => database.habitLogs.where('habitId').equals(id).toArray(),
+    children: [
+      { table: 'habitLogs', rows: async (database, id) => database.habitLogs.where('habitId').equals(id).toArray() },
+    ],
   },
   readingLists: {
-    table: 'readingListItems',
-    rows: async (database, id) => database.readingListItems.where('listId').equals(id).toArray(),
+    children: [
+      {
+        table: 'readingListItems',
+        rows: async (database, id) => database.readingListItems.where('listId').equals(id).toArray(),
+      },
+    ],
   },
   lessonProgress: {
-    table: 'reviewCards',
-    rows: async (database, id) => database.reviewCards.where('lessonId').equals(id).toArray(),
+    children: [
+      {
+        table: 'reviewCards',
+        rows: async (database, id) => database.reviewCards.where('lessonId').equals(id).toArray(),
+      },
+    ],
   },
   strategicGoals: {
-    table: 'strategicGoalLinks',
-    rows: async (database, id) => database.strategicGoalLinks.where('strategicGoalId').equals(id).toArray(),
+    children: [
+      {
+        table: 'strategicGoalLinks',
+        rows: async (database, id) => database.strategicGoalLinks.where('strategicGoalId').equals(id).toArray(),
+      },
+    ],
+  },
+  projects: {
+    children: [
+      {
+        table: 'projectSkills',
+        rows: async (database, id) => database.projectSkills.where('projectId').equals(id).toArray(),
+      },
+      {
+        table: 'projectMilestones',
+        rows: async (database, id) => database.projectMilestones.where('projectId').equals(id).toArray(),
+      },
+    ],
+  },
+  skills: {
+    children: [
+      {
+        table: 'projectSkills',
+        rows: async (database, id) => database.projectSkills.where('skillId').equals(id).toArray(),
+      },
+      {
+        table: 'milestoneSkills',
+        rows: async (database, id) => database.milestoneSkills.where('skillId').equals(id).toArray(),
+      },
+    ],
+  },
+  milestones: {
+    children: [
+      {
+        table: 'projectMilestones',
+        rows: async (database, id) => database.projectMilestones.where('milestoneId').equals(id).toArray(),
+      },
+      {
+        table: 'milestoneSkills',
+        rows: async (database, id) => database.milestoneSkills.where('milestoneId').equals(id).toArray(),
+      },
+    ],
   },
 }
 
@@ -151,18 +202,25 @@ export async function softDeleteChecked(database: AscendDB, tableName: string, i
   if (!record || record.deletedAt !== null) return
 
   const rule = CASCADE_RULES[tableName]
-  const children = rule ? await rule.rows(database, id) : []
+  const groups = rule
+    ? await Promise.all(
+        rule.children.map(async (child) => ({ table: child.table, rows: await child.rows(database, id) })),
+      )
+    : []
+  const children = groups.flatMap((group) => group.rows)
   const stamp = freshStamp(children)
   const patch = { deletedAt: stamp, updatedAt: stamp }
-  const taken = children.filter((child) => child.deletedAt === null).map((child) => child.id)
-  if (!rule || taken.length === 0) {
+  const taken = groups.flatMap((group) =>
+    group.rows.filter((child) => child.deletedAt === null).map((child) => ({ table: group.table, id: child.id })),
+  )
+  if (taken.length === 0) {
     await table.update(id, patch)
     return
   }
 
-  const childTable = tableOf(database, rule.table)
-  await database.transaction('rw', [table, childTable], async () => {
-    for (const childId of taken) await childTable.update(childId, patch)
+  const childTables = [...new Set(groups.map((group) => group.table))].map((name) => tableOf(database, name))
+  await database.transaction('rw', [table, ...childTables], async () => {
+    for (const child of taken) await tableOf(database, child.table).update(child.id, patch)
     await table.update(id, patch)
   })
 }
@@ -176,17 +234,22 @@ export async function restoreChecked(database: AscendDB, tableName: string, id: 
   const stamp = record.deletedAt
   const patch = { deletedAt: null, updatedAt: new Date().toISOString() }
   const rule = CASCADE_RULES[tableName]
-  const children = rule
-    ? (await rule.rows(database, id)).filter((child) => child.deletedAt === stamp).map((child) => child.id)
+  const groups = rule
+    ? await Promise.all(
+        rule.children.map(async (child) => ({ table: child.table, rows: await child.rows(database, id) })),
+      )
     : []
-  if (!rule || children.length === 0) {
+  const children = groups.flatMap((group) =>
+    group.rows.filter((child) => child.deletedAt === stamp).map((child) => ({ table: group.table, id: child.id })),
+  )
+  if (children.length === 0) {
     await table.update(id, patch)
     return
   }
 
-  const childTable = tableOf(database, rule.table)
-  await database.transaction('rw', [table, childTable], async () => {
-    for (const childId of children) await childTable.update(childId, patch)
+  const childTables = [...new Set(groups.map((group) => group.table))].map((name) => tableOf(database, name))
+  await database.transaction('rw', [table, ...childTables], async () => {
+    for (const child of children) await tableOf(database, child.table).update(child.id, patch)
     await table.update(id, patch)
   })
 }

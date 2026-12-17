@@ -105,6 +105,13 @@ export const migrations: Migration[] = [
       skills: 'id, categoryId, strategicGoalId',
     },
   },
+  {
+    // V0.8 project-to-milestone links (task V080-004). Only adds a join table; existing data is untouched.
+    version: 9,
+    stores: {
+      projectMilestones: 'id, projectId, milestoneId',
+    },
+  },
 ]
 
 export const SCHEMA_VERSION = migrations[migrations.length - 1]!.version

@@ -89,6 +89,10 @@ export interface ProjectSkill extends BaseRecord {
   projectId: string
   skillId: string
 }
+export interface ProjectMilestone extends BaseRecord {
+  projectId: string
+  milestoneId: string
+}
 export interface ProjectTask extends BaseRecord {
   projectId: string
   title: string
