@@ -17,6 +17,7 @@ export function createRepos(database: AscendDB) {
     milestones: createRepository(database.milestones),
     skills: createRepository(database.skills),
     skillAssessments: createRepository(database.skillAssessments),
+    milestoneSkills: createRepository(database.milestoneSkills),
     projects: createRepository(database.projects),
     projectSkills: createRepository(database.projectSkills),
     projectMilestones: createRepository(database.projectMilestones),

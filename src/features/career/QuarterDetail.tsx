@@ -1,13 +1,16 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { ArrowLeft, Check, Plus, Trash2 } from 'lucide-react'
+import { ArrowLeft, Check, Link2, Plus, Trash2 } from 'lucide-react'
 import { Button, inputClass } from '../../components/ui/Button'
 import { Card, CardHeader } from '../../components/ui/Card'
 import { EmptyState } from '../../components/ui/EmptyState'
+import { FormDialog } from '../../components/ui/FormDialog'
 import { GoalWhy } from '../../components/ui/GoalWhy'
+import { RelationChip } from '../../components/ui/RelationChip'
 import { repos } from '../../database/repositories'
-import type { Quarter } from '../../database/schema'
+import type { Milestone, Quarter } from '../../database/schema'
+import { setMilestoneSkills } from '../../services/skillActions'
 import { QUARTER_STATUS } from './RoadmapTab'
 import { trash } from '../../lib/trash'
 
@@ -20,6 +23,8 @@ export function QuarterDetail() {
       links: await repos.resourceMilestones.list(),
       resources: await repos.resources.list(),
       goals: await repos.strategicGoals.list(),
+      milestoneSkills: await repos.milestoneSkills.list(),
+      skills: await repos.skills.list(),
     }),
     [quarterId],
   )
@@ -30,6 +35,16 @@ export function QuarterDetail() {
   const [newTitle, setNewTitle] = useState('')
   const [newDue, setNewDue] = useState('')
   const [newGoal, setNewGoal] = useState('')
+  const [skillDialogFor, setSkillDialogFor] = useState<Milestone | null>(null)
+  const [skillIds, setSkillIds] = useState<string[]>([])
+
+  function openSkills(m: Milestone) {
+    setSkillIds(data?.milestoneSkills.filter((l) => l.milestoneId === m.id).map((l) => l.skillId) ?? [])
+    setSkillDialogFor(m)
+  }
+
+  const toggleSkill = (id: string) =>
+    setSkillIds((ids) => (ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id]))
 
   const q = data?.quarter
   useEffect(() => {
@@ -145,6 +160,9 @@ export function QuarterDetail() {
             <ul className="divide-y divide-line">
               {data.milestones.map((m) => {
                 const done = m.status === 'done'
+                const linkedSkills = data.skills.filter((s) =>
+                  data.milestoneSkills.some((l) => l.milestoneId === m.id && l.skillId === s.id),
+                )
                 return (
                   <li key={m.id} className="flex items-center gap-3 py-2">
                     <button
@@ -174,7 +192,25 @@ export function QuarterDetail() {
                             {r.title}
                           </Link>
                         ))}
+                      {linkedSkills.length > 0 ? (
+                        <span className="mt-1 flex flex-wrap gap-1.5">
+                          {linkedSkills.map((s) => (
+                            <RelationChip key={s.id} to="/career/skills">
+                              {s.name}
+                            </RelationChip>
+                          ))}
+                        </span>
+                      ) : null}
                     </span>
+                    <button
+                      type="button"
+                      aria-label={`Link skills to ${m.title}`}
+                      title="Link skills"
+                      className="rounded-md p-1 text-muted hover:text-accent-text"
+                      onClick={() => openSkills(m)}
+                    >
+                      <Link2 size={15} />
+                    </button>
                     <button
                       type="button"
                       aria-label={`Move ${m.title} to Trash`}
@@ -229,6 +265,33 @@ export function QuarterDetail() {
           </form>
         </Card>
       </div>
+
+      <FormDialog
+        open={skillDialogFor !== null}
+        title={skillDialogFor ? `Link skills to ${skillDialogFor.title}` : 'Link skills'}
+        submitLabel="Save links"
+        onClose={() => setSkillDialogFor(null)}
+        onSubmit={async () => {
+          if (skillDialogFor) await setMilestoneSkills(skillDialogFor.id, skillIds)
+        }}
+      >
+        <fieldset>
+          <legend className="label mb-1.5">Skills</legend>
+          {data.skills.length === 0 ? (
+            <p className="text-xs text-muted">No skills yet. Add one in Career → Skills.</p>
+          ) : (
+            <div className="flex flex-col gap-1.5">
+              {data.skills.map((s) => (
+                <label key={s.id} className="flex items-center gap-2 text-sm">
+                  <input type="checkbox" checked={skillIds.includes(s.id)} onChange={() => toggleSkill(s.id)} />
+                  <span>{s.name}</span>
+                </label>
+              ))}
+            </div>
+          )}
+        </fieldset>
+        <p className="text-xs text-muted">This milestone practises the skills you tick.</p>
+      </FormDialog>
     </div>
   )
 }

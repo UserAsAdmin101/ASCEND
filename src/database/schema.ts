@@ -99,6 +99,8 @@ export interface ProjectTask extends BaseRecord {
   status: 'todo' | 'done'
   /** Life goal this task works toward. Absent on rows written before schema 8; treat it as null. */
   strategicGoalId?: string | null
+  /** UTC ISO time the task was marked done, or null when it is open. Absent on rows written before schema 10. */
+  completedAt?: string | null
 }
 
 export type MissionStatus = 'planned' | 'in_progress' | 'completed' | 'skipped' | 'rescheduled'

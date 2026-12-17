@@ -1,15 +1,16 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { ArrowLeft, ExternalLink, Link2, Trash2 } from 'lucide-react'
+import { ArrowLeft, ExternalLink, Link2, Pencil, Trash2 } from 'lucide-react'
 import { Button, inputClass } from '../../components/ui/Button'
 import { Card, CardHeader } from '../../components/ui/Card'
 import { EmptyState } from '../../components/ui/EmptyState'
-import { FormDialog } from '../../components/ui/FormDialog'
+import { Field, FormDialog } from '../../components/ui/FormDialog'
 import { GoalWhy } from '../../components/ui/GoalWhy'
 import { repos } from '../../database/repositories'
+import type { ProjectTask } from '../../database/schema'
 import { useSetting } from '../../hooks/useSetting'
-import { todayIn } from '../../lib/dates'
+import { localDate, todayIn } from '../../lib/dates'
 import { trash } from '../../lib/trash'
 import { isHttpUrl } from '../../services/calculations/career'
 import { setProjectMilestones, setProjectSkills } from '../../services/projectActions'
@@ -39,6 +40,9 @@ export function ProjectDetail() {
   const [taskTitle, setTaskTitle] = useState('')
   const [taskGoal, setTaskGoal] = useState('')
   const [taskMessage, setTaskMessage] = useState<{ missionId: string; date: string } | null>(null)
+  const [editingTask, setEditingTask] = useState<ProjectTask | null>(null)
+  const [editTaskTitle, setEditTaskTitle] = useState('')
+  const [editTaskGoal, setEditTaskGoal] = useState('')
 
   if (!data) return null
   const p = data.project
@@ -85,6 +89,19 @@ export function ProjectDetail() {
     if (mission) setTaskMessage({ missionId: mission.id, date: today })
   }
 
+  function openTaskEdit(t: ProjectTask) {
+    setEditTaskTitle(t.title)
+    setEditTaskGoal(t.strategicGoalId ?? '')
+    setEditingTask(t)
+  }
+
+  async function setTaskDone(t: ProjectTask, done: boolean) {
+    await repos.projectTasks.update(t.id, {
+      status: done ? 'done' : 'todo',
+      completedAt: done ? new Date().toISOString() : null,
+    })
+  }
+
   return (
     <div className="space-y-4">
       <Link to="/career/projects" className="inline-flex items-center gap-1 text-muted hover:text-fg">
@@ -128,14 +145,25 @@ export function ProjectDetail() {
                     className="size-4"
                     aria-label={`Mark ${t.title} as ${done ? 'not done' : 'done'}`}
                     checked={done}
-                    onChange={() => void repos.projectTasks.update(t.id, { status: done ? 'todo' : 'done' })}
+                    onChange={() => void setTaskDone(t, !done)}
                   />
                   <span className={`min-w-0 flex-1 ${done ? 'text-muted line-through' : ''}`}>
                     <span className="block">{t.title}</span>
+                    {done && t.completedAt ? (
+                      <span className="num block text-xs text-muted">Done {localDate(t.completedAt, tz)}</span>
+                    ) : null}
                     <GoalWhy goalId={t.strategicGoalId} goals={data.goals} />
                   </span>
                   <Button aria-label={`Convert to mission: ${t.title}`} onClick={() => void convertTask(t.id)}>
                     Convert to mission
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    className="size-8! px-0!"
+                    aria-label={`Edit ${t.title}`}
+                    onClick={() => openTaskEdit(t)}
+                  >
+                    <Pencil size={15} />
                   </Button>
                   <Button
                     variant="ghost"
@@ -265,6 +293,40 @@ export function ProjectDetail() {
           )}
         </Card>
       </div>
+
+      <FormDialog
+        open={editingTask !== null}
+        title="Edit task"
+        submitLabel="Save task"
+        onClose={() => setEditingTask(null)}
+        onSubmit={async () => {
+          if (!editingTask) return
+          if (!editTaskTitle.trim()) return 'Enter a task title.'
+          await repos.projectTasks.update(editingTask.id, {
+            title: editTaskTitle.trim(),
+            strategicGoalId: editTaskGoal || null,
+          })
+        }}
+      >
+        <Field label="Task">
+          <input
+            className={inputClass}
+            value={editTaskTitle}
+            onChange={(e) => setEditTaskTitle(e.target.value)}
+            maxLength={120}
+          />
+        </Field>
+        <Field label="Life goal (optional)">
+          <select className={inputClass} value={editTaskGoal} onChange={(e) => setEditTaskGoal(e.target.value)}>
+            <option value="">None</option>
+            {data.goals.map((g) => (
+              <option key={g.id} value={g.id}>
+                {g.title}
+              </option>
+            ))}
+          </select>
+        </Field>
+      </FormDialog>
 
       <FormDialog
         open={milestoneDialog}

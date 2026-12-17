@@ -7,11 +7,14 @@ import { Card } from '../../components/ui/Card'
 import { EmptyState } from '../../components/ui/EmptyState'
 import { Field, FormDialog } from '../../components/ui/FormDialog'
 import { GoalWhy } from '../../components/ui/GoalWhy'
+import { RelationChip } from '../../components/ui/RelationChip'
 import { repos } from '../../database/repositories'
-import type { Skill, SkillLevel } from '../../database/schema'
+import type { Skill, SkillAssessment, SkillLevel } from '../../database/schema'
 import { SKILL_LEVELS, levelBlocker, practiceHours } from '../../services/calculations/career'
+import { removeSkillEvidence } from '../../services/skillActions'
 import { todayIn } from '../../lib/dates'
 import { useSetting } from '../../hooks/useSetting'
+import { toast } from '../../stores/toasts'
 import { trash } from '../../lib/trash'
 
 const LEVELS = [1, 2, 3, 4, 5, 6] as SkillLevel[]
@@ -26,6 +29,10 @@ export function SkillsTab() {
       resourceLinks: await repos.resourceSkills.list(),
       categories: (await repos.categories.list()).filter((c) => c.type === 'skill'),
       goals: await repos.strategicGoals.list(),
+      projects: await repos.projects.list(),
+      projectSkills: await repos.projectSkills.list(),
+      milestones: await repos.milestones.list(),
+      milestoneSkills: await repos.milestoneSkills.list(),
     }),
     [],
   )
@@ -97,6 +104,25 @@ export function SkillsTab() {
     setEvScore('')
   }
 
+  async function removeEvidence(a: SkillAssessment) {
+    const result = await removeSkillEvidence(a.id)
+    if (!result) return
+    toast(
+      result.lowered
+        ? 'Evidence moved to Trash. Skill lowered to level 5 until evidence returns.'
+        : 'Evidence moved to Trash',
+      {
+        action: {
+          label: 'Undo',
+          run: async () => {
+            await repos.skillAssessments.restore(a.id)
+            if (result.lowered) await repos.skills.update(result.skillId, { currentLevel: 6, status: 'completed' })
+          },
+        },
+      },
+    )
+  }
+
   const evidenceList = evidenceFor
     ? data.assessments.filter((a) => a.skillId === evidenceFor.id).sort((a, b) => b.date.localeCompare(a.date))
     : []
@@ -133,12 +159,32 @@ export function SkillsTab() {
             <ul className="space-y-2">
               {skills.map((s) => {
                 const n = data.assessments.filter((a) => a.skillId === s.id).length
+                const projects = data.projects.filter((p) =>
+                  data.projectSkills.some((l) => l.skillId === s.id && l.projectId === p.id),
+                )
+                const milestones = data.milestones.filter((m) =>
+                  data.milestoneSkills.some((l) => l.skillId === s.id && l.milestoneId === m.id),
+                )
                 return (
                   <li key={s.id} className="rounded-lg border border-line bg-surface p-4">
                     <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
                       <div className="min-w-40 flex-1">
                         <p className="font-medium">{s.name}</p>
                         <GoalWhy goalId={s.strategicGoalId} goals={data.goals} />
+                        {projects.length > 0 || milestones.length > 0 ? (
+                          <div className="mt-1 flex flex-wrap gap-1.5">
+                            {projects.map((p) => (
+                              <RelationChip key={`p-${p.id}`} to={`/career/projects/${p.id}`}>
+                                Project · {p.title}
+                              </RelationChip>
+                            ))}
+                            {milestones.map((m) => (
+                              <RelationChip key={`m-${m.id}`} to={`/career/roadmap/${m.quarterId}`}>
+                                Milestone · {m.title}
+                              </RelationChip>
+                            ))}
+                          </div>
+                        ) : null}
                       </div>
                       <label className="flex items-center gap-2 text-sm text-muted">
                         Level
@@ -282,7 +328,7 @@ export function SkillsTab() {
                   type="button"
                   aria-label="Move evidence to Trash"
                   className="text-muted hover:text-danger"
-                  onClick={() => void trash(repos.skillAssessments, a.id)}
+                  onClick={() => void removeEvidence(a)}
                 >
                   <Trash2 size={14} />
                 </button>

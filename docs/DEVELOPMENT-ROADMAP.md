@@ -178,11 +178,11 @@ The version order is intentional. A reliable goal/mission data model comes befor
 
 ### V080-005 — Complete missing career/project relationship UX (P1)
 
-- [ ] Audit project-skill linking and milestone-skill linking UI.
-- [ ] Implement missing selectors and relationship display where absent.
-- [ ] Add project tasks CRUD if not fully surfaced.
-- [ ] Add completion date/evidence support where useful.
-- [ ] Recompute job-readiness indicators when evidence is changed or deleted.
+- [x] Audit project-skill linking and milestone-skill linking UI. Project–skill linking already had a selector and a list on the project detail page. Milestone–skill linking had a table and soft-delete cascade but no screen.
+- [x] Implement missing selectors and relationship display where absent. Each milestone in Quarter detail has **Link skills** (checklist saved with `setMilestoneSkills` in `src/services/skillActions.ts`) and shows its linked skills as chips. The Skills screen shows chips for the live projects and milestones that use each skill.
+- [x] Add project tasks CRUD if not fully surfaced. The project detail page lists tasks, adds a task with an optional life goal, ticks it done, edits its title and life goal, converts it to a mission, and moves it to Trash.
+- [x] Add completion date/evidence support where useful. A ticked project task stores `completedAt` (schema 10) and shows “Done <date>”. Skill evidence already stores a date, score and text.
+- [x] Recompute job-readiness indicators when evidence is changed or deleted. Removing skill evidence (`removeSkillEvidence`) lowers a Job-ready skill (level 6) to level 5 and in progress when no live practical evidence is left. Undo puts the evidence and the level back.
 
 **Done when:** skills, projects, milestones and practical tasks have complete, tested workflows.
 

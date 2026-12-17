@@ -37,7 +37,7 @@ const URL = 'https://example.com/ascend/latest.json'
 const MANIFEST = {
   version: '0.7.0',
   versionCode: 12,
-  schemaVersion: 9,
+  schemaVersion: 10,
   minNativeVersionCode: 10,
   web: { url: 'https://example.com/ascend-web-0.7.0.zip', sha256: 'a'.repeat(64), size: 1234 },
   apk: { url: 'https://example.com/ascend-0.7.0.apk', sha256: 'b'.repeat(64), size: 5678 },
@@ -110,7 +110,7 @@ describe('a successful check', () => {
     expect(notes[0]).toContain('ASCEND 0.7.0 is ready')
 
     const pending = await getSetting<PendingBundle | null>(db, UPDATE_KEYS.ready, null)
-    expect(pending).toMatchObject({ id: 'bundle-1', version: '0.7.0', schemaVersion: 9 })
+    expect(pending).toMatchObject({ id: 'bundle-1', version: '0.7.0', schemaVersion: 10 })
     expect(await getSetting<string | null>(db, UPDATE_KEYS.lastCheckedAt, null)).toBe(NOW.toISOString())
     expect(await getSetting<{ status: string } | null>(db, UPDATE_KEYS.lastResult, null)).toMatchObject({
       status: 'ready',

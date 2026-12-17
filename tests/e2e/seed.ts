@@ -204,6 +204,7 @@ const DATASET: Record<string, Record<string, unknown>[]> = {
   ],
   projectMilestones: [{ ...at('pm-1'), projectId: 'pr-1', milestoneId: 'ms-2' }],
   projectSkills: [{ ...at('ps-1'), projectId: 'pr-1', skillId: 'sk-1' }],
+  milestoneSkills: [{ ...at('msk-1'), milestoneId: 'ms-2', skillId: 'sk-1' }],
   projectTasks: [
     {
       ...at('pt-1'),

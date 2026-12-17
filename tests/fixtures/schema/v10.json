@@ -1,0 +1,5 @@
+{
+  "version": 10,
+  "note": "Project task completion date: no new store or index. Delta on top of v9; older task rows have no completedAt.",
+  "tables": {}
+}

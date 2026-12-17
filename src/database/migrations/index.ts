@@ -112,6 +112,11 @@ export const migrations: Migration[] = [
       projectMilestones: 'id, projectId, milestoneId',
     },
   },
+  {
+    // V0.8 project task completion date (task V080-005). Adds no store or index; old task rows have no completedAt and count as open or done without a date.
+    version: 10,
+    stores: {},
+  },
 ]
 
 export const SCHEMA_VERSION = migrations[migrations.length - 1]!.version
