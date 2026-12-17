@@ -1,5 +1,15 @@
 import { addDays, addMonths, format, getQuarter, getYear, parseISO } from 'date-fns'
-import type { Quarter, SkillAssessment, SkillLevel, StudySession } from '../../database/schema'
+import type {
+  CareerGoal,
+  FinancialGoal,
+  GoalStatus,
+  Mission,
+  Quarter,
+  SkillAssessment,
+  SkillLevel,
+  StrategicGoalLink,
+  StudySession,
+} from '../../database/schema'
 
 export const SKILL_LEVELS: Record<SkillLevel, string> = {
   1: 'Not started',
@@ -92,6 +102,69 @@ export function practiceHours(skillId: string, sessions: StudySession[]): number
     .filter((s) => s.deletedAt === null && s.skillId === skillId)
     .reduce((sum, s) => sum + s.durationSec, 0)
   return Math.round((seconds / 3600) * 10) / 10
+}
+
+export interface LifeGoalLinkedGoal {
+  id: string
+  title: string
+  kind: 'career' | 'finance'
+  active: boolean
+  /** Career goal status. Finance goals have no status field, so a live one counts as active. */
+  status?: GoalStatus
+}
+
+export interface LifeGoalProgress {
+  missionsDone: number
+  missionsTotal: number
+  percent: number
+  activeGoals: LifeGoalLinkedGoal[]
+  inactiveGoals: LifeGoalLinkedGoal[]
+}
+
+/**
+ * Movement of one life goal: completed linked missions out of all linked missions,
+ * and the linked career and finance goals split into active and not active.
+ * Trashed records are ignored. A link whose target is gone shows as “Goal in Trash”.
+ */
+export function lifeGoalProgress(
+  goalId: string,
+  data: {
+    missions: Pick<Mission, 'strategicGoalId' | 'status' | 'deletedAt'>[]
+    links: Pick<StrategicGoalLink, 'strategicGoalId' | 'targetType' | 'targetId' | 'deletedAt'>[]
+    careerGoals: Pick<CareerGoal, 'id' | 'title' | 'status' | 'deletedAt'>[]
+    financialGoals: Pick<FinancialGoal, 'id' | 'title' | 'deletedAt'>[]
+  },
+): LifeGoalProgress {
+  const linked = data.missions.filter((m) => m.deletedAt === null && m.strategicGoalId === goalId)
+  const missionsDone = linked.filter((m) => m.status === 'completed').length
+  const missionsTotal = linked.length
+  const goals = data.links
+    .filter((l) => l.deletedAt === null && l.strategicGoalId === goalId)
+    .map<LifeGoalLinkedGoal>((l) => {
+      if (l.targetType === 'career') {
+        const target = data.careerGoals.find((g) => g.id === l.targetId && g.deletedAt === null)
+        return target
+          ? {
+              id: l.targetId,
+              title: target.title,
+              kind: 'career',
+              active: target.status === 'active',
+              status: target.status,
+            }
+          : { id: l.targetId, title: 'Goal in Trash', kind: 'career', active: false }
+      }
+      const target = data.financialGoals.find((g) => g.id === l.targetId && g.deletedAt === null)
+      return target
+        ? { id: l.targetId, title: target.title, kind: 'finance', active: true }
+        : { id: l.targetId, title: 'Goal in Trash', kind: 'finance', active: false }
+    })
+  return {
+    missionsDone,
+    missionsTotal,
+    percent: missionsTotal > 0 ? Math.round((missionsDone / missionsTotal) * 100) : 0,
+    activeGoals: goals.filter((g) => g.active),
+    inactiveGoals: goals.filter((g) => !g.active),
+  }
 }
 
 export function isHttpUrl(value: string): boolean {

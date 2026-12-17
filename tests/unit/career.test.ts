@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { generateRoadmapQuarters, isHttpUrl, levelBlocker, practiceHours } from '../../src/services/calculations/career'
-import type { SkillAssessment, StudySession } from '../../src/database/schema'
+import {
+  generateRoadmapQuarters,
+  isHttpUrl,
+  levelBlocker,
+  lifeGoalProgress,
+  practiceHours,
+} from '../../src/services/calculations/career'
+import type { Mission, SkillAssessment, StudySession } from '../../src/database/schema'
 
 const base = { id: 'x', createdAt: '', updatedAt: '', deletedAt: null }
 
@@ -45,5 +51,51 @@ describe('career calculations', () => {
     expect(isHttpUrl('https://github.com/x/y')).toBe(true)
     expect(isHttpUrl('javascript:alert(1)')).toBe(false)
     expect(isHttpUrl('nonsense')).toBe(false)
+  })
+  it('summarises linked missions done and active linked career and finance goals', () => {
+    const mission = (strategicGoalId: string | null, status: Mission['status'], deletedAt: string | null = null) => ({
+      strategicGoalId,
+      status,
+      deletedAt,
+    })
+    const progress = lifeGoalProgress('g1', {
+      missions: [
+        mission('g1', 'completed'),
+        mission('g1', 'planned'),
+        mission('g1', 'completed', '2026-12-01T00:00:00Z'),
+        mission('g2', 'completed'),
+        mission(null, 'completed'),
+      ],
+      links: [
+        { strategicGoalId: 'g1', targetType: 'career', targetId: 'c1', deletedAt: null },
+        { strategicGoalId: 'g1', targetType: 'career', targetId: 'c2', deletedAt: null },
+        { strategicGoalId: 'g1', targetType: 'financial', targetId: 'f1', deletedAt: null },
+        { strategicGoalId: 'g1', targetType: 'financial', targetId: 'f-missing', deletedAt: null },
+        { strategicGoalId: 'g1', targetType: 'career', targetId: 'c3', deletedAt: '2026-12-01T00:00:00Z' },
+        { strategicGoalId: 'g2', targetType: 'career', targetId: 'c4', deletedAt: null },
+      ],
+      careerGoals: [
+        { id: 'c1', title: 'Network engineer role', status: 'active', deletedAt: null },
+        { id: 'c2', title: 'Old role goal', status: 'achieved', deletedAt: null },
+        { id: 'c4', title: 'Other goal', status: 'active', deletedAt: null },
+      ],
+      financialGoals: [
+        { id: 'f1', title: 'Emergency fund', deletedAt: null },
+        { id: 'f-missing', title: 'Gone', deletedAt: '2026-12-01T00:00:00Z' },
+      ],
+    })
+    expect(progress).toMatchObject({ missionsDone: 1, missionsTotal: 2, percent: 50 })
+    expect(progress.activeGoals).toEqual([
+      { id: 'c1', title: 'Network engineer role', kind: 'career', active: true, status: 'active' },
+      { id: 'f1', title: 'Emergency fund', kind: 'finance', active: true },
+    ])
+    expect(progress.inactiveGoals).toEqual([
+      { id: 'c2', title: 'Old role goal', kind: 'career', active: false, status: 'achieved' },
+      { id: 'f-missing', title: 'Goal in Trash', kind: 'finance', active: false },
+    ])
+  })
+  it('reports zero progress when no missions are linked', () => {
+    const progress = lifeGoalProgress('g1', { missions: [], links: [], careerGoals: [], financialGoals: [] })
+    expect(progress).toEqual({ missionsDone: 0, missionsTotal: 0, percent: 0, activeGoals: [], inactiveGoals: [] })
   })
 })

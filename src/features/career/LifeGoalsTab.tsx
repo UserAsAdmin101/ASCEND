@@ -5,9 +5,11 @@ import { Button, inputClass } from '../../components/ui/Button'
 import { Card, CardHeader } from '../../components/ui/Card'
 import { EmptyState } from '../../components/ui/EmptyState'
 import { Field, FormDialog } from '../../components/ui/FormDialog'
+import { ProgressBar } from '../../components/ui/Progress'
 import { repos } from '../../database/repositories'
 import type { GoalStatus, LifeDomain, Priority, StrategicGoal } from '../../database/schema'
 import { trash } from '../../lib/trash'
+import { lifeGoalProgress } from '../../services/calculations/career'
 import { descendantsOf, setGoalLinks, wouldCycle } from '../../services/strategicGoalActions'
 
 const DOMAIN_LABEL: Record<LifeDomain, string> = {
@@ -35,6 +37,7 @@ export function LifeGoalsTab() {
   const links = useLiveQuery(() => repos.strategicGoalLinks.list(), [])
   const careerGoals = useLiveQuery(() => repos.careerGoals.list(), [])
   const financialGoals = useLiveQuery(() => repos.financialGoals.list(), [])
+  const missions = useLiveQuery(() => repos.missions.list(), [])
 
   const [editing, setEditing] = useState<StrategicGoal | 'new' | null>(null)
   const [title, setTitle] = useState('')
@@ -99,8 +102,6 @@ export function LifeGoalsTab() {
     set(list.includes(id) ? list.filter((x) => x !== id) : [...list, id])
 
   const nameOf = (id: string) => goals?.find((g) => g.id === id)?.title
-  const targetTitle = (type: string, id: string) =>
-    type === 'career' ? careerGoals?.find((g) => g.id === id)?.title : financialGoals?.find((g) => g.id === id)?.title
 
   const editingId = editing === 'new' ? null : editing?.id
   const blockedParents = editingId ? descendantsOf(goals ?? [], editingId) : new Set<string>()
@@ -129,7 +130,12 @@ export function LifeGoalsTab() {
         ) : (
           <ul className="divide-y divide-line">
             {goals?.map((g) => {
-              const mine = (links ?? []).filter((l) => l.strategicGoalId === g.id)
+              const progress = lifeGoalProgress(g.id, {
+                missions: missions ?? [],
+                links: links ?? [],
+                careerGoals: careerGoals ?? [],
+                financialGoals: financialGoals ?? [],
+              })
               const parent = g.parentId ? nameOf(g.parentId) : undefined
               return (
                 <li key={g.id} className="py-3">
@@ -148,15 +154,53 @@ export function LifeGoalsTab() {
                           {g.successCriteria}
                         </p>
                       ) : null}
-                      {mine.length ? (
-                        <p className="mt-1.5 flex flex-wrap items-center gap-1.5 text-xs">
-                          <Link2 size={12} aria-hidden className="text-muted" />
-                          {mine.map((l) => (
-                            <span key={l.id} className="rounded-md border border-line bg-elevated px-1.5 py-0.5">
-                              {targetTitle(l.targetType, l.targetId) ?? 'Goal in Trash'}
-                            </span>
-                          ))}
+                      <div className="mt-2 max-w-sm">
+                        <p className="flex items-center justify-between gap-3 text-xs">
+                          <span className="text-muted">Missions done</span>
+                          <span className="num">
+                            {progress.missionsTotal > 0
+                              ? `${progress.missionsDone} of ${progress.missionsTotal}`
+                              : 'none linked yet'}
+                          </span>
                         </p>
+                        {progress.missionsTotal > 0 ? (
+                          <div className="mt-1">
+                            <ProgressBar
+                              value={progress.percent}
+                              label={`${g.title} linked missions done`}
+                              height={8}
+                              tone="green"
+                            />
+                          </div>
+                        ) : null}
+                      </div>
+                      {progress.activeGoals.length > 0 || progress.inactiveGoals.length > 0 ? (
+                        <div className="mt-1.5 space-y-1 text-xs">
+                          {progress.activeGoals.length > 0 ? (
+                            <p className="flex flex-wrap items-center gap-1.5">
+                              <Link2 size={12} aria-hidden className="text-muted" />
+                              <span className="text-muted">Active goals:</span>
+                              {progress.activeGoals.map((t) => (
+                                <span key={t.id} className="rounded-md border border-line bg-elevated px-1.5 py-0.5">
+                                  {t.kind === 'career' ? 'Career' : 'Finance'} · {t.title}
+                                </span>
+                              ))}
+                            </p>
+                          ) : (
+                            <p className="text-muted">No active linked career or finance goals.</p>
+                          )}
+                          {progress.inactiveGoals.length > 0 ? (
+                            <p className="flex flex-wrap items-center gap-1.5 text-muted">
+                              Not active:
+                              {progress.inactiveGoals.map((t) => (
+                                <span key={t.id} className="rounded-md border border-line px-1.5 py-0.5">
+                                  {t.kind === 'career' ? 'Career' : 'Finance'} · {t.title}
+                                  {t.status ? ` (${t.status})` : ''}
+                                </span>
+                              ))}
+                            </p>
+                          ) : null}
+                        </div>
                       ) : null}
                     </div>
                     <Button
