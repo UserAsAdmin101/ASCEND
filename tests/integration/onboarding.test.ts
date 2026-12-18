@@ -106,9 +106,15 @@ describe('guided setup saves only what the user gave', () => {
     expect(await getSetting(db, 'setupDone', false)).toBe(true)
 
     const goals = await repos.strategicGoals.list()
-    expect(goals.map((g) => g.title)).toEqual(['Become a network engineer', 'Run a 10k'])
-    expect(goals[0]).toMatchObject({ domain: 'career', priority: 'high', status: 'active', parentId: null })
-    expect(goals[1]).toMatchObject({ domain: 'health', priority: 'medium' })
+    // Storage order follows the generated ids, so compare by title, not by position.
+    expect(goals.map((g) => g.title).sort()).toEqual(['Become a network engineer', 'Run a 10k'])
+    expect(goals.find((g) => g.title === 'Become a network engineer')).toMatchObject({
+      domain: 'career',
+      priority: 'high',
+      status: 'active',
+      parentId: null,
+    })
+    expect(goals.find((g) => g.title === 'Run a 10k')).toMatchObject({ domain: 'health', priority: 'medium' })
   })
 
   it('does not add the same goal twice when a step is saved again', async () => {
@@ -121,7 +127,7 @@ describe('guided setup saves only what the user gave', () => {
     await saveOnboarding({ goals }, db)
 
     const saved = await repos.strategicGoals.list()
-    expect(saved.map((g) => g.title)).toEqual(['Become a network engineer', 'Run a 10k'])
+    expect(saved.map((g) => g.title).sort()).toEqual(['Become a network engineer', 'Run a 10k'])
   })
 
   it('creates no sample finance rows, missions, habits or achievements', async () => {
