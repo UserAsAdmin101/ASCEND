@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   describeRecurrence,
   elapsedSec,
+  explainMissionWhy,
   formatClock,
   matchesRecurrence,
   pauseTimer,
@@ -77,6 +78,77 @@ describe('suggestions', () => {
     const result = suggestMissions(linked, 90, { priorityGoalIds: ['g-priority'] })
     expect(result.suggested.map((x) => x.id)).toEqual(['goal', 'other', 'plain'])
     expect(suggestMissions(linked, 90).suggested.map((x) => x.id)).toEqual(['other', 'plain', 'goal'])
+  })
+})
+
+describe('why a mission matters', () => {
+  const goals = [
+    {
+      id: 'g1',
+      title: 'Become a network engineer',
+      domain: 'career' as const,
+      parentId: null,
+      deletedAt: null,
+    },
+    { id: 'g2', title: 'Pass CCNA', domain: 'learning' as const, parentId: 'g1', deletedAt: null },
+  ]
+  const skills = [
+    {
+      id: 's1',
+      name: 'OSPF',
+      currentLevel: 3 as const,
+      targetLevel: 5 as const,
+      deletedAt: null,
+    },
+  ]
+  const projects = [
+    { id: 'p1', title: 'Home lab', status: 'in_progress' as const, strategicGoalId: 'g1', deletedAt: null },
+    { id: 'p2', title: 'Other', status: 'planned' as const, strategicGoalId: 'g2', deletedAt: null },
+  ]
+  const milestones = [
+    {
+      id: 'ms1',
+      title: 'Lab routing',
+      status: 'todo' as const,
+      dueDate: '2027-01-31',
+      quarterId: 'q1',
+      strategicGoalId: 'g1',
+      deletedAt: null,
+    },
+  ]
+  const data = { goals, skills, projects, milestones }
+
+  it('explains the goal, parent goal, skill, projects and milestones that share the goal', () => {
+    const why = explainMissionWhy({ strategicGoalId: 'g1', skillId: 's1' }, data)
+    expect(why.lines).toEqual([
+      'Works toward your life goal “Become a network engineer”.',
+      'Builds OSPF (level 3 of 6, target 5).',
+      'Supports project for the same goal: Home lab.',
+      'Moves milestone for the same goal: Lab routing.',
+    ])
+    expect(why.relations.projects.map((p) => p.id)).toEqual(['p1'])
+    expect(why.relations.milestones.map((x) => x.id)).toEqual(['ms1'])
+  })
+
+  it('names a parent goal and keeps goal-less administrative missions valid', () => {
+    const nested = explainMissionWhy({ strategicGoalId: 'g2', skillId: null }, data)
+    expect(nested.lines[0]).toBe('Works toward your life goal “Pass CCNA”.')
+    expect(nested.lines[1]).toBe('That goal sits under “Become a network engineer”.')
+
+    const plain = explainMissionWhy({ strategicGoalId: null, skillId: null }, data)
+    expect(plain.lines).toEqual(['No life goal linked. That is fine for small administrative tasks.'])
+    expect(plain.relations.projects).toEqual([])
+    expect(plain.relations.milestones).toEqual([])
+  })
+
+  it('says when a linked goal or skill is in Trash', () => {
+    const why = explainMissionWhy({ strategicGoalId: 'gone', skillId: 'gone' }, data)
+    expect(why.lines).toEqual([
+      'The linked life goal is in Trash. Pick another, or leave the mission unlinked.',
+      'The linked skill is in Trash.',
+    ])
+    expect(why.relations.goalGone).toBe(true)
+    expect(why.relations.skillGone).toBe(true)
   })
 })
 

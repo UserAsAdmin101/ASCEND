@@ -72,3 +72,23 @@ export async function skipMission(mission: Mission, database: AscendDB = default
   const timer = (await database.settings.get(TIMER_KEY))?.value as TimerState | null | undefined
   if (timer?.missionId === mission.id) await setSetting(database, TIMER_KEY, null)
 }
+
+/**
+ * Changes only the optional life goal and skill links of a live mission. Every other
+ * field (date, recurrence template, status, estimate) stays as it was. Null clears a link.
+ */
+export async function updateMissionLinks(
+  id: string,
+  patch: { strategicGoalId?: string | null; skillId?: string | null },
+  database: AscendDB = defaultDb,
+): Promise<boolean> {
+  const repos = createRepos(database)
+  const mission = await repos.missions.get(id)
+  if (!mission) return false
+  const next: { strategicGoalId?: string | null; skillId?: string | null } = {}
+  if (patch.strategicGoalId !== undefined) next.strategicGoalId = patch.strategicGoalId || null
+  if (patch.skillId !== undefined) next.skillId = patch.skillId || null
+  if (Object.keys(next).length === 0) return true
+  await repos.missions.update(id, next)
+  return true
+}

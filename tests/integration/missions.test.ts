@@ -3,7 +3,13 @@ import { AscendDB } from '../../src/database/db'
 import { createRepos, type Repos } from '../../src/database/repositories'
 import { setSetting } from '../../src/database/settings'
 import { ensureRecurringInstances } from '../../src/services/recurrence'
-import { finishMission, rescheduleMission, skipMission, TIMER_KEY } from '../../src/services/missionActions'
+import {
+  finishMission,
+  rescheduleMission,
+  skipMission,
+  TIMER_KEY,
+  updateMissionLinks,
+} from '../../src/services/missionActions'
 
 let n = 0
 let db: AscendDB
@@ -93,5 +99,57 @@ describe('mission actions', () => {
     const mission = await repos.missions.create({ ...base, title: 'x' })
     await skipMission(mission, db)
     expect((await repos.missions.get(mission.id))?.status).toBe('skipped')
+  })
+  it('edits only the goal and skill links and leaves recurrence and date alone', async () => {
+    const template = await repos.missionTemplates.create({
+      title: 'Daily drill',
+      categoryId: null,
+      priority: 'medium',
+      estimateMin: 20,
+      recurrenceRule: 'daily',
+      active: true,
+    })
+    const mission = await repos.missions.create({
+      ...base,
+      title: 'Drill',
+      templateId: template.id,
+      scheduledDate: '2026-11-18',
+      estimateMin: 20,
+    })
+
+    expect(await updateMissionLinks(mission.id, { strategicGoalId: 'sg-1', skillId: 'skill-1' }, db)).toBe(true)
+    let saved = (await repos.missions.get(mission.id))!
+    expect(saved).toMatchObject({
+      strategicGoalId: 'sg-1',
+      skillId: 'skill-1',
+      templateId: template.id,
+      scheduledDate: '2026-11-18',
+      estimateMin: 20,
+    })
+
+    // Clearing a link is allowed: small tasks do not need a goal.
+    expect(await updateMissionLinks(mission.id, { strategicGoalId: null }, db)).toBe(true)
+    saved = (await repos.missions.get(mission.id))!
+    expect(saved.strategicGoalId).toBeNull()
+    expect(saved.skillId).toBe('skill-1')
+    expect(saved.templateId).toBe(template.id)
+
+    expect(await updateMissionLinks('missing', { strategicGoalId: 'sg-1' }, db)).toBe(false)
+  })
+  it('keeps recurrence generation working after a mission link edit', async () => {
+    await repos.missionTemplates.create({
+      title: 'Japanese',
+      categoryId: null,
+      priority: 'medium',
+      estimateMin: 20,
+      recurrenceRule: 'daily',
+      active: true,
+    })
+    await ensureRecurringInstances(db, '2026-11-17', 2)
+    const first = (await repos.missions.list()).find((m) => m.scheduledDate === '2026-11-17')!
+    await updateMissionLinks(first.id, { strategicGoalId: 'sg-1', skillId: 'skill-1' }, db)
+    expect(await ensureRecurringInstances(db, '2026-11-17', 2)).toBe(0)
+    expect(await repos.missions.list()).toHaveLength(3)
+    expect((await repos.missions.get(first.id))?.strategicGoalId).toBe('sg-1')
   })
 })

@@ -226,11 +226,11 @@ Schema 11 is append-only: it only adds the `contextItems` table, the 10 → 11 b
 
 ### V080-009 — Goal-aware mission details (P0)
 
-- [ ] Show linked goal, milestone, project and skill on mission detail.
-- [ ] Add a lightweight relationship selection in mission create/edit.
-- [ ] Add a "why this matters" note or computed explanation.
-- [ ] Preserve mission creation from Journal and recurrence.
-- [ ] Avoid forcing a goal link on every small administrative task.
+- [x] Show linked goal, milestone, project and skill on mission detail. `/missions/mission/:missionId` (`src/features/missions/MissionDetail.tsx`) shows the life goal, skill and category as chips, plus the live projects and milestones that link to the same life goal. Each project and milestone chip opens its page. A mission has no direct milestone or project field; those records are reached through the shared life goal.
+- [x] Add a lightweight relationship selection in mission create/edit. The Add mission dialog (`QuickAddDialog.tsx`) keeps the optional **Skill** and **Life goal** selects. The mission detail page adds **Edit links** with the same two optional selects, saved by `updateMissionLinks` in `src/services/missionActions.ts`. The edit changes only `strategicGoalId` and `skillId`, so date, recurrence template, status and estimate stay as they were.
+- [x] Add a "why this matters" note or computed explanation. **Why this matters** on mission detail uses `explainMissionWhy` in `src/services/calculations/missions.ts`: it names the linked life goal (and its parent goal), the skill and its level target, and any projects or milestones that share the goal. It says when a linked record is in Trash.
+- [x] Preserve mission creation from Journal and recurrence. No creation path changed: Journal extraction, project task conversion and recurring mission instances still create missions the same way, and tests cover recurrence generation before and after a link edit and the reschedule copy that keeps its goal.
+- [x] Avoid forcing a goal link on every small administrative task. Both links stay optional in create and edit, the dialog says so, and a mission with no goal explains that this is fine for small administrative tasks. No schema change was needed.
 
 ### V080-010 — Goal progress dashboard (P0)
 

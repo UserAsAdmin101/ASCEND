@@ -187,6 +187,10 @@ export function QuickAddDialog() {
           </select>
         </label>
 
+        <p className="-mt-2 text-xs text-muted">
+          Skill and life goal are optional. Leave them empty for small administrative tasks.
+        </p>
+
         <div className="mt-2 flex justify-end gap-2">
           <Button variant="ghost" onClick={close}>
             Cancel

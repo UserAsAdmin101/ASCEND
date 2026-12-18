@@ -1,5 +1,5 @@
 import { addDays, format, getDay, parseISO } from 'date-fns'
-import type { Mission, Priority } from '../../database/schema'
+import type { Milestone, Mission, Priority, Project, Skill, StrategicGoal } from '../../database/schema'
 import type { EnergyLevel, PlanningStyle } from '../planning'
 
 export const DEFAULT_ESTIMATE_MIN = 25
@@ -57,6 +57,82 @@ export function suggestMissions(
     return { suggested: [shortest], totalMin: est(shortest) }
   }
   return { suggested, totalMin: total }
+}
+
+export interface MissionWhyRelations {
+  goal?: Pick<StrategicGoal, 'id' | 'title' | 'domain' | 'parentId'>
+  parentGoal?: Pick<StrategicGoal, 'id' | 'title'>
+  skill?: Pick<Skill, 'id' | 'name' | 'currentLevel' | 'targetLevel'>
+  projects: Pick<Project, 'id' | 'title' | 'status'>[]
+  milestones: Pick<Milestone, 'id' | 'title' | 'status' | 'dueDate' | 'quarterId'>[]
+  goalGone: boolean
+  skillGone: boolean
+}
+
+/**
+ * Computed explanation of why a mission matters, plus the projects and milestones that
+ * work toward the same life goal. A mission with no goal is valid: small administrative
+ * tasks do not need one.
+ */
+export function explainMissionWhy(
+  mission: Pick<Mission, 'strategicGoalId' | 'skillId'>,
+  data: {
+    goals: Pick<StrategicGoal, 'id' | 'title' | 'domain' | 'parentId' | 'deletedAt'>[]
+    skills: Pick<Skill, 'id' | 'name' | 'currentLevel' | 'targetLevel' | 'deletedAt'>[]
+    projects: Pick<Project, 'id' | 'title' | 'status' | 'strategicGoalId' | 'deletedAt'>[]
+    milestones: Pick<Milestone, 'id' | 'title' | 'status' | 'dueDate' | 'quarterId' | 'strategicGoalId' | 'deletedAt'>[]
+  },
+): { lines: string[]; relations: MissionWhyRelations } {
+  const goalId = mission.strategicGoalId ?? null
+  const goal = goalId ? data.goals.find((g) => g.id === goalId && g.deletedAt === null) : undefined
+  const parentGoal = goal?.parentId ? data.goals.find((g) => g.id === goal.parentId && g.deletedAt === null) : undefined
+  const skill = mission.skillId ? data.skills.find((s) => s.id === mission.skillId && s.deletedAt === null) : undefined
+  const projects = goal ? data.projects.filter((p) => p.deletedAt === null && p.strategicGoalId === goal.id) : []
+  const milestones = goal ? data.milestones.filter((m) => m.deletedAt === null && m.strategicGoalId === goal.id) : []
+  const lines: string[] = []
+  if (goal) {
+    lines.push(`Works toward your life goal “${goal.title}”.`)
+    if (parentGoal) lines.push(`That goal sits under “${parentGoal.title}”.`)
+  } else if (goalId) {
+    lines.push('The linked life goal is in Trash. Pick another, or leave the mission unlinked.')
+  } else {
+    lines.push('No life goal linked. That is fine for small administrative tasks.')
+  }
+  if (skill) {
+    lines.push(`Builds ${skill.name} (level ${skill.currentLevel} of 6, target ${skill.targetLevel}).`)
+  } else if (mission.skillId) {
+    lines.push('The linked skill is in Trash.')
+  }
+  if (projects.length > 0) {
+    lines.push(
+      `Supports ${projects.length === 1 ? 'project' : 'projects'} for the same goal: ${projects.map((p) => p.title).join(', ')}.`,
+    )
+  }
+  if (milestones.length > 0) {
+    lines.push(
+      `Moves ${milestones.length === 1 ? 'milestone' : 'milestones'} for the same goal: ${milestones.map((m) => m.title).join(', ')}.`,
+    )
+  }
+  return {
+    lines,
+    relations: {
+      goal: goal ? { id: goal.id, title: goal.title, domain: goal.domain, parentId: goal.parentId } : undefined,
+      parentGoal: parentGoal ? { id: parentGoal.id, title: parentGoal.title } : undefined,
+      skill: skill
+        ? { id: skill.id, name: skill.name, currentLevel: skill.currentLevel, targetLevel: skill.targetLevel }
+        : undefined,
+      projects: projects.map((p) => ({ id: p.id, title: p.title, status: p.status })),
+      milestones: milestones.map((m) => ({
+        id: m.id,
+        title: m.title,
+        status: m.status,
+        dueDate: m.dueDate,
+        quarterId: m.quarterId,
+      })),
+      goalGone: Boolean(goalId && !goal),
+      skillGone: Boolean(mission.skillId && !skill),
+    },
+  }
 }
 
 /** Rules: "daily", "weekdays", or "weekly:1,3,5" (0 = Sunday ... 6 = Saturday). */
