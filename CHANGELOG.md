@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased - Life goals (0.8.0 work in progress)
+## 0.8.0 - Life goals (2026-12-18)
 
 ### Added
 - **0.8.0 quality gate (V080-012).** New tests close the 0.8.0 release gate. `tests/integration/goal-release-gate.test.ts` backs up and restores every new record and relation with soft-deleted rows, restores an empty backup and a schema 5 backup from before 0.8.0, and checks a life goal whose children are already in Trash. `tests/e2e/goals.spec.ts` creates a life goal, links a project and a mission to it, completes the mission, checks the **Goal progress** card and opens the goal page; it also checks the empty states on a fresh profile. `tests/unit/goal-dashboard.test.ts` checks the evidence day across a timezone midnight, and `tests/unit/analytics.test.ts` checks the monthly report at the UTC month boundary. No product code changed.
