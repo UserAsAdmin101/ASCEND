@@ -7,7 +7,7 @@ import { Button, IconButton } from '../../components/ui/Button'
 import { EmptyState } from '../../components/ui/EmptyState'
 import { ProgressBar } from '../../components/ui/Progress'
 import { repos } from '../../database/repositories'
-import type { Mission, StudySession } from '../../database/schema'
+import type { LifeDomain, Mission, StudySession } from '../../database/schema'
 import { trash } from '../../lib/trash'
 import {
   activityGrid,
@@ -26,6 +26,17 @@ import { habitWeekTotal } from '../../services/calculations/habits'
 import { useUi } from '../../stores/ui'
 import { useSetting } from '../../hooks/useSetting'
 import { buildTips } from '../../lib/tips'
+import { goalProgressCards } from '../../services/calculations/goalDashboard'
+
+const DOMAIN_LABEL: Record<LifeDomain, string> = {
+  career: 'Career',
+  finance: 'Finance',
+  learning: 'Learning',
+  health: 'Health',
+  relationships: 'Relationships',
+  personal: 'Personal',
+  other: 'Other',
+}
 import type { useDashboardData } from './useDashboardData'
 
 export type Data = NonNullable<ReturnType<typeof useDashboardData>>
@@ -241,6 +252,139 @@ export function PrioritiesCard({ data }: Ctx) {
         <MissionRow key={m.id} mission={m} />
       ))}
     </ul>
+  )
+}
+
+export function GoalsCard({ data, today, tz }: Ctx) {
+  const cards = goalProgressCards(
+    {
+      goals: data.lifeGoals,
+      links: data.goalLinks,
+      careerGoals: data.goals,
+      financialGoals: data.financialGoals,
+      missions: data.allMissions,
+      milestones: data.milestones,
+      skills: data.skills,
+      assessments: data.assessments,
+    },
+    today,
+    tz,
+  )
+  if (cards.length === 0)
+    return (
+      <EmptyState
+        title="No active life goals"
+        action={
+          <Link className={linkClass} to="/career/goals">
+            Set life goals
+          </Link>
+        }
+      >
+        Add a life goal and link missions and milestones to it. Its progress appears here.
+      </EmptyState>
+    )
+  const attention = cards.filter((c) => c.needsAttention)
+  return (
+    <div className="mt-2 space-y-4">
+      {attention.length > 0 ? (
+        <div className="border border-line bg-elevated px-3 py-2.5" role="group" aria-label="Goals that need attention">
+          <p className="label text-[8.5px]">Needs attention</p>
+          <ul className="mt-1.5 flex flex-col gap-1">
+            {attention.map((g) => (
+              <li key={g.id} className="flex flex-wrap items-baseline gap-x-2 text-[12.5px]">
+                <Link
+                  to={`/career/goals/${g.id}`}
+                  className="font-semibold underline underline-offset-2 hover:text-accent-text"
+                >
+                  {g.title}
+                </Link>
+                <span className="mono text-[10px] uppercase tracking-[0.06em] text-accent-text">
+                  {g.idleDays === null ? 'No activity yet' : `No activity for ${g.idleDays} days`}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+      <ul className="grid gap-4 md:grid-cols-2">
+        {cards.map((g) => (
+          <li key={g.id} className="border-b border-dashed border-line pb-3 last:border-b-0 md:border-b-0 md:pb-0">
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <Link
+                  to={`/career/goals/${g.id}`}
+                  className="text-[13px] font-semibold hover:text-accent-text hover:underline hover:underline-offset-2"
+                >
+                  {g.title}
+                </Link>
+                <p className="mono mt-0.5 text-[9px] uppercase tracking-[0.06em] text-muted">
+                  {DOMAIN_LABEL[g.domain]} · {g.priority} priority
+                  {g.targetDate ? ` · target ${g.targetDate}` : ''}
+                </p>
+              </div>
+              {g.needsAttention ? <span className="tag tag-signal">Needs attention</span> : null}
+            </div>
+            <div className="mt-2">
+              <p className="flex items-center justify-between gap-3 text-xs">
+                <span className="text-muted">Missions done</span>
+                <span className="num">
+                  {g.missionsTotal > 0 ? `${g.missionsDone} of ${g.missionsTotal}` : 'none linked yet'}
+                </span>
+              </p>
+              {g.missionsTotal > 0 ? (
+                <div className="mt-1">
+                  <ProgressBar value={g.percent} label={`${g.title} linked missions done`} height={8} tone="green" />
+                </div>
+              ) : null}
+            </div>
+            <p className="mt-2 text-xs text-muted">
+              Milestones:{' '}
+              {g.milestonesTotal > 0 ? `${g.milestonesDone} of ${g.milestonesTotal} done` : 'none linked yet'}
+            </p>
+            <p className="mt-1 text-xs">
+              {g.nextMilestone ? (
+                <>
+                  <span className="text-muted">Next milestone: </span>
+                  <Link
+                    to={`/career/roadmap/${g.nextMilestone.quarterId}`}
+                    className="underline underline-offset-2 hover:text-accent-text"
+                  >
+                    {g.nextMilestone.title}
+                  </Link>
+                  {g.nextMilestone.dueDate ? (
+                    <span className="num text-muted"> · due {g.nextMilestone.dueDate}</span>
+                  ) : null}
+                </>
+              ) : g.milestonesTotal > 0 ? (
+                <span className="text-muted">All milestones are done.</span>
+              ) : (
+                <Link to="/career/roadmap" className="underline underline-offset-2 hover:text-accent-text">
+                  Add a milestone in the roadmap
+                </Link>
+              )}
+            </p>
+            {g.evidence.length > 0 ? (
+              <ul className="mt-2 space-y-1">
+                {g.evidence.slice(0, 2).map((e) => (
+                  <li key={e.id} className="flex items-baseline gap-2 text-xs">
+                    <span className="num text-muted">{e.date}</span>
+                    <span className="min-w-0 flex-1 truncate">
+                      <span className="text-muted">{e.kind === 'assessment' ? 'Evidence' : 'Mission'}: </span>
+                      {e.title}
+                      {e.detail && e.detail !== 'Mission completed' ? ` — ${e.detail}` : ''}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="mt-2 text-xs text-muted">
+                No recent evidence yet. Complete a linked mission or add skill evidence.
+              </p>
+            )}
+          </li>
+        ))}
+      </ul>
+    </div>
   )
 }
 

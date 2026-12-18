@@ -156,9 +156,10 @@ describe('personal context record', () => {
     await restoreBackup(db, backup)
 
     const rows = await repos.contextItems.list()
-    expect(rows.map((r) => [r.title, r.source, r.confirmed])).toEqual([
-      ['Troubleshooting', 'user', true],
+    // Row order follows generated ids, so compare by title.
+    expect(rows.map((r) => [r.title, r.source, r.confirmed]).sort()).toEqual([
       ['Pass CCNA', 'inferred', false],
+      ['Troubleshooting', 'user', true],
     ])
   })
 

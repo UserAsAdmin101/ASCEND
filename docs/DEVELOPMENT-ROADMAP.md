@@ -234,11 +234,11 @@ Schema 11 is append-only: it only adds the `contextItems` table, the 10 → 11 b
 
 ### V080-010 — Goal progress dashboard (P0)
 
-- [ ] Add active-goal progress cards.
-- [ ] Show milestone progress and recent evidence.
-- [ ] Show goals without recent activity as attention items.
-- [ ] Make the next actionable milestone available from the dashboard.
-- [ ] Keep user-customizable cards.
+- [x] Add active-goal progress cards. The Command Centre has a **Goal progress** card (`GoalsCard` in `src/features/dashboard/cards.tsx`, logic in `src/services/calculations/goalDashboard.ts`). Each active life goal gets a card with domain, priority, target date, linked mission progress and a link to its goal page. Paused, achieved, dropped and trashed goals are left out.
+- [x] Show milestone progress and recent evidence. Each card shows “x of y milestones done” and up to two of the newest evidence items: completed linked missions (by local completion day) and skill assessments for live skills linked to the goal (with the evidence text). Deleted, unlinked or trashed records are ignored.
+- [x] Show goals without recent activity as attention items. A goal with no live evidence yet, or with its newest evidence 14 or more days old, gets a **Needs attention** marker, moves to the top of the card list and appears in a “Needs attention” box with “No activity yet” or “No activity for N days”.
+- [x] Make the next actionable milestone available from the dashboard. Each card names the earliest open milestone (by due date, then title) with a link to its quarter; it says when all milestones are done, or links to the roadmap to add one.
+- [x] Keep user-customizable cards. **Goal progress** is a normal card in `layout.ts`: it can be reordered or hidden with **Customise**, and `normalizeLayout` adds it to layouts saved before this version without losing their order. No schema change.
 
 ### V080-011 — Daily plan confirmation (P1)
 
