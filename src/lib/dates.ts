@@ -25,6 +25,19 @@ export function hourIn(tz: string = DEFAULT_TZ, now: Date = new Date()): number 
   return Number(h) % 24
 }
 
+/** Local time as HH:MM in the user timezone. */
+export function hhmmIn(tz: string = DEFAULT_TZ, now: Date = new Date()): string {
+  const parts = new Intl.DateTimeFormat('en-GB', {
+    timeZone: tz,
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  }).formatToParts(now)
+  const h = Number(parts.find((p) => p.type === 'hour')?.value ?? '0') % 24
+  const m = parts.find((p) => p.type === 'minute')?.value ?? '00'
+  return `${String(h).padStart(2, '0')}:${m.padStart(2, '0')}`
+}
+
 export function greetingFor(hour: number): string {
   if (hour < 12) return 'Good morning'
   if (hour < 17) return 'Good afternoon'

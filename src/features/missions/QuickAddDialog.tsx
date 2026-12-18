@@ -8,6 +8,7 @@ import { Button, IconButton, inputClass } from '../../components/ui/Button'
 import { repos } from '../../database/repositories'
 import { useSetting } from '../../hooks/useSetting'
 import { todayIn } from '../../lib/dates'
+import { DEFAULT_MISSION_SIZE, defaultEstimateFor, type MissionSize } from '../../services/planning'
 import { useUi } from '../../stores/ui'
 
 const schema = z.object({
@@ -28,6 +29,8 @@ export function QuickAddDialog() {
   const close = useUi((s) => s.closeQuickAdd)
   const ref = useRef<HTMLDialogElement>(null)
   const [tz] = useSetting('timezone', 'Asia/Kolkata')
+  const [missionSize] = useSetting<MissionSize>('missionSize', DEFAULT_MISSION_SIZE)
+  const defaultEstimate = String(defaultEstimateFor(missionSize))
   const categories = useLiveQuery(async () => (await repos.categories.list()).filter((c) => c.type === 'mission'), [])
   const skills = useLiveQuery(() => repos.skills.list(), [])
   const goals = useLiveQuery(() => repos.strategicGoals.list(), [])
@@ -43,7 +46,7 @@ export function QuickAddDialog() {
     defaultValues: {
       title: '',
       scheduledDate: todayIn(tz),
-      estimateMin: '30',
+      estimateMin: defaultEstimate,
       priority: 'medium',
       categoryId: '',
       skillId: '',
@@ -58,7 +61,7 @@ export function QuickAddDialog() {
       reset({
         title: '',
         scheduledDate: todayIn(tz),
-        estimateMin: '30',
+        estimateMin: defaultEstimate,
         priority: 'medium',
         categoryId: '',
         skillId: '',
@@ -68,7 +71,7 @@ export function QuickAddDialog() {
       setFocus('title')
     }
     if (!open && dialog.open) dialog.close()
-  }, [open, reset, setFocus, tz])
+  }, [open, reset, setFocus, tz, defaultEstimate])
 
   const submit = handleSubmit(async (values) => {
     await repos.missions.create({

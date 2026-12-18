@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 import { Button, buttonClass, inputClass } from '../../components/ui/Button'
 import { Card, CardHeader } from '../../components/ui/Card'
 import { useSetting } from '../../hooks/useSetting'
+import { PlanningPreferences } from './PlanningPreferences'
 
 const ZONES: string[] =
   typeof Intl.supportedValuesOf === 'function' ? Intl.supportedValuesOf('timeZone') : ['Asia/Kolkata']
@@ -83,6 +84,7 @@ export function ProfileSettings() {
           </div>
         </div>
       </Card>
+      <PlanningPreferences />
       <Card>
         <CardHeader title="Guided setup" />
         <p className="mb-3 text-muted">

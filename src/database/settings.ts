@@ -25,4 +25,11 @@ export const SETTING_DEFAULTS = {
   recordsAtLastBackup: 0,
   firstUsedAt: null as string | null,
   backupNudgeSnoozedUntil: null as string | null,
+  // Personal planning preferences (V080-007): written only by explicit user choices.
+  planningStyle: 'balanced' as 'balanced' | 'quick' | 'deep',
+  missionSize: 'medium' as 'short' | 'medium' | 'long',
+  workingHours: null as { start: string; end: string } | null,
+  quietHours: null as { start: string; end: string } | null,
+  priorityAreas: [] as string[],
+  energyCheckIn: null as { date: string; level: 'low' | 'normal' | 'high' } | null,
 }

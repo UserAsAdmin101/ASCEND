@@ -6,13 +6,33 @@ import { Button, inputClass } from '../../components/ui/Button'
 import { Card, CardHeader } from '../../components/ui/Card'
 import { EmptyState } from '../../components/ui/EmptyState'
 import { repos } from '../../database/repositories'
-import type { Mission, Priority } from '../../database/schema'
+import type { LifeDomain, Mission, Priority } from '../../database/schema'
 import { useSetting } from '../../hooks/useSetting'
 import { useTimer } from '../../hooks/useTimer'
-import { todayIn } from '../../lib/dates'
+import { hhmmIn, todayIn } from '../../lib/dates'
 import { DEFAULT_ESTIMATE_MIN, formatClock, suggestMissions } from '../../services/calculations/missions'
 import { sortForToday } from '../../services/calculations/dashboard'
 import { skipMission } from '../../services/missionActions'
+import { DOMAIN_LABEL } from '../../services/onboarding'
+import {
+  DEFAULT_MISSION_SIZE,
+  DEFAULT_PLANNING_STYLE,
+  ENERGY_LEVELS,
+  NO_AREAS,
+  NO_CHECKIN,
+  NO_RANGE,
+  PLANNING_STYLES,
+  clearEnergyCheckIn,
+  energyForDate,
+  isQuietTime,
+  plannedMinutesNow,
+  priorityGoalIds,
+  saveEnergyCheckIn,
+  type EnergyCheckIn,
+  type MissionSize,
+  type PlanningStyle,
+  type TimeRange,
+} from '../../services/planning'
 import { useUi } from '../../stores/ui'
 import { FinishDialog, RescheduleDialog } from './dialogs'
 import { GoalWhy } from '../../components/ui/GoalWhy'
@@ -23,7 +43,16 @@ const TIMES = [20, 45, 90, 120]
 export function TodayTab() {
   const [tz] = useSetting('timezone', 'Asia/Kolkata')
   const [preferred] = useSetting<number[]>('preferredDurations', [])
+  const [style] = useSetting<PlanningStyle>('planningStyle', DEFAULT_PLANNING_STYLE)
+  const [missionSize] = useSetting<MissionSize>('missionSize', DEFAULT_MISSION_SIZE)
+  const [workingHours] = useSetting<TimeRange | null>('workingHours', NO_RANGE)
+  const [quietHours] = useSetting<TimeRange | null>('quietHours', NO_RANGE)
+  const [priorityAreas] = useSetting<LifeDomain[]>('priorityAreas', NO_AREAS)
+  const [checkIn] = useSetting<EnergyCheckIn | null>('energyCheckIn', NO_CHECKIN)
   const today = todayIn(tz)
+  const nowTime = hhmmIn(tz)
+  const energy = energyForDate(checkIn, today)
+  const quiet = isQuietTime(nowTime, quietHours)
   const missions = useLiveQuery(() => repos.missions.forDate(today), [today])
   const goals = useLiveQuery(() => repos.strategicGoals.list(), [])
   const openQuickAdd = useUi((s) => s.openQuickAdd)
@@ -33,11 +62,29 @@ export function TodayTab() {
   const [finishing, setFinishing] = useState<Mission | null>(null)
   const [rescheduling, setRescheduling] = useState<Mission | null>(null)
 
-  const available = picked ?? preferred[0] ?? 45
-  const times = [...new Set([...preferred, ...TIMES])].sort((a, b) => a - b)
+  const defaultAvailable = plannedMinutesNow({ missionSize, workingHours }, nowTime, preferred)
+  const available = picked ?? defaultAvailable
+  const times = [...new Set([...preferred, defaultAvailable, ...TIMES])].sort((a, b) => a - b)
   const minutes = custom ? Number(custom) || 0 : available
-  const suggestion = useMemo(() => suggestMissions(missions ?? [], minutes), [missions, minutes])
+  const suggestion = useMemo(
+    () =>
+      suggestMissions(missions ?? [], minutes, {
+        style,
+        energy,
+        quiet,
+        priorityGoalIds: priorityGoalIds(goals ?? [], priorityAreas),
+      }),
+    [missions, minutes, style, energy, quiet, goals, priorityAreas],
+  )
   const suggestedIds = new Set(suggestion.suggested.map((m) => m.id))
+  const styleInfo = PLANNING_STYLES.find((s) => s.id === style) ?? PLANNING_STYLES[0]!
+  const context = [
+    `Style: ${styleInfo.label}`,
+    energy ? `Energy: ${ENERGY_LEVELS.find((e) => e.id === energy)?.label ?? energy}` : null,
+    quiet && quietHours ? `Quiet hours now (${quietHours.start}–${quietHours.end})` : null,
+    workingHours ? `Work/study hours: ${workingHours.start}–${workingHours.end}` : null,
+    priorityAreas.length > 0 ? `Priority areas: ${priorityAreas.map((a) => DOMAIN_LABEL[a]).join(', ')}` : null,
+  ].filter(Boolean)
 
   if (!missions) return null
   const open = sortForToday(missions.filter((m) => m.status === 'planned' || m.status === 'in_progress'))
@@ -162,6 +209,26 @@ export function TodayTab() {
             onChange={(e) => setCustom(e.target.value.replace(/\D/g, '').slice(0, 4))}
           />
         </div>
+        <div className="mt-3 flex flex-wrap items-center gap-2" role="group" aria-label="Energy today">
+          <span className="text-muted">Energy today</span>
+          {ENERGY_LEVELS.map((e) => (
+            <button
+              key={e.id}
+              type="button"
+              className={`chip-toggle ${energy === e.id ? 'on' : ''}`}
+              aria-pressed={energy === e.id}
+              onClick={() => void saveEnergyCheckIn(e.id, today)}
+            >
+              {e.label}
+            </button>
+          ))}
+          {energy ? (
+            <Button variant="ghost" onClick={() => void clearEnergyCheckIn()}>
+              Skip check-in
+            </Button>
+          ) : null}
+          <span className="text-xs text-muted">Optional. Used for today's suggestions only.</span>
+        </div>
         <p className="mt-3 text-muted" role="status">
           {open.length === 0
             ? 'Nothing open to suggest.'
@@ -169,6 +236,7 @@ export function TodayTab() {
               ? 'No suggestion.'
               : `Suggested: ${suggestion.suggested.map((m) => m.title).join(', ')} (${suggestion.totalMin} min). These are recommendations, not limits.`}
         </p>
+        <p className="mt-1 text-xs text-muted">{context.join(' · ')}</p>
       </Card>
 
       {t.timer ? (

@@ -50,6 +50,34 @@ describe('suggestions', () => {
     expect(suggestMissions([m('x', { estimateMin: null })], 20).suggested).toHaveLength(1)
     expect(suggestMissions([m('x', { estimateMin: null })], 30).totalMin).toBe(25)
   })
+
+  it('follows the planning style', () => {
+    const quick = suggestMissions(list, 60, { style: 'quick' })
+    expect(quick.suggested.map((x) => x.id)).toEqual(['a', 'c'])
+    const deep = suggestMissions([...list], 60, { style: 'deep' })
+    expect(deep.suggested.map((x) => x.id)).toEqual(['b'])
+    expect(deep.totalMin).toBe(45)
+    const balanced = suggestMissions(list, 60, { style: 'balanced' })
+    expect(balanced.suggested.map((x) => x.id)).toEqual(['b'])
+  })
+
+  it('favours short missions on low energy and during quiet hours, not on normal or high', () => {
+    expect(suggestMissions(list, 60, { energy: 'low' }).suggested.map((x) => x.id)).toEqual(['a', 'c'])
+    expect(suggestMissions(list, 60, { quiet: true }).suggested.map((x) => x.id)).toEqual(['a', 'c'])
+    expect(suggestMissions(list, 60, { energy: 'normal' }).suggested.map((x) => x.id)).toEqual(['b'])
+    expect(suggestMissions(list, 60, { energy: 'high', quiet: false }).suggested.map((x) => x.id)).toEqual(['b'])
+  })
+
+  it('puts missions linked to priority-area goals first', () => {
+    const linked = [
+      m('plain', { priority: 'high', estimateMin: 20 }),
+      m('goal', { priority: 'low', estimateMin: 30, strategicGoalId: 'g-priority' }),
+      m('other', { priority: 'high', estimateMin: 20, strategicGoalId: 'g-other' }),
+    ]
+    const result = suggestMissions(linked, 90, { priorityGoalIds: ['g-priority'] })
+    expect(result.suggested.map((x) => x.id)).toEqual(['goal', 'other', 'plain'])
+    expect(suggestMissions(linked, 90).suggested.map((x) => x.id)).toEqual(['other', 'plain', 'goal'])
+  })
 })
 
 describe('recurrence rules', () => {

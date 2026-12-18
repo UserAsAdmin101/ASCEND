@@ -202,11 +202,11 @@ The version order is intentional. A reliable goal/mission data model comes befor
 
 ### V080-007 — Personal planning preferences (P0)
 
-- [ ] Add preferred planning style and mission size.
-- [ ] Add optional daily energy/capacity check-in.
-- [ ] Add working/study availability and quiet hours.
-- [ ] Add user-editable priority areas.
-- [ ] Store explicit consent/preferences separately from inferred behavior.
+- [x] Add preferred planning style and mission size. Settings → Profile → **Planning preferences** (`src/features/settings/PlanningPreferences.tsx`) sets the style (Balanced, Quick wins, Deep focus) and mission size (15, 30 or 60 minutes). The style changes the order of Today suggestions: quick wins are shortest first, deep focus takes the longest missions that fit first, and balanced stays highest priority then oldest. Mission size sets the default estimate in the Add mission dialog.
+- [x] Add optional daily energy/capacity check-in. Today has **Low**, **Normal** and **High** chips and a **Skip check-in** button. The check-in is stored with its local date and counts only for that day. Low energy puts the shortest missions first; normal and high change nothing.
+- [x] Add working/study availability and quiet hours. Working/study hours and quiet hours are optional `HH:MM` ranges; quiet hours may wrap past midnight. Inside working hours the Today “I have” minutes are capped to the time left (rounded down to 5 minutes). During quiet hours suggestions are shortest first. Both ranges can be saved again or cleared at any time.
+- [x] Add user-editable priority areas. A checklist of life domains in Settings → Profile. Missions linked to a life goal in a chosen area come first in Today suggestions.
+- [x] Store explicit consent/preferences separately from inferred behavior. Only the preferences screen and the energy check-in write the new settings keys (`planningStyle`, `missionSize`, `workingHours`, `quietHours`, `priorityAreas`, `energyCheckIn`); loaders, onboarding and the planner never write them. The screen says so. All keys are `settings` rows, so backups carry them with no schema change. Logic lives in `src/services/planning.ts`.
 
 **Done when:** preferences influence planning and can be changed at any time.
 

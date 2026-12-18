@@ -1,18 +1,49 @@
 import { addDays, format, getDay, parseISO } from 'date-fns'
 import type { Mission, Priority } from '../../database/schema'
+import type { EnergyLevel, PlanningStyle } from '../planning'
 
 export const DEFAULT_ESTIMATE_MIN = 25
 const ORDER: Record<Priority, number> = { high: 0, medium: 1, low: 2 }
 
+export interface SuggestOptions {
+  /** Default is `balanced`: priority first, then oldest. */
+  style?: PlanningStyle
+  /** A low energy check-in favours the shortest missions. Null or missing leaves the style alone. */
+  energy?: EnergyLevel | null
+  /** During quiet hours the planner also favours the shortest missions. */
+  quiet?: boolean
+  /** Life goal ids in the user's priority areas. Missions linked to them come first. */
+  priorityGoalIds?: string[]
+}
+
 /**
- * Recommends missions that fit the time available, highest priority first.
+ * Recommends missions that fit the time available. The default order is highest priority first.
+ * Planning style, a low energy check-in, quiet hours and priority areas change the order.
  * It is a suggestion, never a limit. If nothing fits, the shortest open mission is offered.
  */
-export function suggestMissions(missions: Mission[], availableMin: number): { suggested: Mission[]; totalMin: number } {
+export function suggestMissions(
+  missions: Mission[],
+  availableMin: number,
+  options: SuggestOptions = {},
+): { suggested: Mission[]; totalMin: number } {
+  const est = (m: Mission) => m.estimateMin ?? DEFAULT_ESTIMATE_MIN
+  const areas = new Set(options.priorityGoalIds ?? [])
+  const areaRank = (m: Mission) => (m.strategicGoalId && areas.has(m.strategicGoalId) ? 0 : 1)
+  const shortFirst = options.energy === 'low' || options.quiet === true || options.style === 'quick'
+  const deepFirst = !shortFirst && options.style === 'deep'
   const open = missions
     .filter((m) => m.deletedAt === null && (m.status === 'planned' || m.status === 'in_progress'))
-    .sort((a, b) => ORDER[a.priority] - ORDER[b.priority] || a.createdAt.localeCompare(b.createdAt))
-  const est = (m: Mission) => m.estimateMin ?? DEFAULT_ESTIMATE_MIN
+    .sort((a, b) => {
+      const area = areaRank(a) - areaRank(b)
+      if (area !== 0) return area
+      if (shortFirst) {
+        return est(a) - est(b) || ORDER[a.priority] - ORDER[b.priority] || a.createdAt.localeCompare(b.createdAt)
+      }
+      if (deepFirst) {
+        return est(b) - est(a) || ORDER[a.priority] - ORDER[b.priority] || a.createdAt.localeCompare(b.createdAt)
+      }
+      return ORDER[a.priority] - ORDER[b.priority] || a.createdAt.localeCompare(b.createdAt)
+    })
   const suggested: Mission[] = []
   let total = 0
   for (const m of open) {
