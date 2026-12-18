@@ -19,20 +19,33 @@ export async function searchAll(database: AscendDB, query: string, _today: strin
   const q = query.trim().toLowerCase()
   if (q.length < 2) return []
   const r = createRepos(database)
-  const [missions, skills, goals, lifeGoals, milestones, projects, habits, resources, notes, journal, content] =
-    await Promise.all([
-      r.missions.list(),
-      r.skills.list(),
-      r.careerGoals.list(),
-      r.strategicGoals.list(),
-      r.milestones.list(),
-      r.projects.list(),
-      r.habits.list(),
-      r.resources.list(),
-      r.resourceNotes.list(),
-      r.journalEntries.list(),
-      Promise.all(SORTED_SUBJECTS.map((meta) => loadSubject(meta.id))),
-    ])
+  const [
+    missions,
+    skills,
+    goals,
+    lifeGoals,
+    milestones,
+    projects,
+    habits,
+    resources,
+    notes,
+    journal,
+    context,
+    content,
+  ] = await Promise.all([
+    r.missions.list(),
+    r.skills.list(),
+    r.careerGoals.list(),
+    r.strategicGoals.list(),
+    r.milestones.list(),
+    r.projects.list(),
+    r.habits.list(),
+    r.resources.list(),
+    r.resourceNotes.list(),
+    r.journalEntries.list(),
+    r.contextItems.list(),
+    Promise.all(SORTED_SUBJECTS.map((meta) => loadSubject(meta.id))),
+  ])
   const hits: SearchHit[] = []
   const take = <T>(items: T[], f: (x: T) => SearchHit) => hits.push(...items.slice(0, PER_KIND).map(f))
 
@@ -167,6 +180,21 @@ export async function searchAll(database: AscendDB, query: string, _today: strin
         ['Type', j.type],
         ['Period', j.date],
         ['Tags', j.tags.join(', ') || 'none'],
+      ],
+    }),
+  )
+  take(
+    context.filter((c) => has(c.title, q) || has(c.detail, q)),
+    (c) => ({
+      kind: 'Context',
+      id: c.id,
+      label: c.title,
+      detail: `${c.kind} · ${c.confirmed ? 'confirmed' : 'inferred'}`,
+      to: '/settings/profile',
+      meta: [
+        ['Kind', c.kind],
+        ['Source', c.source],
+        ['Confirmed', c.confirmedAt ? c.confirmedAt.slice(0, 10) : 'not yet'],
       ],
     }),
   )

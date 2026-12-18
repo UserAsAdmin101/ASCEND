@@ -354,3 +354,18 @@ export interface StrategicGoalLink extends BaseRecord {
   targetType: StrategicGoalTarget
   targetId: string
 }
+
+/* ---------- Personal context (schema 11). User-controlled facts; inferences stay marked until confirmed. ---------- */
+export type ContextKind = 'ambition' | 'constraint' | 'strength' | 'responsibility'
+/** Where the text came from: the user typed it, or ASCEND suggested it from local records. */
+export type ContextSource = 'user' | 'inferred'
+export interface ContextItem extends BaseRecord {
+  kind: ContextKind
+  title: string
+  detail: string
+  /** True only when the user typed it or pressed Confirm. Inferred rows stay false until then. */
+  confirmed: boolean
+  source: ContextSource
+  /** UTC ISO time the user confirmed it, or null while it is an unconfirmed inference. */
+  confirmedAt: string | null
+}

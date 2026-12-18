@@ -47,6 +47,7 @@ export function createRepos(database: AscendDB) {
     journalEntries: createRepository(database.journalEntries),
     strategicGoals: createRepository(database.strategicGoals),
     strategicGoalLinks: createRepository(database.strategicGoalLinks),
+    contextItems: createRepository(database.contextItems),
     lessonProgress: {
       table: progress,
       /** Live progress for one lesson, or undefined when it was never opened (or is in Trash). */

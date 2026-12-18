@@ -212,11 +212,13 @@ The version order is intentional. A reliable goal/mission data model comes befor
 
 ### V080-008 — Personal context record (P1)
 
-- [ ] Add a structured, user-editable context profile for ambitions, constraints, strengths and current responsibilities.
-- [ ] Distinguish user-confirmed information from generated inferences.
-- [ ] Add created/confirmed date and source.
-- [ ] Add inspect/edit/delete controls.
-- [ ] Do not store sensitive journal or financial detail in this profile by default.
+- [x] Add a structured, user-editable context profile for ambitions, constraints, strengths and current responsibilities. Schema 11 adds the `contextItems` table (kind, title, detail, confirmed, source, confirmedAt). Settings → Profile → **Personal context** (`src/features/settings/PersonalContext.tsx`) lists items by kind, with **Add item** and a confirm option.
+- [x] Distinguish user-confirmed information from generated inferences. A user-typed item is saved as `source: 'user'` and `confirmed: true`. A suggestion is not saved until the user adds it; then it is `source: 'inferred'` and `confirmed: false` with a “Inferred · not confirmed” badge, and it shows **Confirmed** only after **Confirm**. Suggestions come only from active life goals (ambitions) and skills at level 4 or higher (strengths); repeated titles are left out.
+- [x] Add created/confirmed date and source. Every item keeps `createdAt` (base record) and `confirmedAt` (set when a user adds or confirms it), shows its source (“You added this” or “Suggested by ASCEND”) and its added and confirmed dates. The shared logic is `src/services/contextProfile.ts`.
+- [x] Add inspect/edit/delete controls. Each item shows its kind, title, detail, badge and dates; it can be edited (kind, title, detail without changing source or confirmation), confirmed, or moved to Trash with Undo. Trash restores it; command palette search finds live items under “Context”.
+- [x] Do not store sensitive journal or financial detail in this profile by default. `suggestContextItems` takes only life goals and skills, never journal entries, notes or finance rows. The screen says this, and a test seeds journal and finance records to confirm they do not appear in suggestions.
+
+Schema 11 is append-only: it only adds the `contextItems` table, the 10 → 11 backup migration is the identity, and `tests/fixtures/schema/v11.json` joins the upgrade matrix. Soft delete is allowed with no child rows.
 
 **Done when:** ASCEND can use a controlled profile later without treating assumptions as facts.
 

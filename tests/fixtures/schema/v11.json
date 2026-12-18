@@ -1,0 +1,44 @@
+{
+  "version": 11,
+  "note": "Personal context record: a new table of user-confirmed and inferred items. Delta on top of v10; no existing table changes.",
+  "tables": {
+    "contextItems": [
+      {
+        "id": "ctx-1",
+        "kind": "responsibility",
+        "title": "Family care on weekends",
+        "detail": "Most Saturday mornings go to family work.",
+        "confirmed": true,
+        "source": "user",
+        "confirmedAt": "2026-12-10T06:00:00.000Z",
+        "createdAt": "2026-12-10T06:00:00.000Z",
+        "updatedAt": "2026-12-10T06:00:00.000Z",
+        "deletedAt": null
+      },
+      {
+        "id": "ctx-2",
+        "kind": "ambition",
+        "title": "Become a network engineer",
+        "detail": "Suggested from your active life goal.",
+        "confirmed": false,
+        "source": "inferred",
+        "confirmedAt": null,
+        "createdAt": "2026-12-11T06:00:00.000Z",
+        "updatedAt": "2026-12-11T06:00:00.000Z",
+        "deletedAt": null
+      },
+      {
+        "id": "ctx-3",
+        "kind": "strength",
+        "title": "Old note",
+        "detail": "",
+        "confirmed": true,
+        "source": "user",
+        "confirmedAt": "2026-12-08T06:00:00.000Z",
+        "createdAt": "2026-12-08T06:00:00.000Z",
+        "updatedAt": "2026-12-09T06:00:00.000Z",
+        "deletedAt": "2026-12-09T06:00:00.000Z"
+      }
+    ]
+  }
+}

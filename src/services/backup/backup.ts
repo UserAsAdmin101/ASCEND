@@ -94,6 +94,8 @@ const backupMigrations: Record<number, (tables: BackupFile['tables']) => BackupF
   8: (tables) => tables,
   // 9 -> 10 only added an optional completion date on project tasks; older task rows keep their fields.
   9: (tables) => tables,
+  // 10 -> 11 only added an empty table (personal context items), so the data is unchanged.
+  10: (tables) => tables,
 }
 
 export type ValidationResult = { ok: true; backup: BackupFile } | { ok: false; errors: string[] }

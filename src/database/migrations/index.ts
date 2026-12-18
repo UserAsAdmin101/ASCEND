@@ -117,6 +117,13 @@ export const migrations: Migration[] = [
     version: 10,
     stores: {},
   },
+  {
+    // V0.8 personal context record (task V080-008). Adds one new table; existing data is untouched.
+    version: 11,
+    stores: {
+      contextItems: 'id, kind, confirmed, source',
+    },
+  },
 ]
 
 export const SCHEMA_VERSION = migrations[migrations.length - 1]!.version
