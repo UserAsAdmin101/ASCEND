@@ -124,6 +124,13 @@ export const migrations: Migration[] = [
       contextItems: 'id, kind, confirmed, source',
     },
   },
+  {
+    // V0.9 XP ledger (task V090-001). Adds one new table and a unique dedupe key; existing data is untouched.
+    version: 12,
+    stores: {
+      xpEvents: 'id, reason, sourceType, sourceId, occurredAt, reversalOf, &dedupeKey',
+    },
+  },
 ]
 
 export const SCHEMA_VERSION = migrations[migrations.length - 1]!.version

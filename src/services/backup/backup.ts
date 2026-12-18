@@ -96,6 +96,8 @@ const backupMigrations: Record<number, (tables: BackupFile['tables']) => BackupF
   9: (tables) => tables,
   // 10 -> 11 only added an empty table (personal context items), so the data is unchanged.
   10: (tables) => tables,
+  // 11 -> 12 only added an empty table (the XP ledger), so the data is unchanged.
+  11: (tables) => tables,
 }
 
 export type ValidationResult = { ok: true; backup: BackupFile } | { ok: false; errors: string[] }

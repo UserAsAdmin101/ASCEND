@@ -29,7 +29,9 @@ const label = (r: Record<string, unknown>): string =>
             ? 'Project–skill link'
             : r.lessonId
               ? `${r.lessonId} · check ${r.checkId}`
-              : r.id),
+              : typeof r.amount === 'number' && typeof r.reason === 'string'
+                ? `XP ${r.amount > 0 ? '+' : ''}${r.amount} · ${r.reason}`
+                : r.id),
   )
 
 export function TrashSettings() {

@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- **XP ledger (V090-001).** The first step of 0.9.0 is an append-only ledger for XP. Schema 12 adds the `xpEvents` table; each row stores the amount, reason, rule version, source record, the time the work happened, an optional audit note, a reference to the event it reverses, and a unique dedupe key. There is no editable total: `xpTotal` derives the current XP from the live rows, `xpLedger` lists them oldest first, and `xpForSource` finds the rows for one source. `awardXp` returns the existing row with `duplicate: true` when the same reason and source are awarded again, so a repeated completion cannot grant XP twice. The key comes only from the reason and source record: a new rule version is stored as provenance and does not award the same completion again, and a supplied key cannot override it. `reverseXp` adds one compensating negative row that points at the original, and reversing the same event twice is refused. A manual adjustment needs an explicit dedupe key and may be negative; automatic awards need a source and add points. The repository refuses edits to ledger rows, and trashing a source record keeps its XP. The 11 → 12 backup migration is the identity, a schema 12 fixture joins the upgrade matrix (`tests/fixtures/schema/v12.json`), and tests cover the rules, duplicate (including a race) and reversal cases, source deletion, soft delete and restore, and backup round-trip (`tests/unit/xp-ledger.test.ts`, `tests/integration/xp-ledger.test.ts`). No screen shows XP yet; that comes with the level display (V090-002).
+
 ## 0.8.0 - Life goals (2026-12-18)
 
 ### Added

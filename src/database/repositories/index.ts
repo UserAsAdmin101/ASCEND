@@ -1,7 +1,7 @@
 import type { AscendDB } from '../db'
 import { db } from '../db'
 import { restoreChecked, softDeleteChecked } from '../integrity'
-import type { LessonProgress, Mission, MissionStatus, ReviewCard } from '../schema'
+import type { LessonProgress, Mission, MissionStatus, NewRecord, ReviewCard, XpEvent } from '../schema'
 import { createRepository } from './base'
 
 export function createRepos(database: AscendDB) {
@@ -48,6 +48,13 @@ export function createRepos(database: AscendDB) {
     strategicGoals: createRepository(database.strategicGoals),
     strategicGoalLinks: createRepository(database.strategicGoalLinks),
     contextItems: createRepository(database.contextItems),
+    xpEvents: {
+      ...createRepository(database.xpEvents),
+      /** Append-only: rows are never edited. Record a reversal event instead. */
+      async update(_id: string, _patch: Partial<NewRecord<XpEvent>>): Promise<void> {
+        throw new Error('XP events are append-only. Record a reversal instead.')
+      },
+    },
     lessonProgress: {
       table: progress,
       /** Live progress for one lesson, or undefined when it was never opened (or is in Trash). */

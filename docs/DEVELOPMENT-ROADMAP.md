@@ -274,11 +274,11 @@ The accepted ids are stored in the `dailyPlan` setting with the local date, so t
 
 ### V090-001 — XP ledger (P0)
 
-- [ ] Create an append-only XP event/ledger model.
-- [ ] Store amount, reason/type, source record, rule version, timestamp and reversal/correction reference.
-- [ ] Derive current XP totals from ledger data; do not make an editable total the source of truth.
-- [ ] Define duplicate-event protection.
-- [ ] Add schema and backup migrations.
+- [x] Create an append-only XP event/ledger model. Schema 12 adds the `xpEvents` table (`XpEvent` in `src/database/schema.ts`). Rows are created only through `src/services/xpLedger.ts`; the repository refuses edits (`update` throws), and a correction is a new row that points at the original.
+- [x] Store amount, reason/type, source record, rule version, timestamp and reversal/correction reference. Each event keeps `amount`, `reason`, `ruleVersion`, `sourceType`, `sourceId`, `occurredAt`, `reversalOf`, `note` and `dedupeKey`.
+- [x] Derive current XP totals from ledger data; do not make an editable total the source of truth. `xpTotal` sums the live rows; there is no stored total. `xpLedger` lists the rows oldest first, and `xpForSource` finds the events for one source record.
+- [x] Define duplicate-event protection. A unique index on `dedupeKey` and a check before insert mean the same reason and source return the existing event with `duplicate: true` and adds no XP, even under a race or with a different rule version. Automatic awards derive the key from the source alone, so no caller can override it. Reversing the same event twice is blocked the same way.
+- [x] Add schema and backup migrations. The 11 → 12 backup migration is the identity, `tests/fixtures/schema/v12.json` joins the upgrade matrix, and `tests/integration/xp-ledger.test.ts` checks backup round-trip and a schema 11 backup restore. Deleting a source record keeps its XP rows; soft delete and restore of a ledger row are symmetrical. No screen shows XP yet (task V090-002).
 
 **Done when:** every XP award is explainable and duplicate completion cannot grant duplicate XP.
 

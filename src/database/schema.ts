@@ -369,3 +369,32 @@ export interface ContextItem extends BaseRecord {
   /** UTC ISO time the user confirmed it, or null while it is an unconfirmed inference. */
   confirmedAt: string | null
 }
+
+/* ---------- XP ledger (schema 12). Append-only: totals are always derived from these rows. ---------- */
+export type XpReason =
+  | 'mission_completed'
+  | 'focused_practice'
+  | 'assessment'
+  | 'project_milestone'
+  | 'habit_consistency'
+  | 'manual_adjustment'
+  | 'reversal'
+export type XpSourceType = 'mission' | 'studySession' | 'skillAssessment' | 'milestone' | 'habitLog'
+export interface XpEvent extends BaseRecord {
+  /** Whole XP points. Negative for a reversal or a negative manual adjustment. */
+  amount: number
+  reason: XpReason
+  /** Rule version that produced the amount; raise it when the rule's numbers change. */
+  ruleVersion: number
+  /** Record that caused the event, or null for a manual adjustment. */
+  sourceType: XpSourceType | null
+  sourceId: string | null
+  /** UTC ISO time the work happened (not when the row was written). */
+  occurredAt: string
+  /** Id of the event this row reverses or corrects, or null. */
+  reversalOf: string | null
+  /** Free-text audit note, such as why a manual correction was made. */
+  note: string
+  /** Idempotency key: one row per key, so a repeated completion cannot grant XP twice. */
+  dedupeKey: string
+}

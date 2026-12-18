@@ -1,0 +1,53 @@
+{
+  "version": 12,
+  "note": "XP ledger (task V090-001): a new table of append-only XP events. Delta on top of v11; no existing table changes.",
+  "tables": {
+    "xpEvents": [
+      {
+        "id": "xp-1",
+        "amount": 25,
+        "reason": "mission_completed",
+        "ruleVersion": 1,
+        "sourceType": "mission",
+        "sourceId": "mis-today-1",
+        "occurredAt": "2026-12-12T10:00:00.000Z",
+        "reversalOf": null,
+        "note": "",
+        "dedupeKey": "mission_completed:mission:mis-today-1",
+        "createdAt": "2026-12-12T10:00:00.000Z",
+        "updatedAt": "2026-12-12T10:00:00.000Z",
+        "deletedAt": null
+      },
+      {
+        "id": "xp-2",
+        "amount": -5,
+        "reason": "manual_adjustment",
+        "ruleVersion": 1,
+        "sourceType": null,
+        "sourceId": null,
+        "occurredAt": "2026-12-13T09:00:00.000Z",
+        "reversalOf": null,
+        "note": "Corrected a practice award that was logged twice.",
+        "dedupeKey": "manual:xp-2",
+        "createdAt": "2026-12-13T09:00:00.000Z",
+        "updatedAt": "2026-12-13T09:00:00.000Z",
+        "deletedAt": null
+      },
+      {
+        "id": "xp-3",
+        "amount": 10,
+        "reason": "habit_consistency",
+        "ruleVersion": 1,
+        "sourceType": "habitLog",
+        "sourceId": "habitlog-1",
+        "occurredAt": "2026-12-11T07:00:00.000Z",
+        "reversalOf": null,
+        "note": "",
+        "dedupeKey": "habit_consistency:habitLog:habitlog-1",
+        "createdAt": "2026-12-11T07:00:00.000Z",
+        "updatedAt": "2026-12-12T07:00:00.000Z",
+        "deletedAt": "2026-12-12T07:00:00.000Z"
+      }
+    ]
+  }
+}

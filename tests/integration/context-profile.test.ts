@@ -23,8 +23,8 @@ beforeEach(async () => {
 })
 
 describe('personal context record', () => {
-  it('adds schema 11 with the contextItems table', () => {
-    expect(SCHEMA_VERSION).toBe(11)
+  it('keeps the contextItems table added in schema 11', () => {
+    expect(SCHEMA_VERSION).toBeGreaterThanOrEqual(11)
     expect(db.tables.map((t) => t.name)).toContain('contextItems')
   })
 

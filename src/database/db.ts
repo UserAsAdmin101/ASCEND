@@ -46,6 +46,7 @@ export class AscendDB extends Dexie {
   strategicGoals!: Table<S.StrategicGoal, string>
   strategicGoalLinks!: Table<S.StrategicGoalLink, string>
   contextItems!: Table<S.ContextItem, string>
+  xpEvents!: Table<S.XpEvent, string>
 
   constructor(name = 'ascend') {
     super(name)
