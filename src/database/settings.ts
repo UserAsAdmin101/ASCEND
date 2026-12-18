@@ -32,4 +32,6 @@ export const SETTING_DEFAULTS = {
   quietHours: null as { start: string; end: string } | null,
   priorityAreas: [] as string[],
   energyCheckIn: null as { date: string; level: 'low' | 'normal' | 'high' } | null,
+  // Daily plan confirmation (V080-011): the accepted mission ids for one local day.
+  dailyPlan: null as { date: string; accepted: string[] } | null,
 }

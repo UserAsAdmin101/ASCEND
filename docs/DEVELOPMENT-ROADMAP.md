@@ -242,10 +242,12 @@ Schema 11 is append-only: it only adds the `contextItems` table, the 10 → 11 b
 
 ### V080-011 — Daily plan confirmation (P1)
 
-- [ ] Add a daily plan summary based on existing deterministic suggestions.
-- [ ] Let users accept, edit or skip suggested missions.
-- [ ] Distinguish planned work from work already committed.
-- [ ] Show the estimated total workload.
+- [x] Add a daily plan summary based on existing deterministic suggestions. Today has a **Daily plan** card built from `suggestMissions` with the user's planning preferences. It shows counts and minutes for committed and suggested work, the estimated total workload, and how many missions are completed today. Logic lives in `src/services/dailyPlan.ts`.
+- [x] Let users accept, edit or skip suggested missions. Each suggested mission has **Accept** (moves it into committed work), **Edit** (change title, estimate or priority through a small dialog; the total workload updates) and **Skip** (calls `skipMission`, so it leaves the plan and stays in History). **Confirm plan** accepts every suggestion at once, and **Reopen plan** clears today's accepted list.
+- [x] Distinguish planned work from work already committed. Missions in progress and accepted missions count as **Committed work** and show a Committed or In progress badge. Unaccepted suggestions sit in a separate **Suggested · waiting for your decision** list and carry a Suggested badge in the To do list until accepted.
+- [x] Show the estimated total workload. The summary line shows committed minutes, suggested minutes and the estimated total workload in minutes, using each mission's estimate or the 25-minute default when it has none. Completed missions are counted separately and are not part of the workload.
+
+The accepted ids are stored in the `dailyPlan` setting with the local date, so the confirmation counts only for that day and a new day starts fresh. No schema change.
 
 ## 4.4 Quality and release gate
 

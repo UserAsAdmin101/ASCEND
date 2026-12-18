@@ -5,6 +5,7 @@ import { CalendarClock, Check, Pause, Play, SkipForward, Square, Trash2 } from '
 import { Button, inputClass } from '../../components/ui/Button'
 import { Card, CardHeader } from '../../components/ui/Card'
 import { EmptyState } from '../../components/ui/EmptyState'
+import { Field, FormDialog } from '../../components/ui/FormDialog'
 import { repos } from '../../database/repositories'
 import type { LifeDomain, Mission, Priority } from '../../database/schema'
 import { useSetting } from '../../hooks/useSetting'
@@ -33,6 +34,16 @@ import {
   type PlanningStyle,
   type TimeRange,
 } from '../../services/planning'
+import {
+  NO_DAILY_PLAN,
+  acceptPlanMission,
+  buildDailyPlan,
+  confirmDailyPlan,
+  missionEstimate,
+  planAcceptedIds,
+  reopenDailyPlan,
+  type DailyPlanState,
+} from '../../services/dailyPlan'
 import { useUi } from '../../stores/ui'
 import { FinishDialog, RescheduleDialog } from './dialogs'
 import { GoalWhy } from '../../components/ui/GoalWhy'
@@ -49,6 +60,7 @@ export function TodayTab() {
   const [quietHours] = useSetting<TimeRange | null>('quietHours', NO_RANGE)
   const [priorityAreas] = useSetting<LifeDomain[]>('priorityAreas', NO_AREAS)
   const [checkIn] = useSetting<EnergyCheckIn | null>('energyCheckIn', NO_CHECKIN)
+  const [savedPlan] = useSetting<DailyPlanState | null>('dailyPlan', NO_DAILY_PLAN)
   const today = todayIn(tz)
   const nowTime = hhmmIn(tz)
   const energy = energyForDate(checkIn, today)
@@ -61,6 +73,10 @@ export function TodayTab() {
   const [custom, setCustom] = useState('')
   const [finishing, setFinishing] = useState<Mission | null>(null)
   const [rescheduling, setRescheduling] = useState<Mission | null>(null)
+  const [editingPlan, setEditingPlan] = useState<Mission | null>(null)
+  const [planTitle, setPlanTitle] = useState('')
+  const [planEstimate, setPlanEstimate] = useState('')
+  const [planPriority, setPlanPriority] = useState<Priority>('medium')
 
   const defaultAvailable = plannedMinutesNow({ missionSize, workingHours }, nowTime, preferred)
   const available = picked ?? defaultAvailable
@@ -87,6 +103,8 @@ export function TodayTab() {
   ].filter(Boolean)
 
   if (!missions) return null
+  const acceptedIds = planAcceptedIds(savedPlan, today)
+  const plan = buildDailyPlan({ missions, suggested: suggestion.suggested, accepted: acceptedIds })
   const open = sortForToday(missions.filter((m) => m.status === 'planned' || m.status === 'in_progress'))
   const done = missions.filter((m) => m.status === 'completed')
   const timerMission = t.timer ? missions.find((m) => m.id === t.timer!.missionId) : undefined
@@ -104,7 +122,9 @@ export function TodayTab() {
               >
                 {m.title}
               </Link>
-              {suggestedIds.has(m.id) ? (
+              {acceptedIds.includes(m.id) && m.status === 'planned' ? (
+                <span className="ml-2 rounded-md bg-elevated px-1.5 py-0.5 text-xs text-accent-text">Committed</span>
+              ) : suggestedIds.has(m.id) ? (
                 <span className="ml-2 rounded-md bg-elevated px-1.5 py-0.5 text-xs text-accent-text">Suggested</span>
               ) : null}
             </p>
@@ -239,6 +259,113 @@ export function TodayTab() {
         <p className="mt-1 text-xs text-muted">{context.join(' · ')}</p>
       </Card>
 
+      <Card>
+        <CardHeader
+          title="Daily plan"
+          action={
+            plan.proposed.length > 0 ? (
+              <Button
+                variant="primary"
+                onClick={() =>
+                  void confirmDailyPlan(
+                    today,
+                    plan.proposed.map((m) => m.id),
+                  )
+                }
+              >
+                <Check size={15} aria-hidden /> Confirm plan
+              </Button>
+            ) : plan.confirmed ? (
+              <Button variant="ghost" onClick={() => void reopenDailyPlan()}>
+                Reopen plan
+              </Button>
+            ) : null
+          }
+        />
+        <p className="text-muted" role="status">
+          Committed: {plan.committed.length} {plan.committed.length === 1 ? 'mission' : 'missions'} ·{' '}
+          {plan.committedMin} min. Suggested: {plan.proposed.length}{' '}
+          {plan.proposed.length === 1 ? 'mission' : 'missions'} · {plan.proposedMin} min. Estimated total workload:{' '}
+          {plan.totalMin} min
+          {plan.completedCount > 0 ? ` · ${plan.completedCount} completed today` : ''}.
+        </p>
+        <p className="mt-1 text-xs text-muted">
+          Committed work is in progress or already accepted. Suggested work is not in the plan until you accept it.
+          These are recommendations, not limits.
+        </p>
+
+        {plan.proposed.length > 0 ? (
+          <section className="mt-4" aria-label="Suggested for today's plan">
+            <h3 className="label mb-1">Suggested · waiting for your decision</h3>
+            <ul className="divide-y divide-line">
+              {plan.proposed.map((m) => (
+                <li key={m.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 py-2.5">
+                  <div className="min-w-0 flex-1">
+                    <Link
+                      to={`/missions/mission/${m.id}`}
+                      className="font-medium hover:text-accent-text hover:underline hover:underline-offset-2"
+                    >
+                      {m.title}
+                    </Link>
+                    <p className="num text-xs text-muted">
+                      {missionEstimate(m)} min{m.estimateMin ? '' : ' (assumed)'}
+                    </p>
+                  </div>
+                  <Button onClick={() => void acceptPlanMission(today, m.id)}>
+                    <Check size={15} aria-hidden /> Accept
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    onClick={() => {
+                      setPlanTitle(m.title)
+                      setPlanEstimate(m.estimateMin === null ? '' : String(m.estimateMin))
+                      setPlanPriority(m.priority)
+                      setEditingPlan(m)
+                    }}
+                  >
+                    Edit
+                  </Button>
+                  <Button variant="ghost" onClick={() => void skipMission(m)}>
+                    <SkipForward size={15} aria-hidden /> Skip
+                  </Button>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
+
+        {plan.committed.length > 0 ? (
+          <section className="mt-4" aria-label="Committed work">
+            <h3 className="label mb-1">Committed work</h3>
+            <ul className="divide-y divide-line">
+              {plan.committed.map((m) => (
+                <li key={m.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2">
+                  <Link
+                    to={`/missions/mission/${m.id}`}
+                    className="min-w-0 flex-1 font-medium hover:text-accent-text hover:underline hover:underline-offset-2"
+                  >
+                    {m.title}
+                  </Link>
+                  <span className="num text-xs text-muted">{missionEstimate(m)} min</span>
+                  <span className="rounded-md bg-elevated px-1.5 py-0.5 text-xs text-accent-text">
+                    {m.status === 'in_progress' ? 'In progress' : 'Committed'}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
+
+        {plan.confirmed ? (
+          <p className="mt-3 text-sm text-accent-text">
+            Plan confirmed for today: {plan.committed.length} {plan.committed.length === 1 ? 'mission' : 'missions'},{' '}
+            {plan.totalMin} min estimated.
+          </p>
+        ) : plan.proposed.length === 0 && plan.committed.length === 0 ? (
+          <p className="mt-3 text-sm text-muted">Nothing open to plan today.</p>
+        ) : null}
+      </Card>
+
       {t.timer ? (
         <Card className="flex flex-wrap items-center justify-between gap-4 border-accent-text">
           <div>
@@ -296,6 +423,60 @@ export function TodayTab() {
         onClose={() => setFinishing(null)}
       />
       <RescheduleDialog mission={rescheduling} today={today} onClose={() => setRescheduling(null)} />
+      <FormDialog
+        open={editingPlan !== null}
+        title={editingPlan ? `Edit suggestion: ${editingPlan.title}` : 'Edit suggestion'}
+        submitLabel="Save changes"
+        onClose={() => setEditingPlan(null)}
+        onSubmit={async () => {
+          if (!editingPlan) return
+          const title = planTitle.trim()
+          if (!title) return 'Enter a title for the mission.'
+          const estimateMin = planEstimate === '' ? null : Number(planEstimate)
+          if (estimateMin !== null && (!Number.isFinite(estimateMin) || estimateMin <= 0)) {
+            return 'Choose a valid estimate.'
+          }
+          await repos.missions.update(editingPlan.id, { title, estimateMin, priority: planPriority })
+        }}
+      >
+        <Field label="Title">
+          <input
+            className={inputClass}
+            value={planTitle}
+            onChange={(e) => setPlanTitle(e.target.value)}
+            maxLength={120}
+          />
+        </Field>
+        <div className="grid grid-cols-2 gap-4">
+          <Field label="Estimate">
+            <select className={inputClass} value={planEstimate} onChange={(e) => setPlanEstimate(e.target.value)}>
+              <option value="">No estimate</option>
+              {[...new Set(['10', '15', '20', '30', '45', '60', '90', '120', planEstimate])]
+                .filter(Boolean)
+                .sort((a, b) => Number(a) - Number(b))
+                .map((v) => (
+                  <option key={v} value={v}>
+                    {v} min
+                  </option>
+                ))}
+            </select>
+          </Field>
+          <Field label="Priority">
+            <select
+              className={inputClass}
+              value={planPriority}
+              onChange={(e) => setPlanPriority(e.target.value as Priority)}
+            >
+              <option value="high">High</option>
+              <option value="medium">Medium</option>
+              <option value="low">Low</option>
+            </select>
+          </Field>
+        </div>
+        <p className="-mt-2 text-xs text-muted">
+          The change applies to the mission itself, and the total workload updates.
+        </p>
+      </FormDialog>
     </div>
   )
 }
