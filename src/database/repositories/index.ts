@@ -98,10 +98,30 @@ export function createRepos(database: AscendDB) {
         const rows = await database.missions.where('scheduledDate').equals(date).toArray()
         return rows.filter((m) => m.deletedAt === null)
       },
-      async setStatus(id: string, status: MissionStatus): Promise<void> {
-        await missions.update(id, {
-          status,
-          completedAt: status === 'completed' ? new Date().toISOString() : null,
+      async openBefore(date: string): Promise<Mission[]> {
+        return database.missions
+          .where('scheduledDate')
+          .below(date)
+          .filter((m) => m.deletedAt === null && (m.status === 'planned' || m.status === 'in_progress'))
+          .toArray()
+      },
+      async setStatus(id: string, status: MissionStatus): Promise<boolean> {
+        return database.transaction('rw', database.missions, async () => {
+          const mission = await missions.get(id)
+          if (!mission) return false
+          if (status === 'planned' && mission.projectTaskId) {
+            const other = await database.missions
+              .where('projectTaskId')
+              .equals(mission.projectTaskId)
+              .filter((m) => m.id !== id && (m.status === 'planned' || m.status === 'in_progress'))
+              .first()
+            if (other) return false
+          }
+          await missions.update(id, {
+            status,
+            completedAt: status === 'completed' ? new Date().toISOString() : null,
+          })
+          return true
         })
       },
     },

@@ -24,6 +24,7 @@ import { formatINR, formatINRWhole } from '../../lib/money'
 import { monthSummary, netWorth } from '../../services/calculations/finance'
 import { habitWeekTotal } from '../../services/calculations/habits'
 import { useUi } from '../../stores/ui'
+import { toast } from '../../stores/toasts'
 import { useSetting } from '../../hooks/useSetting'
 import { buildTips } from '../../lib/tips'
 import { goalProgressCards } from '../../services/calculations/goalDashboard'
@@ -82,7 +83,9 @@ export function DailyCard({ data, today, tz, weekStart }: Ctx) {
           <span className="label mb-1 block text-[8.5px]">Open from earlier</span>
           <span className="k-num">{earlier}</span>
           {earlier > 0 ? (
-            <span className="mono mt-0.5 block text-[8.5px] uppercase tracking-[0.1em]">Reschedule or close</span>
+            <Link className={`${linkClass} mt-0.5 block`} to="/missions/today">
+              Review earlier missions
+            </Link>
           ) : null}
         </div>
       </div>
@@ -207,7 +210,11 @@ function MissionRow({ mission }: { mission: Mission }) {
         role="checkbox"
         aria-checked={done}
         aria-label={done ? `Mark "${mission.title}" as not done` : `Mark "${mission.title}" as done`}
-        onClick={() => void repos.missions.setStatus(mission.id, done ? 'planned' : 'completed')}
+        onClick={async () => {
+          const updated = await repos.missions.setStatus(mission.id, done ? 'planned' : 'completed')
+          if (!updated)
+            toast('This mission could not be changed. Check for another open session for the task.', { tone: 'danger' })
+        }}
         className={`grid size-4 place-items-center border border-fg ${done ? 'bg-fg text-bg' : 'hover:bg-elevated'}`}
       >
         {done ? <Check size={11} strokeWidth={3} aria-hidden /> : null}

@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { AscendDB } from '../../src/database/db'
 import { deleteRule } from '../../src/database/integrity'
-import { SCHEMA_VERSION } from '../../src/database/migrations'
+import { migrations, SCHEMA_VERSION } from '../../src/database/migrations'
 import { createRepos, type Repos } from '../../src/database/repositories'
 import { createBackup, restoreBackup, validateBackup } from '../../src/services/backup/backup'
 import { XP_RULE_VERSION, awardXp, reverseXp, xpForSource, xpLedger, xpTotal } from '../../src/services/xpLedger'
@@ -34,7 +34,7 @@ beforeEach(async () => {
 
 describe('XP ledger', () => {
   it('adds schema 12 with the xpEvents table', () => {
-    expect(SCHEMA_VERSION).toBe(12)
+    expect(migrations.find((migration) => migration.version === 12)?.stores.xpEvents).toBeDefined()
     expect(db.tables.map((t) => t.name)).toContain('xpEvents')
     expect(deleteRule('xpEvents')).toBe('allow')
   })
@@ -263,7 +263,7 @@ describe('XP ledger', () => {
       counts: Record<string, number>
       tables: Record<string, Record<string, unknown>[]>
     }
-    expect(backup.schemaVersion).toBe(12)
+    expect(backup.schemaVersion).toBe(SCHEMA_VERSION)
     expect(backup.counts.xpEvents).toBe(4)
     const valid = await validateBackup(backup, db)
     expect(valid.ok, valid.ok ? '' : valid.errors.join('; ')).toBe(true)
@@ -290,6 +290,6 @@ describe('XP ledger', () => {
     expect(await xpTotal(db)).toBe(0)
     expect(await db.xpEvents.count()).toBe(0)
     expect(await repos.contextItems.list().then((rows) => rows.length)).toBe(2)
-    expect((await db.settings.get('schemaVersion'))?.value).toBe(12)
+    expect((await db.settings.get('schemaVersion'))?.value).toBe(SCHEMA_VERSION)
   })
 })

@@ -2,10 +2,51 @@ import type { AscendDB } from '../database/db'
 import { db as defaultDb } from '../database/db'
 import { createRepos } from '../database/repositories'
 import type { Mission } from '../database/schema'
+import { isBusinessDate, localDate } from '../lib/dates'
 import { setSetting } from '../database/settings'
 import type { TimerState } from './calculations/missions'
 
 export const TIMER_KEY = 'activeTimer'
+
+/** Logs activity that already happened. It is a mission, not a scheduled task or a study session. */
+export async function logCompletedActivity(
+  input: {
+    title: string
+    minutes: number
+    categoryId?: string | null
+    strategicGoalId?: string | null
+    timezone: string
+  },
+  database: AscendDB = defaultDb,
+  now = new Date(),
+): Promise<Mission> {
+  const title = input.title.trim()
+  if (!title || title.length > 120) throw new Error('Enter an activity of 1 to 120 characters.')
+  if (!Number.isInteger(input.minutes) || input.minutes < 0 || input.minutes > 1440)
+    throw new Error('Enter a whole number from 0 to 1440 minutes.')
+  const repos = createRepos(database)
+  return database.transaction('rw', database.missions, database.categories, database.strategicGoals, async () => {
+    if (input.categoryId && (await repos.categories.get(input.categoryId))?.type !== 'mission')
+      throw new Error('That category is no longer available. Choose another category.')
+    if (input.strategicGoalId && !(await repos.strategicGoals.get(input.strategicGoalId)))
+      throw new Error('That life goal is no longer available. Choose another goal.')
+    return repos.missions.create({
+      title,
+      description: '',
+      categoryId: input.categoryId || null,
+      skillId: null,
+      templateId: null,
+      strategicGoalId: input.strategicGoalId || null,
+      scheduledDate: localDate(now, input.timezone),
+      status: 'completed',
+      priority: 'medium',
+      estimateMin: null,
+      actualMin: input.minutes,
+      completionNotes: '',
+      completedAt: now.toISOString(),
+    })
+  })
+}
 
 /** Completes a mission, records a study session for the minutes spent, and clears its timer. */
 export async function finishMission(
@@ -17,6 +58,9 @@ export async function finishMission(
   const now = new Date()
   const minutes = Math.max(0, Math.round(input.minutes))
   await database.transaction('rw', database.missions, database.studySessions, database.settings, async () => {
+    const current = await repos.missions.get(mission.id)
+    if (!current || (current.status !== 'planned' && current.status !== 'in_progress')) return
+    mission = current
     if (minutes > 0) {
       await repos.studySessions.create({
         skillId: mission.skillId,
@@ -44,8 +88,13 @@ export async function rescheduleMission(
   newDate: string,
   database: AscendDB = defaultDb,
 ): Promise<void> {
+  if (!isBusinessDate(newDate)) throw new Error('Choose a valid date.')
   const repos = createRepos(database)
   await database.transaction('rw', database.missions, database.settings, async () => {
+    const current = await repos.missions.get(mission.id)
+    if (!current || (current.status !== 'planned' && current.status !== 'in_progress')) return
+    if (newDate === current.scheduledDate) return
+    mission = current
     await repos.missions.update(mission.id, { status: 'rescheduled', completedAt: null })
     await repos.missions.create({
       title: mission.title,
@@ -54,6 +103,7 @@ export async function rescheduleMission(
       skillId: mission.skillId,
       templateId: mission.templateId,
       strategicGoalId: mission.strategicGoalId ?? null,
+      ...(mission.projectTaskId ? { projectTaskId: mission.projectTaskId } : {}),
       scheduledDate: newDate,
       status: 'planned',
       priority: mission.priority,
@@ -68,9 +118,14 @@ export async function rescheduleMission(
 }
 
 export async function skipMission(mission: Mission, database: AscendDB = defaultDb): Promise<void> {
-  await createRepos(database).missions.update(mission.id, { status: 'skipped', completedAt: null })
-  const timer = (await database.settings.get(TIMER_KEY))?.value as TimerState | null | undefined
-  if (timer?.missionId === mission.id) await setSetting(database, TIMER_KEY, null)
+  const repos = createRepos(database)
+  await database.transaction('rw', database.missions, database.settings, async () => {
+    const current = await repos.missions.get(mission.id)
+    if (!current || (current.status !== 'planned' && current.status !== 'in_progress')) return
+    await repos.missions.update(mission.id, { status: 'skipped', completedAt: null })
+    const timer = (await database.settings.get(TIMER_KEY))?.value as TimerState | null | undefined
+    if (timer?.missionId === mission.id) await setSetting(database, TIMER_KEY, null)
+  })
 }
 
 /**

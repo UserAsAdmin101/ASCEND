@@ -10,6 +10,8 @@ import { isNativeApp } from '../../lib/platform'
 import { restoreBackup, validateBackup } from '../../services/backup/backup'
 import {
   UPDATE_KEYS,
+  apkInstallMessage,
+  apkPromptOffer,
   applyPendingUpdate,
   clearSkippedVersion,
   defaultManifestUrl,
@@ -22,6 +24,12 @@ import {
   type UpdateOutcome,
 } from '../../services/update'
 import { deleteSnapshot, listSnapshots, readSnapshot } from '../../services/update/snapshot'
+import {
+  APK_NOTIFICATIONS_KEY,
+  maybePostApkNotification,
+  requestApkNotificationPermission,
+} from '../../services/update/apkNotifications'
+import { loadAppIdentity } from '../../services/update/native'
 
 /**
  * Settings → Updates. The only place the update system is visible: the check
@@ -75,6 +83,8 @@ export function UpdatesSettings() {
   const [manifestUrl, setManifestUrl] = useSetting<string>(UPDATE_KEYS.url, defaultManifestUrl())
   const [auto, setAuto] = useSetting<boolean>(UPDATE_KEYS.auto, true)
   const [wifiOnly, setWifiOnly] = useSetting<boolean>(UPDATE_KEYS.wifiOnly, true)
+  const [apkNotifications, setApkNotifications] = useSetting(APK_NOTIFICATIONS_KEY, false)
+  const [changingNotifications, setChangingNotifications] = useState(false)
   // The typed address is a draft until Save: no effect copies the stored value
   // back into state, so the field cannot fight the user.
   const [urlDraft, setUrlDraft] = useState<string | null>(null)
@@ -141,20 +151,38 @@ export function UpdatesSettings() {
     setBusy(true)
     setMessage('')
     try {
-      const result = await installApkUpdate()
-      setMessage(
-        result === 'permission'
-          ? 'Android needs permission first: allow ASCEND to install unknown apps, then tap Install again.'
-          : result === 'started'
-            ? 'Android is ready to install the update. Confirm the install in the dialog.'
-            : result === 'none'
-              ? 'There is no full APK to install right now.'
-              : result === 'unsupported'
-                ? 'The APK installer is only available in the Android app.'
-                : 'The update could not be installed. Nothing was changed.',
-      )
+      setMessage(apkInstallMessage(await installApkUpdate(db, apk ?? undefined)))
     } finally {
       setBusy(false)
+    }
+  }
+
+  async function toggleApkNotifications() {
+    setChangingNotifications(true)
+    setMessage('')
+    try {
+      if (apkNotifications) {
+        await setApkNotifications(false)
+        setMessage('Android update notifications are off. In-app update notices still work.')
+        return
+      }
+      const permission = await requestApkNotificationPermission()
+      if (permission !== 'allowed') {
+        setMessage(
+          permission === 'unsupported'
+            ? 'Android notification support needs a newer app build. In-app notices still work.'
+            : 'Notification permission is off. You can allow it in Android Settings; in-app notices still work.',
+        )
+        return
+      }
+      await setApkNotifications(true)
+      setMessage('Android update notifications are on.')
+      const offer = apkPromptOffer(apk, last, await loadAppIdentity().catch(() => null), null)
+      if (offer) await maybePostApkNotification(db, offer)
+    } catch {
+      setMessage('The notification preference could not be saved. In-app notices still work.')
+    } finally {
+      setChangingNotifications(false)
     }
   }
 
@@ -253,6 +281,17 @@ export function UpdatesSettings() {
 
       <Card>
         <CardHeader title="Update settings" />
+        {isNativeApp() ? (
+          <div className="mb-4 border border-line p-3">
+            <p className="font-medium">Android update notifications</p>
+            <p className="mt-1 text-xs text-muted">
+              Show an Android notification when ASCEND finds a new APK. Nothing downloads until you choose it.
+            </p>
+            <Button className="mt-2" disabled={changingNotifications} onClick={() => void toggleApkNotifications()}>
+              {apkNotifications ? 'Turn off Android update notifications' : 'Enable Android update notifications'}
+            </Button>
+          </div>
+        ) : null}
         <label className="flex items-start gap-2">
           <input type="checkbox" className="mt-0.5" checked={auto} onChange={(e) => void setAuto(e.target.checked)} />
           <span>

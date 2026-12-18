@@ -12,6 +12,7 @@ import { UpdatePrompt } from './UpdatePrompt'
 
 // Overlays, not part of the first paint: they pull in react-hook-form, zod and
 // the whole search service, so they load on first use.
+const ApkUpdatePrompt = lazy(() => import('./ApkUpdatePrompt').then((m) => ({ default: m.ApkUpdatePrompt })))
 const QuickAddDialog = lazy(() =>
   import('../../features/missions/QuickAddDialog').then((m) => ({ default: m.QuickAddDialog })),
 )
@@ -134,6 +135,31 @@ export function AppShell() {
     else if (!menuOpen && dx > 0) setMenuOpen(true)
   }
 
+  useEffect(() => {
+    if (!isNativeApp()) return
+    let active = true
+    let remove: (() => Promise<void>) | undefined
+    void import('@capacitor/app')
+      .then(async ({ App }) => {
+        if (!active) return
+        const showUpdates = (url?: string) => {
+          if (active && url === 'ascend://updates') navigate('/settings/updates')
+        }
+        const listener = await App.addListener('appUrlOpen', ({ url }) => showUpdates(url))
+        if (!active) {
+          void listener.remove()
+          return
+        }
+        remove = () => listener.remove()
+        showUpdates((await App.getLaunchUrl())?.url)
+      })
+      .catch(() => {})
+    return () => {
+      active = false
+      if (remove) void remove()
+    }
+  }, [navigate])
+
   return (
     <div className="isolate flex h-full" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
       <div
@@ -178,7 +204,13 @@ export function AppShell() {
         <ShortcutsDialog />
       </Suspense>
       <Toaster />
-      <UpdatePrompt />
+      {isNativeApp() ? (
+        <Suspense fallback={null}>
+          <ApkUpdatePrompt />
+        </Suspense>
+      ) : (
+        <UpdatePrompt />
+      )}
     </div>
   )
 }

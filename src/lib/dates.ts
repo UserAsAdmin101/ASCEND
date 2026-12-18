@@ -13,6 +13,13 @@ export function localDate(value: Date | string, tz: string = DEFAULT_TZ): string
   }).format(date)
 }
 
+/** Validate a real calendar day without interpreting it in the host time zone. */
+export function isBusinessDate(day: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return false
+  const parsed = new Date(day)
+  return Number.isFinite(parsed.getTime()) && parsed.toISOString().slice(0, 10) === day
+}
+
 export const todayIn = (tz: string = DEFAULT_TZ): string => localDate(new Date(), tz)
 
 export function weekRange(day: string, weekStartsOn: 0 | 1): { start: string; end: string } {

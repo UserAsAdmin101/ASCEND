@@ -2,6 +2,8 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { AscendDB } from '../../src/database/db'
 import { createRepos, type Repos } from '../../src/database/repositories'
 import { convertTaskToMission } from '../../src/services/taskActions'
+import { finishMission, rescheduleMission } from '../../src/services/missionActions'
+import { createBackup, restoreBackup, validateBackup } from '../../src/services/backup/backup'
 
 let n = 0
 let db: AscendDB
@@ -49,6 +51,7 @@ describe('task-to-mission conversion', () => {
       priority: 'medium',
       scheduledDate: '2026-12-17',
       strategicGoalId: 'sg-task',
+      projectTaskId: t.id,
       actualMin: 0,
       completedAt: null,
     })
@@ -64,6 +67,49 @@ describe('task-to-mission conversion', () => {
     expect(mission?.strategicGoalId).toBe('sg-project')
   })
 
+  it('deduplicates concurrent scheduling and keeps the link after moving and restoring', async () => {
+    const p = await project()
+    const t = await task(p.id)
+    const scheduledDate = '2026-12-17'
+    const [a, b] = await Promise.all([
+      convertTaskToMission(t.id, { scheduledDate }, db),
+      convertTaskToMission(t.id, { scheduledDate }, db),
+    ])
+    expect(a).not.toBeNull()
+    expect(b?.id).toBe(a?.id)
+    await Promise.all([rescheduleMission(a!, '2026-12-18', db), rescheduleMission(a!, '2026-12-19', db)])
+    const rows = await repos.missions.list()
+    const active = rows.filter((m) => m.status === 'planned')
+    expect(active).toHaveLength(1)
+    const current = active[0]!
+    expect(current.projectTaskId).toBe(t.id)
+    await repos.missions.softDelete(current.id)
+    expect((await convertTaskToMission(t.id, { scheduledDate }, db))?.id).toBe(current.id)
+    await repos.missions.restore(current.id)
+    const snapshot = await createBackup(db)
+    const restored = new AscendDB(`task-restored-${++n}`)
+    try {
+      const validated = await validateBackup(snapshot, restored)
+      if (!validated.ok) throw new Error(validated.errors.join('; '))
+      await restoreBackup(restored, validated.backup)
+      expect((await convertTaskToMission(t.id, { scheduledDate }, restored))?.id).toBe(current.id)
+    } finally {
+      restored.close()
+    }
+  })
+
+  it('keeps task completion separate and prevents reopening into another open session', async () => {
+    const p = await project()
+    const t = await task(p.id)
+    const original = await convertTaskToMission(t.id, { scheduledDate: '2026-12-17' }, db)
+    await finishMission(original!, { minutes: 10, notes: 'First part' }, db)
+    expect((await repos.projectTasks.get(t.id))?.status).toBe('todo')
+    const next = await convertTaskToMission(t.id, { scheduledDate: '2026-12-18' }, db)
+    expect(next?.id).not.toBe(original?.id)
+    expect(await repos.missions.setStatus(original!.id, 'planned')).toBe(false)
+    expect((await repos.missions.get(original!.id))?.status).toBe('completed')
+  })
+
   it('needs a live task and a valid date', async () => {
     const p = await project()
     const t = await task(p.id)
@@ -74,6 +120,7 @@ describe('task-to-mission conversion', () => {
 
     const live = await task(p.id)
     await expect(convertTaskToMission(live.id, { scheduledDate: 'tomorrow' }, db)).rejects.toThrow(/valid date/)
+    await expect(convertTaskToMission(live.id, { scheduledDate: '2026-02-30' }, db)).rejects.toThrow(/valid date/)
     expect(await repos.missions.list()).toHaveLength(0)
   })
 })

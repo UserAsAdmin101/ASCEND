@@ -7,21 +7,32 @@ import { Card, CardHeader } from '../../components/ui/Card'
 import { EmptyState } from '../../components/ui/EmptyState'
 import { Field, FormDialog } from '../../components/ui/FormDialog'
 import { GoalWhy } from '../../components/ui/GoalWhy'
+import { db } from '../../database/db'
 import { repos } from '../../database/repositories'
 import type { ProjectTask } from '../../database/schema'
 import { useSetting } from '../../hooks/useSetting'
-import { localDate, todayIn } from '../../lib/dates'
+import { useLocalDay } from '../../hooks/useLocalDay'
+import { isBusinessDate, localDate } from '../../lib/dates'
 import { trash } from '../../lib/trash'
 import { isHttpUrl } from '../../services/calculations/career'
 import { setProjectMilestones, setProjectSkills } from '../../services/projectActions'
-import { convertTaskToMission } from '../../services/taskActions'
+import { convertTaskToMission, isOpenTaskMission } from '../../services/taskActions'
 
 export function ProjectDetail() {
   const { projectId = '' } = useParams()
   const [tz] = useSetting('timezone', 'Asia/Kolkata')
-  const today = todayIn(tz)
-  const data = useLiveQuery(
-    async () => ({
+  const today = useLocalDay(tz)
+  const data = useLiveQuery(async () => {
+    const projectTasks = (await db.projectTasks.where('projectId').equals(projectId).toArray()).filter(
+      (task) => task.deletedAt === null,
+    )
+    const taskMissions = projectTasks.length
+      ? await db.missions
+          .where('projectTaskId')
+          .anyOf(projectTasks.map((task) => task.id))
+          .toArray()
+      : []
+    return {
       project: await repos.projects.get(projectId),
       goals: await repos.strategicGoals.list(),
       milestones: await repos.milestones.list(),
@@ -29,17 +40,18 @@ export function ProjectDetail() {
       quarters: await repos.quarters.list(),
       milestoneLinks: await repos.projectMilestones.list(),
       skillLinks: await repos.projectSkills.list(),
-      projectTasks: await repos.projectTasks.list(),
-    }),
-    [projectId],
-  )
+      projectTasks,
+      taskMissions,
+    }
+  }, [projectId])
   const [milestoneDialog, setMilestoneDialog] = useState(false)
   const [skillDialog, setSkillDialog] = useState(false)
   const [milestoneIds, setMilestoneIds] = useState<string[]>([])
   const [skillIds, setSkillIds] = useState<string[]>([])
   const [taskTitle, setTaskTitle] = useState('')
   const [taskGoal, setTaskGoal] = useState('')
-  const [taskMessage, setTaskMessage] = useState<{ missionId: string; date: string } | null>(null)
+  const [schedulingTask, setSchedulingTask] = useState<ProjectTask | null>(null)
+  const [scheduleDate, setScheduleDate] = useState('')
   const [editingTask, setEditingTask] = useState<ProjectTask | null>(null)
   const [editTaskTitle, setEditTaskTitle] = useState('')
   const [editTaskGoal, setEditTaskGoal] = useState('')
@@ -84,9 +96,9 @@ export function ProjectDetail() {
     setTaskGoal('')
   }
 
-  async function convertTask(taskId: string) {
-    const mission = await convertTaskToMission(taskId, { scheduledDate: today })
-    if (mission) setTaskMessage({ missionId: mission.id, date: today })
+  function scheduleTask(task: ProjectTask) {
+    setScheduleDate(today)
+    setSchedulingTask(task)
   }
 
   function openTaskEdit(t: ProjectTask) {
@@ -133,11 +145,18 @@ export function ProjectDetail() {
       <Card>
         <CardHeader title="Tasks" />
         {tasks.length === 0 ? (
-          <p className="text-sm text-muted">No tasks yet. Add the next concrete step, then convert it to a mission.</p>
+          <p className="text-sm text-muted">
+            No tasks yet. Add the next concrete step, then schedule time to work on it.
+          </p>
         ) : (
           <ul className="divide-y divide-line">
             {tasks.map((t) => {
               const done = t.status === 'done'
+              const related = data.taskMissions.filter((m) => m.projectTaskId === t.id)
+              const active = related.find(isOpenTaskMission)
+              const lastWork = related
+                .filter((m) => m.deletedAt === null && m.status === 'completed')
+                .sort((a, b) => (b.completedAt ?? b.updatedAt).localeCompare(a.completedAt ?? a.updatedAt))[0]
               return (
                 <li key={t.id} className="flex flex-wrap items-center gap-3 py-2">
                   <input
@@ -153,10 +172,31 @@ export function ProjectDetail() {
                       <span className="num block text-xs text-muted">Done {localDate(t.completedAt, tz)}</span>
                     ) : null}
                     <GoalWhy goalId={t.strategicGoalId} goals={data.goals} />
+                    {lastWork ? (
+                      <Link className="block text-xs underline" to={`/missions/mission/${lastWork.id}`}>
+                        Last work session · {localDate(lastWork.completedAt ?? lastWork.updatedAt, tz)}
+                      </Link>
+                    ) : null}
                   </span>
-                  <Button aria-label={`Convert to mission: ${t.title}`} onClick={() => void convertTask(t.id)}>
-                    Convert to mission
-                  </Button>
+                  {active ? (
+                    active.deletedAt === null ? (
+                      <Link
+                        aria-label={`Open scheduled mission: ${t.title}`}
+                        className="text-sm underline"
+                        to={`/missions/mission/${active.id}`}
+                      >
+                        Scheduled · {active.scheduledDate}
+                      </Link>
+                    ) : (
+                      <Link className="text-sm underline" to="/settings/trash">
+                        Scheduled mission in Trash
+                      </Link>
+                    )
+                  ) : !done ? (
+                    <Button aria-label={`Schedule task: ${t.title}`} onClick={() => scheduleTask(t)}>
+                      Schedule task
+                    </Button>
+                  ) : null}
                   <Button
                     variant="ghost"
                     className="size-8! px-0!"
@@ -178,14 +218,6 @@ export function ProjectDetail() {
             })}
           </ul>
         )}
-        {taskMessage ? (
-          <p role="status" className="mt-2 text-sm text-accent-text">
-            Mission planned for {taskMessage.date}.{' '}
-            <Link to={`/missions/mission/${taskMessage.missionId}`} className="underline underline-offset-2">
-              Open mission
-            </Link>
-          </p>
-        ) : null}
         <form
           className="mt-4 flex flex-wrap gap-2"
           onSubmit={(e) => {
@@ -293,6 +325,36 @@ export function ProjectDetail() {
           )}
         </Card>
       </div>
+
+      <FormDialog
+        open={schedulingTask !== null}
+        title={schedulingTask ? `Schedule: ${schedulingTask.title}` : 'Schedule task'}
+        submitLabel="Schedule mission"
+        onClose={() => setSchedulingTask(null)}
+        onSubmit={async () => {
+          if (!schedulingTask) return
+          if (!isBusinessDate(scheduleDate) || scheduleDate < today) return 'Choose today or a future date.'
+          try {
+            const mission = await convertTaskToMission(schedulingTask.id, { scheduledDate: scheduleDate })
+            if (!mission) return 'This task is no longer available to schedule.'
+          } catch {
+            return 'The mission could not be saved. Try again.'
+          }
+        }}
+      >
+        <Field label="Mission date">
+          <input
+            type="date"
+            className={inputClass}
+            min={today}
+            value={scheduleDate}
+            onChange={(e) => setScheduleDate(e.target.value)}
+          />
+        </Field>
+        <p className="text-sm text-muted">
+          This schedules work on the task. Check off the task separately when the whole task is done.
+        </p>
+      </FormDialog>
 
       <FormDialog
         open={editingTask !== null}

@@ -1,0 +1,28 @@
+{
+  "version": 13,
+  "note": "Optional project-task source index; earlier missions are not retroactively linked.",
+  "tables": {
+    "missions": [
+      {
+        "id": "mis-project-task-v13",
+        "title": "Configure OSPF",
+        "description": "From project: Home lab",
+        "categoryId": null,
+        "skillId": null,
+        "templateId": null,
+        "strategicGoalId": null,
+        "projectTaskId": "pt-2",
+        "scheduledDate": "2026-06-02",
+        "status": "planned",
+        "priority": "medium",
+        "estimateMin": null,
+        "actualMin": 0,
+        "completionNotes": "",
+        "completedAt": null,
+        "createdAt": "2026-06-01T09:00:00.000Z",
+        "updatedAt": "2026-06-01T09:00:00.000Z",
+        "deletedAt": null
+      }
+    ]
+  }
+}

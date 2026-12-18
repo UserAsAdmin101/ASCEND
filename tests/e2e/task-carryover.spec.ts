@@ -1,0 +1,53 @@
+import { expect, test } from '@playwright/test'
+import { openSeeded, watchForErrors } from './seed'
+
+test('a project task survives a missed day and logs one linked work session', async ({ page }) => {
+  const errors = watchForErrors(page)
+  await openSeeded(page)
+  await page.goto('/career/projects/pr-1')
+  await page.getByRole('textbox', { name: 'New task' }).fill('Verify linked carryover')
+  await page.getByRole('combobox', { name: 'Task life goal (optional)' }).selectOption('sg-1')
+  await page.getByRole('button', { name: 'Add task', exact: true }).click()
+  await page.getByRole('button', { name: 'Schedule task: Verify linked carryover' }).click()
+  const schedule = page.getByRole('dialog')
+  await expect(schedule.getByLabel('Mission date')).toHaveValue('2026-12-07')
+  await schedule.getByRole('button', { name: 'Schedule mission' }).click()
+  const scheduled = page.getByRole('link', { name: 'Open scheduled mission: Verify linked carryover' })
+  await expect(scheduled).toHaveCount(1)
+  await page.reload()
+  await expect(scheduled).toHaveCount(1)
+  const initialLink = await scheduled.getAttribute('href')
+
+  await page.clock.fastForward(24 * 60 * 60 * 1000)
+  await page.goto('/dashboard')
+  await page.getByRole('link', { name: 'Review earlier missions' }).click()
+  const earlier = page.getByRole('region', { name: /Open from earlier/ })
+  const task = earlier.getByRole('listitem').filter({ hasText: 'Verify linked carryover' })
+  await task.getByRole('button', { name: 'Move to today' }).click()
+  await expect(task).toHaveCount(0)
+  const moves = page
+    .locator('#main li')
+    .filter({ hasText: 'Verify linked carryover' })
+    .filter({
+      has: page.getByRole('button', { name: 'Finish', exact: true }),
+    })
+  await expect(moves).toHaveCount(1)
+  await page.route('**/*', (route) => route.abort())
+  await moves.getByRole('button', { name: 'Finish', exact: true }).click()
+  const finish = page.getByRole('dialog')
+  await finish.getByLabel('Time spent (minutes)').fill('10')
+  await finish.getByRole('button', { name: 'Complete mission' }).click()
+  await expect(page.getByRole('heading', { name: /Completed today/ })).toBeVisible()
+  await expect(moves).toHaveCount(0)
+  await page.unroute('**/*')
+
+  await page.goto('/career/projects/pr-1')
+  const taskRow = page.getByRole('listitem').filter({ hasText: 'Verify linked carryover' })
+  await expect(taskRow.getByRole('checkbox')).not.toBeChecked()
+  const work = taskRow.getByRole('link', { name: /Last work session/ })
+  await expect(work).toBeVisible()
+  expect(await work.getAttribute('href')).not.toBe(initialLink)
+  await page.goto('/dashboard')
+  await expect(page.getByRole('region', { name: 'Goal progress' })).toContainText('Verify linked carryover')
+  expect(errors).toEqual([])
+})

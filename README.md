@@ -18,7 +18,7 @@ Requires Node 22 LTS and pnpm.
 
 The app is sideloaded, not on Play. Download the newest APK from the public releases page:
 
-- **[Download the latest APK](https://github.com/UserAsAdmin101/ASCEND/releases/latest/download/ascend-0.8.0.apk)** (2 MB, Android 8.0 and newer)
+- **[Latest Android release](https://github.com/UserAsAdmin101/ASCEND/releases/latest)** (Android 8.0 and newer). Choose the `ascend-<version>.apk` asset.
 - [All releases](https://github.com/UserAsAdmin101/ASCEND/releases)
 
 Android asks for permission to install an app from this source the first time. The app then updates itself (docs/UPDATES.md).

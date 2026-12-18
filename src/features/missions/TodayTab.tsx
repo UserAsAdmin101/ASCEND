@@ -9,11 +9,12 @@ import { Field, FormDialog } from '../../components/ui/FormDialog'
 import { repos } from '../../database/repositories'
 import type { LifeDomain, Mission, Priority } from '../../database/schema'
 import { useSetting } from '../../hooks/useSetting'
+import { useLocalDay } from '../../hooks/useLocalDay'
 import { useTimer } from '../../hooks/useTimer'
-import { hhmmIn, todayIn } from '../../lib/dates'
+import { formatLongDate, hhmmIn } from '../../lib/dates'
 import { DEFAULT_ESTIMATE_MIN, formatClock, suggestMissions } from '../../services/calculations/missions'
 import { sortForToday } from '../../services/calculations/dashboard'
-import { skipMission } from '../../services/missionActions'
+import { rescheduleMission, skipMission } from '../../services/missionActions'
 import { DOMAIN_LABEL } from '../../services/onboarding'
 import {
   DEFAULT_MISSION_SIZE,
@@ -46,6 +47,7 @@ import {
 } from '../../services/dailyPlan'
 import { useUi } from '../../stores/ui'
 import { FinishDialog, RescheduleDialog } from './dialogs'
+import { LogCompletedActivityDialog } from './LogCompletedActivityDialog'
 import { GoalWhy } from '../../components/ui/GoalWhy'
 import { trash } from '../../lib/trash'
 
@@ -61,18 +63,24 @@ export function TodayTab() {
   const [priorityAreas] = useSetting<LifeDomain[]>('priorityAreas', NO_AREAS)
   const [checkIn] = useSetting<EnergyCheckIn | null>('energyCheckIn', NO_CHECKIN)
   const [savedPlan] = useSetting<DailyPlanState | null>('dailyPlan', NO_DAILY_PLAN)
-  const today = todayIn(tz)
+  const today = useLocalDay(tz)
   const nowTime = hhmmIn(tz)
   const energy = energyForDate(checkIn, today)
   const quiet = isQuietTime(nowTime, quietHours)
   const missions = useLiveQuery(() => repos.missions.forDate(today), [today])
+  const earlier = useLiveQuery(() => repos.missions.openBefore(today), [today])
   const goals = useLiveQuery(() => repos.strategicGoals.list(), [])
+  const categories = useLiveQuery(async () => (await repos.categories.list()).filter((c) => c.type === 'mission'), [])
   const openQuickAdd = useUi((s) => s.openQuickAdd)
   const t = useTimer()
   const [picked, setPicked] = useState<number | null>(null)
   const [custom, setCustom] = useState('')
+  const [logging, setLogging] = useState(false)
+  const [activityMessage, setActivityMessage] = useState('')
   const [finishing, setFinishing] = useState<Mission | null>(null)
   const [rescheduling, setRescheduling] = useState<Mission | null>(null)
+  const [carryoverResult, setCarryoverResult] = useState('')
+  const [carryoverBusy, setCarryoverBusy] = useState<string | null>(null)
   const [editingPlan, setEditingPlan] = useState<Mission | null>(null)
   const [planTitle, setPlanTitle] = useState('')
   const [planEstimate, setPlanEstimate] = useState('')
@@ -108,6 +116,22 @@ export function TodayTab() {
   const open = sortForToday(missions.filter((m) => m.status === 'planned' || m.status === 'in_progress'))
   const done = missions.filter((m) => m.status === 'completed')
   const timerMission = t.timer ? missions.find((m) => m.id === t.timer!.missionId) : undefined
+
+  async function resolveEarlier(mission: Mission, action: 'move' | 'close') {
+    setCarryoverBusy(mission.id)
+    setCarryoverResult('')
+    try {
+      if (action === 'move') await rescheduleMission(mission, today)
+      else await skipMission(mission)
+      setCarryoverResult(
+        action === 'move' ? `Moved ${mission.title} to today.` : `Closed ${mission.title} without completing it.`,
+      )
+    } catch {
+      setCarryoverResult('That change could not be saved. Try again.')
+    } finally {
+      setCarryoverBusy(null)
+    }
+  }
 
   function row(m: Mission) {
     const isTimer = t.timer?.missionId === m.id
@@ -202,6 +226,67 @@ export function TodayTab() {
 
   return (
     <div className="space-y-4">
+      <Card className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 className="label">Already did something?</h2>
+          <p className="mt-1 text-sm text-muted">Log it as done, even if it was never on your plan.</p>
+        </div>
+        <Button
+          onClick={() => {
+            setActivityMessage('')
+            setLogging(true)
+          }}
+        >
+          Log completed activity
+        </Button>
+      </Card>
+      {activityMessage ? (
+        <p role="status" className="text-sm text-muted">
+          {activityMessage}
+        </p>
+      ) : null}
+      {carryoverResult ? (
+        <p role="status" className="text-sm text-muted">
+          {carryoverResult}
+        </p>
+      ) : null}
+      {earlier?.length ? (
+        <Card id="earlier-missions" aria-labelledby="earlier-missions-title">
+          <h2 id="earlier-missions-title" className="label mb-2">
+            Open from earlier ({earlier.length})
+          </h2>
+          <p className="mb-2 text-sm text-muted">These missions stay open until you choose what to do with them.</p>
+          <ul className="divide-y divide-line">
+            {earlier.map((mission) => (
+              <li key={mission.id} className="flex flex-wrap items-center gap-2 py-2">
+                <div className="min-w-44 flex-1">
+                  <Link
+                    to={`/missions/mission/${mission.id}`}
+                    className="font-medium hover:text-accent-text hover:underline"
+                  >
+                    {mission.title}
+                  </Link>
+                  <p className="text-xs text-muted">{formatLongDate(mission.scheduledDate)}</p>
+                  <GoalWhy goalId={mission.strategicGoalId} goals={goals} />
+                </div>
+                <Button disabled={carryoverBusy !== null} onClick={() => void resolveEarlier(mission, 'move')}>
+                  Move to today
+                </Button>
+                <Button disabled={carryoverBusy !== null} onClick={() => setRescheduling(mission)}>
+                  Pick a date
+                </Button>
+                <Button
+                  variant="ghost"
+                  disabled={carryoverBusy !== null}
+                  onClick={() => void resolveEarlier(mission, 'close')}
+                >
+                  Close
+                </Button>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      ) : null}
       <Card>
         <CardHeader title="Plan your session" />
         <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Available time">
@@ -403,11 +488,27 @@ export function TodayTab() {
           <ul className="divide-y divide-line">
             {done.map((m) => (
               <li key={m.id} className="flex items-center justify-between gap-3 py-2">
-                <Link to={`/missions/mission/${m.id}`} className="text-muted line-through hover:text-accent-text">
-                  {m.title}
-                </Link>
+                <div className="min-w-0 flex-1">
+                  <Link to={`/missions/mission/${m.id}`} className="text-muted line-through hover:text-accent-text">
+                    {m.title}
+                  </Link>
+                  {m.categoryId ? (
+                    <p className="text-xs text-muted">
+                      {categories?.find((category) => category.id === m.categoryId)?.name}
+                    </p>
+                  ) : null}
+                </div>
                 <span className="num text-xs text-muted">{m.actualMin ? `${m.actualMin} min` : ''}</span>
-                <Button variant="ghost" onClick={() => void repos.missions.setStatus(m.id, 'planned')}>
+                <Button
+                  variant="ghost"
+                  onClick={async () => {
+                    const reopened = await repos.missions.setStatus(m.id, 'planned')
+                    if (!reopened)
+                      setCarryoverResult(
+                        'This mission could not be reopened. Check for another open session for the task.',
+                      )
+                  }}
+                >
                   Reopen
                 </Button>
               </li>
@@ -416,6 +517,15 @@ export function TodayTab() {
         </Card>
       ) : null}
 
+      {logging ? (
+        <LogCompletedActivityDialog
+          timezone={tz}
+          categories={categories}
+          goals={goals}
+          onClose={() => setLogging(false)}
+          onLogged={() => setActivityMessage('Activity added to Completed today.')}
+        />
+      ) : null}
       <FinishDialog
         mission={finishing}
         suggestedMinutes={finishing && t.timer?.missionId === finishing.id ? Math.round(t.seconds / 60) : 0}

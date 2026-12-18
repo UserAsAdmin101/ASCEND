@@ -131,6 +131,12 @@ export const migrations: Migration[] = [
       xpEvents: 'id, reason, sourceType, sourceId, occurredAt, reversalOf, &dedupeKey',
     },
   },
+  {
+    version: 13,
+    stores: {
+      missions: 'id, scheduledDate, status, skillId, categoryId, strategicGoalId, projectTaskId',
+    },
+  },
 ]
 
 export const SCHEMA_VERSION = migrations[migrations.length - 1]!.version

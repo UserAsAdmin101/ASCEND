@@ -23,6 +23,8 @@ Almost every change is tier A. A release only needs tier B when the native shell
 changes; `minNativeVersionCode` in the release file says so, and the app then
 refuses the web bundle and offers the APK instead.
 
+When a check finds a new full APK, ASCEND shows an in-app notice with **Download update** and **Later**. Later hides that release's notice; the package remains available in Settings → Updates. If the user enables **Android update notifications** there and grants permission, ASCEND also posts one notification per eligible release. Tapping it opens Updates. This uses the same startup and foreground check, not push or background polling. Neither notice downloads the APK without an explicit tap.
+
 ## Where the files live
 
 The release artifacts live in **this repository**, in its own Releases. The

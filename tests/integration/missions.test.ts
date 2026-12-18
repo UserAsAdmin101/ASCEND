@@ -95,6 +95,16 @@ describe('mission actions', () => {
     expect(copy).toHaveLength(1)
     expect(copy[0]?.strategicGoalId).toBe('sg-1')
   })
+  it('finds only live unfinished missions from previous days', async () => {
+    const earlier = await repos.missions.create({ ...base, title: 'Earlier' })
+    await repos.missions.create({ ...base, title: 'Today', scheduledDate: '2026-11-18' })
+    await repos.missions.create({ ...base, title: 'Done', status: 'completed' })
+    const removed = await repos.missions.create({ ...base, title: 'Removed', status: 'in_progress' })
+    await repos.missions.softDelete(removed.id)
+    expect((await repos.missions.openBefore('2026-11-18')).map((m) => m.id)).toEqual([earlier.id])
+    await skipMission(earlier, db)
+    expect(await repos.missions.openBefore('2026-11-18')).toEqual([])
+  })
   it('skipped missions stay recorded and are not overdue', async () => {
     const mission = await repos.missions.create({ ...base, title: 'x' })
     await skipMission(mission, db)

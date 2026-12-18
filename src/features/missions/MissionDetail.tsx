@@ -15,18 +15,20 @@ import { updateMissionLinks } from '../../services/missionActions'
 
 export function MissionDetail() {
   const { missionId = '' } = useParams()
-  const data = useLiveQuery(
-    async () => ({
-      mission: await repos.missions.get(missionId),
+  const data = useLiveQuery(async () => {
+    const mission = await repos.missions.get(missionId)
+    const sourceTask = mission?.projectTaskId ? await repos.projectTasks.get(mission.projectTaskId) : undefined
+    return {
+      mission,
+      sourceTask,
       goals: await repos.strategicGoals.list(),
       skills: await repos.skills.list(),
       categories: await repos.categories.list(),
       projects: await repos.projects.list(),
       milestones: await repos.milestones.list(),
       sessions: (await repos.studySessions.list()).filter((s) => s.missionId === missionId),
-    }),
-    [missionId],
-  )
+    }
+  }, [missionId])
   const [editingLinks, setEditingLinks] = useState(false)
   const [goalId, setGoalId] = useState('')
   const [skillId, setSkillId] = useState('')
@@ -94,6 +96,14 @@ export function MissionDetail() {
           </span>
         </div>
         {m.description ? <p className="mt-3">{m.description}</p> : null}
+        {data.sourceTask && data.projects.some((project) => project.id === data.sourceTask?.projectId) ? (
+          <p className="mt-2 text-sm">
+            Project task:{' '}
+            <Link className="underline" to={`/career/projects/${data.sourceTask.projectId}`}>
+              {data.sourceTask.title}
+            </Link>
+          </p>
+        ) : null}
         {m.completionNotes ? (
           <p className="mt-3 text-sm">
             <span className="text-muted">Notes: </span>

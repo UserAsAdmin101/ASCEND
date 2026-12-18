@@ -8,7 +8,8 @@ import { PageHead } from '../../components/ui/PageHead'
 import { db } from '../../database/db'
 import type { DashboardCardState } from '../../database/settings'
 import { useSetting } from '../../hooks/useSetting'
-import { formatLongDate, greetingFor, hourIn, todayIn } from '../../lib/dates'
+import { useLocalDay } from '../../hooks/useLocalDay'
+import { formatLongDate, greetingFor, hourIn } from '../../lib/dates'
 import { openFromEarlier, weekCompletion } from '../../services/calculations/dashboard'
 import * as C from './cards'
 import { CARD_META, DEFAULT_LAYOUT, moveCard, normalizeLayout, type CardId } from './layout'
@@ -33,7 +34,7 @@ export function DashboardPage() {
   const [saved, saveLayout] = useSetting<DashboardCardState[]>('dashboardLayout', DEFAULT_LAYOUT)
   const [editing, setEditing] = useState(false)
 
-  const today = todayIn(tz)
+  const today = useLocalDay(tz)
   const data = useDashboardData(today)
   // `undefined` means the query is still loading; `false` means setup is not done yet.
   const setupDone = useLiveQuery(async () => (await db.settings.get('setupDone'))?.value === true, [])

@@ -6,6 +6,7 @@ import { isNativeApp } from '../../lib/platform'
 import { TIMER_KEY } from '../missionActions'
 import { toast } from '../../stores/toasts'
 import { isJournalUnsaved } from './busy'
+import { maybePostApkNotification } from './apkNotifications'
 import { sameDigest, sha256HexOfBase64 } from './checksum'
 import {
   SEMVER,
@@ -44,6 +45,7 @@ export const UPDATE_KEYS = {
   lastResult: 'updateLastResult',
   ready: 'updateReady',
   apk: 'updateApkAvailable',
+  apkPromptDismissed: 'updateApkPromptDismissedVersionCode',
   skipped: 'updateSkippedVersion',
 } as const
 
@@ -94,6 +96,23 @@ export interface LastResult {
   status: LastResultStatus
   version?: string
   message?: string
+}
+
+/** Only the latest verified APK check can prompt; ignore current and deferred builds. */
+export function apkPromptOffer(
+  apk: AvailableApk | null,
+  last: LastResult | null,
+  running: RunningApp | null,
+  dismissedVersionCode: number | null,
+): AvailableApk | null {
+  if (!apk || !running || last?.status !== 'needs-apk' || last.version !== apk.version) return null
+  if (!SEMVER.test(apk.version) || !SEMVER.test(running.version)) return null
+  if (
+    !Number.isSafeInteger(apk.versionCode) ||
+    apk.versionCode <= Math.max(running.versionCode, dismissedVersionCode ?? 0)
+  )
+    return null
+  return compareVersions(apk.version, running.version) > 0 ? apk : null
 }
 
 /** The release feed compiled into the build, if the owner set one. Empty means Settings asks for a URL. */
@@ -311,7 +330,9 @@ export async function runUpdateCheck(run: UpdateRun = {}): Promise<UpdateOutcome
       }
       await setSetting(database, UPDATE_KEYS.apk, apk)
       await setSetting(database, UPDATE_KEYS.ready, null)
-      await record(database, { at: now.toISOString(), status: 'needs-apk', version: manifest.version })
+      const result = { at: now.toISOString(), status: 'needs-apk', version: manifest.version } as const
+      await record(database, result)
+      if (apkPromptOffer(apk, result, running, null)) await maybePostApkNotification(database, apk)
       return { status: 'needs-apk', version: manifest.version }
     }
 
@@ -392,12 +413,35 @@ export async function applyPendingUpdate(
   return true
 }
 
+export type ApkInstallOutcome = 'started' | 'none' | 'unsupported' | 'permission' | 'failed'
+
+export function apkInstallMessage(outcome: ApkInstallOutcome): string {
+  switch (outcome) {
+    case 'permission':
+      return 'Allow ASCEND to install unknown apps in Android Settings, then tap Download update again.'
+    case 'started':
+      return 'Confirm the update in the Android installer when it opens.'
+    case 'none':
+      return 'This APK is no longer the update on offer. Check Settings → Updates.'
+    case 'unsupported':
+      return 'The APK installer is only available in the Android app.'
+    case 'failed':
+      return 'The update could not be installed. Nothing was changed. Try again from Settings → Updates.'
+  }
+}
+
 /** Tier B: download the APK, verify its SHA-256, then hand it to Android's installer. */
 export async function installApkUpdate(
   database: AscendDB = defaultDb,
-): Promise<'started' | 'none' | 'unsupported' | 'permission' | 'failed'> {
+  expected?: Pick<AvailableApk, 'version' | 'versionCode' | 'sha256'>,
+): Promise<ApkInstallOutcome> {
   const apk = await getSetting<AvailableApk | null>(database, UPDATE_KEYS.apk, null)
-  if (!apk) return 'none'
+  if (
+    !apk ||
+    (expected &&
+      (apk.version !== expected.version || apk.versionCode !== expected.versionCode || apk.sha256 !== expected.sha256))
+  )
+    return 'none'
   const installer = await loadApkInstaller()
   if (!installer) return 'unsupported'
 

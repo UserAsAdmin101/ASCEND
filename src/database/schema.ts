@@ -113,6 +113,8 @@ export interface Mission extends BaseRecord {
   templateId: string | null
   /** Life goal this mission works toward. Absent on rows written before schema 7; treat it as null. */
   strategicGoalId?: string | null
+  /** Optional source task. Older copies are not inferred from their titles. */
+  projectTaskId?: string | null
   scheduledDate: string
   status: MissionStatus
   priority: Priority

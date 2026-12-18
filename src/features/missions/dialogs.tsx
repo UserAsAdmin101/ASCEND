@@ -4,6 +4,7 @@ import { Field, FormDialog } from '../../components/ui/FormDialog'
 import type { Mission } from '../../database/schema'
 import { finishMission, rescheduleMission } from '../../services/missionActions'
 import { addDays, format, parseISO } from 'date-fns'
+import { isBusinessDate } from '../../lib/dates'
 
 export function FinishDialog({
   mission,
@@ -79,13 +80,13 @@ export function RescheduleDialog({
       onClose={onClose}
       onSubmit={async () => {
         if (!mission) return
-        if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return 'Choose a date.'
+        if (!isBusinessDate(date) || date < today) return 'Choose today or a future date.'
         if (date === mission.scheduledDate) return 'Choose a different date.'
         await rescheduleMission(mission, date)
       }}
     >
       <Field label="New date">
-        <input type="date" className={inputClass} value={date} onChange={(e) => setDate(e.target.value)} />
+        <input type="date" min={today} className={inputClass} value={date} onChange={(e) => setDate(e.target.value)} />
       </Field>
       <p className="-mt-2 text-xs text-muted">
         The original stays in History as rescheduled, and a new mission is planned for this date.
