@@ -270,6 +270,26 @@ describe('goal progress cards', () => {
     })
   })
 
+  it('uses the configured timezone for the evidence day and idle days across midnight', () => {
+    const input = {
+      ...empty(),
+      goals: [goal('g1')],
+      missions: [
+        mission('m', {
+          strategicGoalId: 'g1',
+          status: 'completed',
+          // 2026-12-31 in UTC, already 2027-01-01 in Kolkata.
+          completedAt: '2026-12-31T20:00:00.000Z',
+        }),
+      ],
+    }
+    const [utc] = goalProgressCards(input, '2027-01-01', 'UTC')
+    expect(utc).toMatchObject({ lastActivityDate: '2026-12-31', idleDays: 1, needsAttention: false })
+    const [ist] = goalProgressCards(input, '2027-01-01', 'Asia/Kolkata')
+    expect(ist).toMatchObject({ lastActivityDate: '2027-01-01', idleDays: 0, needsAttention: false })
+    expect(ist!.evidence[0]!.date).toBe('2027-01-01')
+  })
+
   it('counts evidence dated exactly GOAL_ATTENTION_DAYS ago as needing attention', () => {
     const input = {
       ...empty(),

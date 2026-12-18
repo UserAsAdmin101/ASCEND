@@ -251,13 +251,15 @@ The accepted ids are stored in the `dailyPlan` setting with the local date, so t
 
 ## 4.4 Quality and release gate
 
-- [ ] Add migration matrix tests for every supported schema fixture.
-- [ ] Add backup restore tests for all new records and relations.
-- [ ] Add soft-delete and restore tests for every new relationship.
-- [ ] Add E2E tests for creating a goal, linking a project, creating a mission and viewing progress.
-- [ ] Test empty data, imported data and existing user data.
-- [ ] Test timezone boundaries for daily/weekly goals and reports.
-- [ ] Run `pnpm check`, `pnpm build` and relevant Android build/smoke checks.
+### V080-012 — Quality and release gate (P0)
+
+- [x] Add migration matrix tests for every supported schema fixture. `tests/integration/migration-matrix.test.ts` upgrades and restores a fixture for each schema version 1 to 11, the current version.
+- [x] Add backup restore tests for all new records and relations. `tests/integration/goal-release-gate.test.ts` backs up and restores life goals, goal links, linked missions, milestones, projects, project tasks with a completion date, project and milestone links, skills, assessments and context items, including soft-deleted rows. Per-feature backup tests already exist for onboarding, planning, daily plan and context.
+- [x] Add soft-delete and restore tests for every new relationship. Existing tests cover life-goal links, parent goals, missions, milestones, projects, project tasks, project and milestone links, milestone skills and context items. `goal-release-gate.test.ts` adds the case where a goal's children are already in Trash: the goal can then move to Trash, and restoring the goal and its project restores the task and project links.
+- [x] Add E2E tests for creating a goal, linking a project, creating a mission and viewing progress. `tests/e2e/goals.spec.ts` creates a life goal, a project linked to it, a mission linked to it, completes the mission, checks the Goal progress card and opens the goal page to see the project and mission chips.
+- [x] Test empty data, imported data and existing user data. `goals.spec.ts` checks the empty Goal progress card and the empty Life goals list on a fresh profile. `goal-release-gate.test.ts` restores an empty backup and a schema 5 backup from before 0.8.0; old rows stay intact and the new tables start empty.
+- [x] Test timezone boundaries for daily/weekly goals and reports. `tests/unit/goal-dashboard.test.ts` checks the evidence day and idle days for one completion timestamp in UTC and in Asia/Kolkata. `tests/unit/analytics.test.ts` checks that study time on the UTC month boundary lands in the month of the configured timezone.
+- [x] Run `pnpm check`, `pnpm build` and relevant Android build/smoke checks. The release workflow runs the checks, the production build, the signed Android build and the emulator smoke test before it publishes.
 
 **0.8.0 exit criteria:** A user can trace a strategic goal through outcomes, milestones, projects, skills and missions. Existing finance, journal, learning, backup and offline workflows still pass without data loss.
 

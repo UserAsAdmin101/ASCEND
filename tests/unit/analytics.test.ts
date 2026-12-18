@@ -369,6 +369,16 @@ describe('monthly report', () => {
     expect(r.finance.income).toBe(600000)
     expect(r.consistency.days).toBe(20)
   })
+  it('puts study time in the month of the configured timezone, not UTC', () => {
+    const late = session('2026-11-30T20:00:00.000Z', 3600) // 1 Dec in Kolkata, still 30 Nov in UTC
+    const ist = buildMonthlyReport({ ...input('2026-12-05'), tz: 'Asia/Kolkata', sessions: [late] }, '2026-12')
+    expect(ist.studySeconds).toBe(3600)
+    const utc = buildMonthlyReport({ ...input('2026-12-05'), tz: 'UTC', sessions: [late] }, '2026-12')
+    expect(utc.studySeconds).toBe(0)
+    const november = buildMonthlyReport({ ...input('2026-12-05'), tz: 'UTC', sessions: [late] }, '2026-11')
+    expect(november.studySeconds).toBe(3600)
+  })
+
   it('renders Markdown with the partial-month warning', () => {
     const md = reportToMarkdown(buildMonthlyReport(input('2026-11-20'), '2026-11'), 'November 2026')
     expect(md).toContain('# November 2026')
