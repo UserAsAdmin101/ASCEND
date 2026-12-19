@@ -269,6 +269,8 @@ export const ROUTES = [
   '/knowledge/learn/singing',
   '/knowledge/learn/guitar',
   '/knowledge/learn/guitar/open-chords/c-major',
+  '/knowledge/learn/guitar/f-major/full-f',
+  '/knowledge/learn/singing/ornaments/gamak',
   '/finance/overview',
   '/finance/transactions',
   '/finance/accounts',

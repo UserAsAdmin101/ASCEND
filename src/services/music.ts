@@ -1,6 +1,8 @@
+import { chordLessons, guitarNotes, guitarStudies, vocalStudies } from './workshopShapes'
 import { noteFrequency } from './pitch'
 
-export type Sound = 'pluck' | 'voice' | 'mute' | 'glide'
+export type Sound =
+  'pluck' | 'voice' | 'mute' | 'glide' | 'swell' | 'vibrato' | 'gamak' | 'andolan' | 'slide' | 'legato'
 export type Note = { beat: number; midi: number; duration: number; sound: Sound }
 export type Demo = { title: string; beats: number; notes: Note[]; hint: string }
 const G = [43, 47, 50, 55, 59, 67],
@@ -15,7 +17,86 @@ export function demonstration(id: string, sa: number): Demo {
   const chord = (beat: number, shape: number[], length = 2) =>
     shape.forEach((n, i) => add(beat + i * 0.026, n, length, 'pluck'))
   const demo = (title: string, beats: number, hint: string) => ({ title, beats, notes, hint })
+  const progression = chordLessons[id]
+  if (progression) {
+    progression.forEach((name, bar) => {
+      const pitches = guitarNotes(name)
+      if (id === 'finger-roll') {
+        for (let i = 0; i < 8; i++)
+          add(bar * 4 + i / 2, pitches[[0, 2, 3, 4][i % 4]!]!, Math.min(1.2, 4 - i / 2), 'pluck')
+      } else {
+        pitches.forEach((n, i) => add(bar * 4 + i * 0.3, n, 0.48, 'pluck'))
+        chord(bar * 4 + 2, pitches, 1.75)
+      }
+    })
+    return demo(
+      guitarStudies[id]!,
+      progression.length * 4,
+      progression.join(' → ') +
+        (id === 'finger-roll' ? ' · 5 3 2 1 twice per bar' : ' · Pick the notes, then hear the chord.'),
+    )
+  }
+  const study = vocalStudies[id] ?? guitarStudies[id] ?? id
   switch (id) {
+    case 'hammer-pull':
+      ;[69, 71, 69].forEach((n, i) => add(i, n, 0.88, 'pluck'))
+      add(4, 69, 3, 'legato')
+      return demo(study, 8, 'A B A · picked, then connected on the high E.')
+    case 'slides':
+      add(0, 71, 1, 'pluck')
+      add(2, 69, 2, 'slide')
+      return demo(study, 5, 'Hear B, then slide from A to B.')
+    case 'pentatonic':
+      ;[45, 48, 50, 52, 55, 57, 55, 52, 50, 48, 45].forEach((n, i) => add(i, n, 0.88, 'pluck'))
+      return demo(study, 12, 'A C D E G A · return by the same path.')
+    case 'vowel-line':
+      ;[0, 2, 0].forEach((n, i) => add(i * 4, sa + n, 2))
+      return demo(study, 12, 'Two beats on, two off. Add your own mm to aa.')
+    case 'breath-phrases':
+      line([0, 2, 4])
+      line([4, 2, 0], 4)
+      return demo(study, 8, 'Sa Re Ga · rest · Ga Re Sa · rest')
+    case 'falsetto':
+      line([4, 2, 0])
+      line([4, 2, 0], 4)
+      return demo(study, 8, 'Ga Re Sa twice. Pitch guide only, no register simulation.')
+    case 'vibrato':
+      add(0, sa, 3)
+      add(4, sa, 3, 'vibrato')
+      return demo(study, 8, 'Steady Sa followed by a small regular pitch ripple.')
+    case 'dynamics':
+      add(0, sa, 3, 'swell')
+      add(4, sa + 2, 3, 'swell')
+      return demo(study, 8, 'Sa, then Re. Hear the volume rise and fall.')
+    case 'kan-swar':
+      add(0, sa + 4, 1.8)
+      add(3, sa + 2, 0.18)
+      add(3.18, sa + 4, 1.65)
+      return demo(study, 6, 'Ga alone, then a brief Re into Ga.')
+    case 'andolan':
+    case 'gamak':
+      add(0, sa + 4, 1.8)
+      add(3, sa + 4, 3, id)
+      return demo(
+        study,
+        7,
+        id === 'andolan'
+          ? 'One slow dip and return. Listening sketch only.'
+          : 'Three swings back to Ga. Trace silently.',
+      )
+    case 'murki':
+      line([4, 5, 4, 2])
+      line([4, 5, 4, 2], 5, 0.25)
+      add(6, sa, 1.65)
+      return demo(study, 8, 'Ga Ma Ga Re slowly, then a quick turn to Sa.')
+    case 'taan': {
+      const run = [0, 2, 4, 5, 7, 5, 4, 2]
+      line(run)
+      add(8, sa, 1.5)
+      line(run, 10, 0.5)
+      add(14, sa, 1.5)
+      return demo(study, 16, 'Sa Re Ga Ma Pa Ma Ga Re Sa · single, then double speed.')
+    }
     case 'standard-tuning':
       ;[40, 45, 50, 55, 59, 64].forEach((n, i) => add(i, n, 0.96, 'pluck'))
       return demo('Six open strings', 6, 'Low to high · E2 A2 D3 G3 B3 E4')
@@ -151,19 +232,47 @@ export class PracticeAudio {
       envelope = ctx.createGain()
     const hz = noteFrequency(midi)
     osc.frequency.value = hz
+    if (type === 'slide') {
+      osc.frequency.setValueAtTime(hz, at + length * 0.25)
+      osc.frequency.exponentialRampToValueAtTime(noteFrequency(midi + 2), at + length * 0.5)
+    }
+    if (type === 'legato') {
+      osc.frequency.setValueAtTime(noteFrequency(midi + 2), at + length / 3)
+      osc.frequency.setValueAtTime(hz, at + (2 * length) / 3)
+    }
+    if (type === 'vibrato' || type === 'andolan' || type === 'gamak') {
+      const curve = Float32Array.from({ length: 257 }, (_, i) => {
+        const t = i / 256
+        if (type === 'vibrato') return 24 * Math.sin(2 * Math.PI * 5.3 * length * t) * Math.sin(Math.PI * t)
+        return type === 'andolan' ? -75 * Math.sin(Math.PI * t) ** 2 : -175 * Math.sin(3 * Math.PI * t) ** 2
+      })
+      osc.detune.setValueCurveAtTime(curve, at, length)
+    }
     if (type === 'glide') {
       osc.frequency.setValueAtTime(hz, at + length * 0.2)
       osc.frequency.exponentialRampToValueAtTime(noteFrequency(midi + 2), at + length * 0.8)
     }
-    if (type === 'pluck' || type === 'drone') {
+    if (type === 'pluck' || type === 'slide' || type === 'legato' || type === 'drone') {
       const partials =
         type === 'drone' ? [0, 1, 0.64, 0.42, 0.32, 0.19, 0.1, 0.09, 0.06, 0.04] : [0, 1, 0.45, 0.24, 0.13, 0.08]
       osc.setPeriodicWave(ctx.createPeriodicWave(new Float32Array(partials.length), new Float32Array(partials)))
     } else if (type === 'mute') osc.type = 'triangle'
     const g = envelope.gain
     g.setValueAtTime(0, at)
-    g.linearRampToValueAtTime(gain, at + Math.min(length / 4, type === 'drone' ? 0.06 : 0.009))
-    if (type === 'voice' || type === 'glide') g.setValueAtTime(gain, at + length * 0.82)
+    if (type === 'swell') {
+      g.linearRampToValueAtTime(gain, at + length / 2)
+      g.linearRampToValueAtTime(0.01, at + length * 0.97)
+    } else g.linearRampToValueAtTime(gain, at + Math.min(length / 4, type === 'drone' ? 0.06 : 0.009))
+    if (
+      type === 'voice' ||
+      type === 'glide' ||
+      type === 'andolan' ||
+      type === 'gamak' ||
+      type === 'vibrato' ||
+      type === 'legato' ||
+      type === 'slide'
+    )
+      g.setValueAtTime(gain, at + length * 0.82)
     if (type === 'drone') g.exponentialRampToValueAtTime(gain * 0.38, at + length * 0.52)
     g.exponentialRampToValueAtTime(0.0001, at + length)
     osc.connect(envelope).connect(this.master)

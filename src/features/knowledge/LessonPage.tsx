@@ -14,6 +14,7 @@ import { todayIn } from '../../lib/dates'
 import { trash } from '../../lib/trash'
 import { isCorrect } from '../../services/calculations/learning'
 import { finishLesson, viewLesson } from '../../services/learning'
+import { ExercisePreview } from './ExercisePreview'
 import { toast } from '../../stores/toasts'
 
 export function LessonPage() {
@@ -105,6 +106,7 @@ function LessonView({ subject, courseId, lesson }: { subject: Subject; courseId:
         Hear this exercise
       </Link>
       <Card>
+        <ExercisePreview slug={lesson.id.split('/')[2]!} vocal={subject.id === 'singing'} />
         <div className="space-y-3 text-[13.5px] leading-relaxed">{renderBody(lesson.body)}</div>
         <div className="mt-4 border-t border-line pt-3 text-sm">
           <h3 className="label mb-2">Sources</h3>

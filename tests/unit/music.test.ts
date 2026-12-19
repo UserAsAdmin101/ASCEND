@@ -18,3 +18,21 @@ it('covers every current lesson and keeps the guitar in standard tuning', async 
   expect(droneOffsets.map((n) => 57 + n)).toEqual([52, 57, 57, 45])
   expect([0, 4, 8, 12, 16].map((i) => clickPitch(i, 16))).toEqual([84, 76, 55, 76, 84])
 })
+
+it('preserves all 40 lesson identities and distinguishes the F voicings', async () => {
+  const subjects = await Promise.all(['guitar', 'singing'].map(loadSubject))
+  const slugs = subjects.flatMap((s) => s!.courses.flatMap((c) => c.lessons.map((l) => l.id.split('/')[2])))
+  expect(new Set(slugs).size).toBe(40)
+  expect(slugs).toHaveLength(40)
+  expect(
+    demonstration('full-f', 60)
+      .notes.slice(0, 6)
+      .map((n) => n.midi),
+  ).toEqual([41, 48, 53, 57, 60, 65])
+  expect(
+    demonstration('f-major-seven', 60)
+      .notes.slice(0, 4)
+      .map((n) => n.midi),
+  ).toEqual([53, 57, 60, 64])
+  for (const sound of ['gamak', 'vibrato', 'andolan']) expect(demonstration(sound, 57).notes[1]?.sound).toBe(sound)
+})

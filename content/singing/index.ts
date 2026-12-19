@@ -1,3 +1,4 @@
+import { workshops } from './workshops'
 import type { Subject } from '../../src/content/types'
 import { lessons as firstSong } from './first-song/lessons'
 import { lessons as riyaazInLaya } from './riyaaz-in-laya/lessons'
@@ -6,7 +7,7 @@ import { lessons as samLab } from './sam-lab/lessons'
 export const singing: Subject = {
   id: 'singing',
   title: 'Hindustani Singing',
-  summary: 'Build Hindi classical riyaaz from Sa and sargam to alankar, Teentaal and phrasing.',
+  summary: 'Develop Sa, voice control, falsetto and vibrato, then explore Teentaal, gamak and taan.',
   order: 2,
   courses: [
     {
@@ -33,5 +34,6 @@ export const singing: Subject = {
       order: 3,
       lessons: samLab,
     },
+    ...workshops,
   ],
 }

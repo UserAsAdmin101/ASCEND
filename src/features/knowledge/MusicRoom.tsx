@@ -1,12 +1,14 @@
-import { useEffectEvent, useEffect, useRef, useState } from 'react'
+import { useEffectEvent, useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { Button, inputClass } from '../../components/ui/Button'
 import { Card } from '../../components/ui/Card'
 import { useSetting } from '../../hooks/useSetting'
 import { useLocalDay } from '../../hooks/useLocalDay'
 import { SA_OPTIONS, noteName, songKey } from '../../services/pitch'
-import { demonstration, PracticeAudio } from '../../services/music'
+import { usePracticePlayer as usePlayer } from '../../hooks/usePracticePlayer'
+import { demonstration } from '../../services/music'
 
+import { guitarStudies, vocalStudies } from '../../services/workshopShapes'
 const guitar = [
   'standard-tuning',
   'g-major',
@@ -18,6 +20,7 @@ const guitar = [
   'voice-over-groove',
   'play-and-sing',
   'pickup-and-dynamics',
+  ...Object.keys(guitarStudies),
 ]
 const singing = [
   'match-pitch',
@@ -30,6 +33,7 @@ const singing = [
   'alankar-single-double',
   'steady-tone-and-meend',
   'phrase-lands-on-sam',
+  ...Object.keys(vocalStudies),
 ]
 const plans = {
   guitar: [
@@ -49,43 +53,9 @@ const plans = {
   ],
 } as const
 type Track = keyof typeof plans
-type Kind = 'click' | 'drone' | 'demo'
+
 type Session = { track: Track; day: string; minutes: number }
 const clock = (seconds: number) => Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0')
-function usePlayer() {
-  const player = useRef<PracticeAudio | null>(null)
-  const [beat, setBeat] = useState(-1)
-  const [error, setError] = useState('')
-  function stop() {
-    player.current?.stop()
-    player.current = null
-    setBeat(-1)
-  }
-  useEffect(
-    () => () => {
-      player.current?.stop()
-      player.current = null
-    },
-    [],
-  )
-  async function start(kind: Kind, id: string, sa: number, bpm: number, meter: number, echo: boolean, volume: number) {
-    stop()
-    setError('')
-    let instance: PracticeAudio | undefined
-    try {
-      instance = new PracticeAudio(volume)
-      player.current = instance
-      setBeat(0)
-      await instance.play(kind, demonstration(id, sa), sa, bpm, meter, echo, setBeat, stop)
-    } catch {
-      if (instance && player.current !== instance) return
-      stop()
-      setError('Audio could not start. Check media playback and try again.')
-    }
-  }
-  return { start, stop, beat, active: beat >= 0, error, volume: (level: number) => player.current?.volume(level) }
-}
-
 export function MusicRoom() {
   const [params] = useSearchParams()
   const initial = params.get('demo') ?? ''

@@ -1,3 +1,4 @@
+import { workshops } from './workshops'
 import type { Subject } from '../../src/content/types'
 import { lessons as firstSong } from './first-song/lessons'
 import { lessons as rhythmAndCoordination } from './rhythm-and-coordination/lessons'
@@ -9,7 +10,7 @@ import { lesson as standardTuning } from './open-chords/standard-tuning'
 export const guitar: Subject = {
   id: 'guitar',
   title: 'Guitar',
-  summary: 'Learn open chords and a first song, then build strumming control and performance timing.',
+  summary: 'Play open chords, barre F, fingerpick and build a first solo alongside your singing.',
   order: 1,
   courses: [
     {
@@ -44,5 +45,6 @@ export const guitar: Subject = {
       order: 4,
       lessons: performanceLab,
     },
+    ...workshops,
   ],
 }

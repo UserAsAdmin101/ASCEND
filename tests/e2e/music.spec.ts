@@ -79,3 +79,26 @@ test('guided practice counts active time and saves only after all stages', async
   await page.reload()
   await expect(page.getByText(/Completed today · repeating/)).toBeVisible()
 })
+
+test('new workshops show chord diagrams and play expressive references inside lessons', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 780 })
+  const errors: string[] = []
+  page.on('pageerror', (e) => errors.push(e.message))
+  for (const route of [
+    'guitar/f-major/full-f',
+    'guitar/lead-and-picking/hammer-pull',
+    'singing/ornaments/gamak',
+    'singing/voice-skills/vibrato',
+    'singing/voice-skills/falsetto',
+  ]) {
+    await page.goto('/knowledge/learn/' + route)
+    if (route.endsWith('full-f'))
+      await expect(page.getByRole('img', { name: 'F frets from string six to one 1 3 3 2 1 1' })).toBeVisible()
+    await page.getByRole('button', { name: 'Play here' }).click()
+    await expect(page.getByText(/Beat 2\//)).toBeVisible()
+    await page.getByRole('button', { name: 'Stop playback' }).click()
+    await expect(page.getByRole('radio')).toHaveCount(6)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+  }
+  expect(errors).toEqual([])
+})
