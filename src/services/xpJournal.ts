@@ -23,18 +23,44 @@ export async function xpJournal(filter: XpJournalFilter, limit: number, database
     .reverse()
   const page = visible.slice(0, limit)
   const ids = [
-    ...new Set(page.flatMap((event) => (event.sourceType === 'mission' && event.sourceId ? [event.sourceId] : []))),
+    ...new Set(
+      page.flatMap((event) =>
+        event.sourceType === 'mission' && event.sourceId ? [event.completedMissionId ?? event.sourceId] : [],
+      ),
+    ),
   ]
   const missions = new Map(
     (ids.length ? await database.missions.bulkGet(ids) : []).flatMap((mission) =>
       mission ? [[mission.id, mission] as const] : [],
     ),
   )
+  // Older awards only stored the chain root. Prefer the matching completion.
+  const legacy = new Set(
+    page.flatMap((e) =>
+      e.sourceType === 'mission' &&
+      !e.completedMissionId &&
+      e.sourceId &&
+      missions.get(e.sourceId)?.status !== 'completed'
+        ? [e.sourceId]
+        : [],
+    ),
+  )
+  const moved = legacy.size
+    ? await database.missions
+        .filter((m) => !!m.xpSourceId && legacy.has(m.xpSourceId) && m.status === 'completed')
+        .toArray()
+    : []
   return {
     total: sumXp(events),
     hasMore: visible.length > page.length,
     rows: page.map((event) => {
-      const mission = event.sourceType === 'mission' && event.sourceId ? missions.get(event.sourceId) : undefined
+      const mission =
+        event.sourceType === 'mission' && event.sourceId
+          ? event.completedMissionId
+            ? missions.get(event.completedMissionId)
+            : (moved.find((m) => m.xpSourceId === event.sourceId && m.completedAt === event.occurredAt) ??
+              missions.get(event.sourceId))
+          : undefined
       const source = mission
         ? {
             title: mission.title + (mission.deletedAt ? ' (in Trash)' : ''),

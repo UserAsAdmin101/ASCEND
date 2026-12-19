@@ -15,6 +15,10 @@ In an open C major chord the strings ring without a barre. Put:
 
 Play strings 5 to 1. Leave string 6 out, or mute it with the side of your finger. From low to high you hear C, E, G, C and E.
 
+## One-minute sound check
+
+Read **x 3 2 0 1 0** from string 6 to string 1. Skip x and play the zeros open. Pick each string separately. If the high E is muted, check the finger on string 2. Rebuild the chord twice, then try one slow change to G.
+
 ## Where the chord comes from
 
 The C major scale is C D E F G A B. Its first, third and fifth notes make the chord.`,

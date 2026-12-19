@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { inputClass } from '../../components/ui/Button'
 import { Field, FormDialog } from '../../components/ui/FormDialog'
 import type { Mission } from '../../database/schema'
@@ -19,12 +19,14 @@ export function FinishDialog({
 }) {
   const [minutes, setMinutes] = useState('')
   const [notes, setNotes] = useState('')
-  useEffect(() => {
+  const [loaded, setLoaded] = useState<string>()
+  if (loaded !== mission?.id) {
+    setLoaded(mission?.id)
     if (mission) {
       setMinutes(String(suggestedMinutes))
       setNotes('')
     }
-  }, [mission?.id]) // eslint-disable-line react-hooks/exhaustive-deps
+  }
   return (
     <FormDialog
       open={mission !== null}
@@ -69,9 +71,11 @@ export function RescheduleDialog({
   onClose: () => void
 }) {
   const [date, setDate] = useState('')
-  useEffect(() => {
+  const [loaded, setLoaded] = useState<string>()
+  if (loaded !== mission?.id) {
+    setLoaded(mission?.id)
     if (mission) setDate(format(addDays(parseISO(today), 1), 'yyyy-MM-dd'))
-  }, [mission?.id, today]) // eslint-disable-line react-hooks/exhaustive-deps
+  }
   return (
     <FormDialog
       open={mission !== null}

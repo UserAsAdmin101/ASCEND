@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import { Link } from 'react-router'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { CalendarClock, Check, Pause, Play, SkipForward, Square, Trash2 } from 'lucide-react'
@@ -93,16 +93,12 @@ export function TodayTab() {
   const available = picked ?? defaultAvailable
   const times = [...new Set([...preferred, defaultAvailable, ...TIMES])].sort((a, b) => a - b)
   const minutes = custom ? Number(custom) || 0 : available
-  const suggestion = useMemo(
-    () =>
-      suggestMissions(missions ?? [], minutes, {
-        style,
-        energy,
-        quiet,
-        priorityGoalIds: priorityGoalIds(goals ?? [], priorityAreas),
-      }),
-    [missions, minutes, style, energy, quiet, goals, priorityAreas],
-  )
+  const suggestion = suggestMissions(missions ?? [], minutes, {
+    style,
+    energy,
+    quiet,
+    priorityGoalIds: priorityGoalIds(goals ?? [], priorityAreas),
+  })
   const suggestedIds = new Set(suggestion.suggested.map((m) => m.id))
   const styleInfo = PLANNING_STYLES.find((s) => s.id === style) ?? PLANNING_STYLES[0]!
   const context = [

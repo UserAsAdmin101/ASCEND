@@ -90,6 +90,11 @@ function LessonView({ subject, courseId, lesson }: { subject: Subject; courseId:
           </p>
           <h2 className="mt-1 text-xl font-semibold">{lesson.title}</h2>
           <p className="mt-1 text-muted">{lesson.summary}</p>
+          {(subject.id === 'singing' || lesson.id === 'guitar/first-song/play-and-sing') && (
+            <Link className="mt-2 inline-block text-sm underline" to="/knowledge/learn/pitch">
+              Find my Sa and song key
+            </Link>
+          )}
         </div>
         <Link to={`/knowledge/learn/${subject.id}`} className={buttonClass('ghost')}>
           ← {subject.title}

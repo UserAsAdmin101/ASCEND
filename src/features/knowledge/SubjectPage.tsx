@@ -6,6 +6,7 @@ import { EmptyState } from '../../components/ui/EmptyState'
 import { lessonSlugOf } from '../../content'
 import { repos } from '../../database/repositories'
 import { useSubject } from '../../hooks/useSubject'
+import { PracticeCheck } from './PracticeCheck'
 import { courseKey } from '../../services/coursePractice'
 import { CoursePracticeControl } from './CoursePracticeControl'
 
@@ -49,6 +50,7 @@ export function SubjectPage() {
           ← All subjects
         </Link>
       </div>
+      <PracticeCheck key={subject.id} subject={subject.id} />
       {courses.map((course) => (
         <section key={course.id} aria-label={course.title} className="border border-line bg-surface p-5">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">

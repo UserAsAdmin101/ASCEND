@@ -11,13 +11,7 @@ import { trash } from '../../lib/trash'
 import { portfolio } from '../../services/calculations/finance'
 import { useLedger } from './useLedger'
 
-export const ASSET_TYPES: Record<AssetType, string> = {
-  stock: 'Stock',
-  mutual_fund: 'Mutual fund',
-  etf: 'ETF',
-  fixed_deposit: 'Fixed deposit',
-  other: 'Other',
-}
+import { ASSET_TYPES } from './assetTypes'
 
 export function InvestmentsTab() {
   const bundle = useLedger()

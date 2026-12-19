@@ -81,3 +81,18 @@ describe.each(versions)('schema %i', (version) => {
     }
   })
 })
+
+it('rejects an incomplete export with a matching checksum before clearing records', async () => {
+  const db = new AscendDB('incomplete-restore')
+  try {
+    await db.settings.put({ key: 'keep', value: true })
+    const fixture = fixtureAt(SCHEMA_VERSION)
+    delete fixture.tables.missions
+    const file = await backupFrom(fixture)
+    expect((await validateBackup(file, db)).ok).toBe(false)
+    await expect(restoreBackup(db, file)).rejects.toThrow('Incomplete')
+    expect((await db.settings.get('keep'))?.value).toBe(true)
+  } finally {
+    await db.delete()
+  }
+})

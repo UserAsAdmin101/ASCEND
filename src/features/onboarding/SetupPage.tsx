@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import { Button, inputClass } from '../../components/ui/Button'
 import { Card, CardHeader } from '../../components/ui/Card'
@@ -21,7 +21,6 @@ import type { LifeDomain, Priority } from '../../database/schema'
 const ZONES: string[] =
   typeof Intl.supportedValuesOf === 'function' ? Intl.supportedValuesOf('timeZone') : ['Asia/Kolkata']
 
-// Stable fallbacks: a new array on each render would reset the local choices through the sync effects below.
 const NO_WINDOWS: TimeWindow[] = []
 const NO_DURATIONS: number[] = []
 
@@ -40,19 +39,18 @@ export function SetupPage() {
   const [savedDurations] = useSetting<number[]>('preferredDurations', NO_DURATIONS)
 
   const [step, setStep] = useState(0)
-  const [name, setName] = useState(savedName)
-  const [tz, setTz] = useState(savedTz)
-  const [domains, setDomains] = useState<LifeDomain[]>(savedDomains)
+  const [editedName, setName] = useState<string>()
+  const name = editedName ?? savedName
+  const [editedTz, setTz] = useState<string>()
+  const tz = editedTz ?? savedTz
+  const [editedDomains, setDomains] = useState<LifeDomain[]>()
+  const domains = editedDomains ?? savedDomains
   const [goals, setGoals] = useState<OnboardingGoal[]>([{ title: '', domain: 'career', priority: 'medium' }])
-  const [windows, setWindows] = useState<string[]>([])
-  const [durations, setDurations] = useState<number[]>([])
+  const [editedWindows, setWindows] = useState<string[]>()
+  const windows = editedWindows ?? windowIds(savedWindows)
+  const [editedDurations, setDurations] = useState<number[]>()
+  const durations = editedDurations ?? savedDurations
   const [error, setError] = useState('')
-
-  useEffect(() => setName(savedName), [savedName])
-  useEffect(() => setTz(savedTz), [savedTz])
-  useEffect(() => setDomains(savedDomains), [savedDomains])
-  useEffect(() => setWindows(windowIds(savedWindows)), [savedWindows])
-  useEffect(() => setDurations(savedDurations), [savedDurations])
 
   const toggle = <T,>(list: T[], value: T, set: (next: T[]) => void) =>
     set(list.includes(value) ? list.filter((x) => x !== value) : [...list, value])

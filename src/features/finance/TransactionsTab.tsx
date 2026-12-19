@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Link } from 'react-router'
 import { Download, Pencil, Plus, Trash2, Upload } from 'lucide-react'
 import { Button, IconButton, inputClass } from '../../components/ui/Button'
@@ -323,10 +323,10 @@ function TransactionDialog({
   const [description, setDescription] = useState('')
   const [notes, setNotes] = useState('')
   const [recurring, setRecurring] = useState(false)
-  const lastTarget = useRef<typeof target>(null)
+  const [lastTarget, setLastTarget] = useState<typeof target>(null)
 
-  if (target !== lastTarget.current) {
-    lastTarget.current = target
+  if (target !== lastTarget) {
+    setLastTarget(target)
     if (target === 'new') {
       setKind('expense')
       setAmount('')

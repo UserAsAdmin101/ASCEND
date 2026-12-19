@@ -11,7 +11,7 @@ import { generateRoadmapQuarters } from '../../services/calculations/career'
 import { todayIn } from '../../lib/dates'
 import { useSetting } from '../../hooks/useSetting'
 
-export const QUARTER_STATUS = { planned: 'Planned', active: 'In progress', completed: 'Completed' } as const
+import { QUARTER_STATUS } from './quarterStatus'
 
 export function RoadmapTab() {
   const [tz] = useSetting('timezone', 'Asia/Kolkata')

@@ -42,7 +42,8 @@ export function XpProgressCard() {
         {remaining} XP to level {level + 1}
       </p>
       <p className="mt-2 text-xs text-muted">
-        Earn {MISSION_COMPLETION_XP} XP for each completed mission, once. Planning and hiring signals do not award XP.
+        Earn {MISSION_COMPLETION_XP} XP for each completed mission, once. Activities logged after the fact need at least
+        one minute for XP.
       </p>
     </Card>
   )

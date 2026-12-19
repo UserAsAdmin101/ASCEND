@@ -72,3 +72,39 @@ export function createPitchDetector(sampleRate: number, frameSize: number) {
     return sampleRate / (lag + offset)
   }
 }
+
+// Sampled at 100 ms. Require a continuous hold and reject octave jumps,
+// background silence and drifting notes before proposing a keyboard reference.
+export const HOLD_FRAMES = 15
+export function tonicHold(frames: number[], hz: number | null, target?: number) {
+  if (
+    hz === null ||
+    !Number.isFinite(hz) ||
+    hz <= 0 ||
+    (target !== undefined && Math.abs(1200 * Math.log2(hz / noteFrequency(target))) > 25)
+  ) {
+    frames.length = 0
+    return null
+  }
+  frames.push(69 + 12 * Math.log2(hz / 440))
+  if (frames.length > HOLD_FRAMES) frames.shift()
+  while (Math.max(...frames) - Math.min(...frames) > 0.65) frames.shift()
+  if (frames.length < HOLD_FRAMES) return null
+  const midi = Math.round([...frames].sort((a, b) => a - b)[Math.floor(HOLD_FRAMES / 2)]!)
+  return target !== undefined || SA_OPTIONS.includes(midi) ? midi : null
+}
+
+// Small Steps uses I–IV–I–I. Keep the familiar G and C shapes within
+// five capo frets; otherwise give the sounding chord names directly.
+export function songKey(sa: number) {
+  const fret = ((sa % 12) - 7 + 12) % 12
+  const chord = (midi: number) => NOTE_NAMES[midi % 12]
+  const chords = [sa, sa + 5, sa, sa].map(chord).join('–')
+  const instruction =
+    fret === 0
+      ? 'Use the original G and C shapes without a capo.'
+      : fret <= 5
+        ? 'Put a capo on fret ' + fret + ' and play the G and C shapes.'
+        : 'Play the sounding chords below, or sing without guitar while you learn them.'
+  return { chords, instruction, firstBar: [4, 4, 7, 4].map((n) => noteName(sa + n)).join(' · ') }
+}

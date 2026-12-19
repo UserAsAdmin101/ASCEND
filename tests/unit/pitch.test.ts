@@ -38,3 +38,20 @@ describe('Pitch Coach', () => {
     expect(pitchCue(453, 440)?.label).toBe('Too high')
   })
 })
+
+import { songKey, tonicHold, HOLD_FRAMES } from '../../src/services/pitch'
+it('requires a sustained note and rejects silence, octave errors and drift', () => {
+  const frames: number[] = []
+  for (let i = 0; i < 40; i++) expect(tonicHold(frames, i % 2 ? 220 : 440)).toBeNull()
+  expect(tonicHold(frames, null)).toBeNull()
+  for (let i = 0; i < 40; i++) expect(tonicHold(frames, 440, 57)).toBeNull()
+  for (let i = 1; i < HOLD_FRAMES; i++) expect(tonicHold(frames, 220)).toBeNull()
+  expect(tonicHold(frames, 220)).toBe(57)
+})
+
+it('transposes the shared guitar and singing exercise with the tonic', () => {
+  expect(songKey(57)).toMatchObject({ chords: 'A–D–A–A', firstBar: 'C♯4 · C♯4 · E4 · C♯4' })
+  expect(songKey(57).instruction).toContain('fret 2')
+  expect(songKey(55).instruction).toContain('without a capo')
+  expect(songKey(50).chords).toBe('D–G–D–D')
+})

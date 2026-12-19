@@ -33,7 +33,6 @@ export function ConfirmDialog({
     if (!dialog) return
     if (open && !dialog.open) dialog.showModal()
     if (!open && dialog.open) dialog.close()
-    if (!open) setTyped('')
   }, [open])
 
   const blocked = requireTyped !== undefined && typed !== requireTyped
@@ -41,7 +40,10 @@ export function ConfirmDialog({
   return (
     <dialog
       ref={ref}
-      onClose={onCancel}
+      onClose={() => {
+        setTyped('')
+        onCancel()
+      }}
       aria-labelledby="confirm-title"
       className="modal m-auto w-[min(460px,calc(100vw-28px))]"
     >

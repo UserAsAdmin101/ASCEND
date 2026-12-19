@@ -395,6 +395,8 @@ export interface XpEvent extends BaseRecord {
   /** Record that caused the event, or null for a manual adjustment. */
   sourceType: XpSourceType | null
   sourceId: string | null
+  /** Actual completion when a reschedule chain shares one award key. */
+  completedMissionId?: string
   /** UTC ISO time the work happened (not when the row was written). */
   occurredAt: string
   /** Id of the event this row reverses or corrects, or null. */

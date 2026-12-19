@@ -6,16 +6,16 @@ import { loadSubject, type Subject } from '../content'
  * `null` means no subject has that id. Cached modules resolve on the next tick.
  */
 export function useSubject(id: string): Subject | null | undefined {
-  const [state, setState] = useState<Subject | null | undefined>(undefined)
+  const [state, setState] = useState<{ id: string; subject: Subject | null }>()
   useEffect(() => {
     let live = true
-    setState(undefined)
+
     void loadSubject(id).then((subject) => {
-      if (live) setState(subject ?? null)
+      if (live) setState({ id, subject: subject ?? null })
     })
     return () => {
       live = false
     }
   }, [id])
-  return state
+  return state?.id === id ? state.subject : undefined
 }

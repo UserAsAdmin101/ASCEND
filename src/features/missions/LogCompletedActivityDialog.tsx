@@ -61,6 +61,7 @@ export function LogCompletedActivityDialog({
           maxLength={120}
         />
       </Field>
+      <p className="text-xs text-muted">Untimed activities stay in history. Enter at least one minute to earn XP.</p>
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Time spent (minutes, optional)">
           <input

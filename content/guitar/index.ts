@@ -18,7 +18,7 @@ export const guitar: Subject = {
       summary: 'The first chords every player learns, and the notes inside them.',
       level: 'beginner',
       order: 1,
-      lessons: [cMajor, gMajor, standardTuning],
+      lessons: [standardTuning, cMajor, gMajor],
     },
     {
       id: 'first-song',

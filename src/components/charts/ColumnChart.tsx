@@ -1,5 +1,5 @@
 import type { Bucket } from '../../services/calculations/analytics'
-import { TONE, type Pattern, type Tone } from '../ui/Progress'
+import { TONE, type Pattern, type Tone } from '../ui/tones'
 
 export interface Series {
   name: string

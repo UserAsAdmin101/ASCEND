@@ -40,7 +40,7 @@ export function LearnHome() {
           <div>
             <h2 className="font-medium">Pitch Coach</h2>
             <p className="mt-1 text-sm text-muted">
-              Choose a comfortable Sa and get live sharp, flat or in-tune feedback for steady swaras.
+              Find your Sa with a short hum, check Sa and Pa, then practice one swara at a time.
             </p>
           </div>
           <Link to="/knowledge/learn/pitch" className={buttonClass()}>

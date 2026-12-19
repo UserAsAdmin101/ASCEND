@@ -7,6 +7,10 @@
 
 ---
 
+## Implementation update · 19 December 2026
+
+The released v0.9.0 covers Career Compass and mission XP. The released v0.10.0 covers music, daily practice and Pitch Coach. The planning IDs below describe scope, not release history. The AI work in V0100 remains separate. Use CHANGELOG.md for shipped features. XP Journal, safer restores, the tonic check and practice benchmarks are under review in the isolated Studio branch.
+
 ## 1. How to use this roadmap
 
 This document is the implementation sequence for the ASCEND PRD. The coding agent must use it together with the current source tree and changelog.
@@ -284,8 +288,8 @@ The accepted ids are stored in the `dailyPlan` setting with the local date, so t
 
 ### V090-002 — Character level progression (P0)
 
-- [ ] Define a transparent level curve.
-- [ ] Show current level, XP earned and XP required for next level.
+- [x] Define a transparent level curve. Each 100 XP advances one level.
+- [x] Show current level, XP earned and XP required for next level.
 - [ ] Add meaningful level-up feedback.
 - [ ] Avoid arbitrary maximum-level pressure or expiration of earned progress.
 - [ ] Test boundary conditions and historical recalculation.
@@ -294,7 +298,7 @@ The accepted ids are stored in the `dailyPlan` setting with the local date, so t
 
 - [ ] Define awards for mission completion, focused practice, assessments, project milestones and habit consistency.
 - [ ] Weight by meaningful effort, difficulty and evidence rather than raw clicks.
-- [ ] Cap repeated trivial activity and detect duplicate/farmed completion.
+- [ ] Untimed activity logs earn no XP in Studio. Still to do — cap repeated trivial activity and detect duplicate/farmed completion.
 - [ ] Do not grant XP for merely creating large numbers of tasks.
 - [x] Allow manual correction with a required audit reason. Dashboard → XP journal shows earned entries, source missions, and corrections without editing the ledger.
 

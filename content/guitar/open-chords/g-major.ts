@@ -3,7 +3,7 @@ import type { Lesson } from '../../../src/content/types'
 export const lesson: Lesson = {
   id: 'guitar/open-chords/g-major',
   title: 'The G major chord',
-  summary: 'Play all six strings with two fingers on the outside strings.',
+  summary: 'Fret strings 6, 5 and 1 with three fingers and let all six strings ring.',
   minutes: 4,
   body: `An open **G major chord** uses all six strings. In standard tuning the notes from low to high are G, B, D, G, B and G.
 
@@ -13,7 +13,11 @@ A common fingering:
 - index finger on the 5th string, 2nd fret (B)
 - ring finger on the 1st string, 3rd fret (G)
 
-The 4th, 3rd and 2nd strings stay open and give D, G and B. G major is built from the root G, the third B and the fifth D.`,
+The 4th, 3rd and 2nd strings stay open and give D, G and B. G major is built from the root G, the third B and the fifth D.
+
+## One-minute sound check
+
+Read **3 2 0 0 0 3** from string 6 to string 1. Zero means open. Pick each string slowly. If an open string sounds dull, check whether a nearby finger touches it. Lift your hand, rebuild the chord and listen again. Aim for two clear passes before adding a beat.`,
   sources: [
     { title: 'Major chord (Wikipedia)', url: 'https://en.wikipedia.org/wiki/Major_chord' },
     { title: 'Guitar tunings (Wikipedia)', url: 'https://en.wikipedia.org/wiki/Guitar_tunings' },

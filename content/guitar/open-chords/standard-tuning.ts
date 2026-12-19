@@ -13,6 +13,10 @@ export const lesson: Lesson = {
 
 Each **fret** raises the pitch of a string by one semitone. Two frets make a whole tone. The 12th fret raises the string by one octave, so the note at the 12th fret has the same name as the open string.
 
+## Before the first chord
+
+Use a guitar tuner set to standard tuning. Pluck one string at a time and mute its neighbours. Check that the displayed note matches the intended string before making a small adjustment. Start with the thickest string and work across. Repeat the pass once. If the note is far away or you are unsure which peg moves it, ask for help before tightening further.
+
 ## A way to remember the tuning
 
 The notes E A D G B E fit the sentence "Eddie Ate Dynamite, Good Bye Eddie".`,

@@ -23,3 +23,17 @@ test('opted-in guitar course creates one real practice mission with a lesson and
   await page.goto('/knowledge/learn/guitar')
   await expect(course.getByRole('button', { name: 'Pause daily practice' })).toBeVisible()
 })
+
+test('practice benchmarks persist and same-day edits replace the result', async ({ page }) => {
+  await page.goto('/knowledge/learn/guitar')
+  const check = page.getByRole('region', { name: 'Practice check' })
+  await check.getByRole('combobox').selectOption('2')
+  await check.getByRole('button', { name: 'Save check' }).click()
+  await expect(check).toContainText('Slow down')
+  await check.getByRole('combobox').selectOption('4')
+  await check.getByRole('button', { name: 'Update today' }).click()
+  await expect(check).toContainText('Repeat this check')
+  await page.reload()
+  await expect(check).toContainText('4/5')
+  await expect(check).not.toContainText('Previous')
+})

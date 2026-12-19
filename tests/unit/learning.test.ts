@@ -36,9 +36,9 @@ describe('lesson content', () => {
     const guitar = await loadSubject('guitar')
     const singing = await loadSubject('singing')
     expect(guitar?.courses[0]?.lessons.map((entry) => entry.id)).toEqual([
+      'guitar/open-chords/standard-tuning',
       'guitar/open-chords/c-major',
       'guitar/open-chords/g-major',
-      'guitar/open-chords/standard-tuning',
     ])
     expect(guitar?.courses[1]?.lessons.map((entry) => entry.id)).toEqual([
       'guitar/first-song/steady-strum',

@@ -87,7 +87,9 @@ export function JournalPage() {
     }
   }
   const flushRef = useRef(flush)
-  flushRef.current = flush
+  useEffect(() => {
+    flushRef.current = flush
+  })
 
   function load(e: JournalEntry | undefined) {
     const d = fromEntry(e)
@@ -184,9 +186,8 @@ export function JournalPage() {
   // Lines that read like work, from a rule pass over this entry (src/lib/journalTasks).
   // A line already planned for today is left out, so a reload adds no duplicate.
   const plannedToday = useLiveQuery(() => repos.missions.forDate(today), [today])
-  const suggestions = useMemo(
-    () => withoutPlanned(journalTasks(draft.content), plannedToday ?? [], today).filter((t) => !addedTasks.includes(t)),
-    [draft.content, plannedToday, today, addedTasks],
+  const suggestions = withoutPlanned(journalTasks(draft.content), plannedToday ?? [], today).filter(
+    (t) => !addedTasks.includes(t),
   )
 
   async function addMission(title: string) {

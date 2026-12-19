@@ -53,7 +53,7 @@ export async function logCompletedActivity(
         completionNotes: '',
         completedAt: now.toISOString(),
       })
-      await awardMissionCompletionXp(mission, now.toISOString(), database)
+      if (input.minutes > 0) await awardMissionCompletionXp(mission, now.toISOString(), database)
       return mission
     },
   )

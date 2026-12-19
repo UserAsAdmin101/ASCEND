@@ -3,8 +3,6 @@ import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 import { openSeeded, SEED_TIME } from './seed'
 
-const BASE_URL = 'http://127.0.0.1:4173'
-
 /** Writes one setting through the app's own database, the way the seeded dataset does. */
 async function setSetting(page: import('@playwright/test').Page, key: string, value: unknown) {
   await page.evaluate(
@@ -38,7 +36,11 @@ test('a backup restores into an empty profile', async ({ page, browser }) => {
   const file = await download.path()
   expect(file).toBeTruthy()
 
-  const fresh = await browser.newContext({ baseURL: BASE_URL, timezoneId: 'Asia/Kolkata', locale: 'en-IN' })
+  const fresh = await browser.newContext({
+    baseURL: new URL(page.url()).origin,
+    timezoneId: 'Asia/Kolkata',
+    locale: 'en-IN',
+  })
   const empty = await fresh.newPage()
   // Same pinned day as the seed, or "today" rolls over and the restored missions fall off it.
   await empty.clock.install({ time: SEED_TIME })
@@ -92,7 +94,11 @@ test('an encrypted backup needs its password and then restores', async ({ page, 
   expect(raw.tables).toBeUndefined()
   expect(JSON.stringify(raw)).not.toContain('Subnetting drill')
 
-  const fresh = await browser.newContext({ baseURL: BASE_URL, timezoneId: 'Asia/Kolkata', locale: 'en-IN' })
+  const fresh = await browser.newContext({
+    baseURL: new URL(page.url()).origin,
+    timezoneId: 'Asia/Kolkata',
+    locale: 'en-IN',
+  })
   const empty = await fresh.newPage()
   // Same pinned day as the seed, or "today" rolls over and the restored missions fall off it.
   await empty.clock.install({ time: SEED_TIME })

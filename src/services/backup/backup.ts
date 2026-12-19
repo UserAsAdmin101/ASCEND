@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import type { AscendDB } from '../../database/db'
-import { SCHEMA_VERSION } from '../../database/migrations'
+import { migrations, SCHEMA_VERSION } from '../../database/migrations'
 import { countRecords } from '../../database/records'
 import { setSetting } from '../../database/settings'
 import { isNativeApp } from '../../lib/platform'
@@ -104,6 +104,18 @@ const backupMigrations: Record<number, (tables: BackupFile['tables']) => BackupF
 
 export type ValidationResult = { ok: true; backup: BackupFile } | { ok: false; errors: string[] }
 
+function missingTables(version: number, tables: BackupFile['tables']) {
+  const required = new Set<string>()
+  for (const migration of migrations) {
+    if (migration.version > version) break
+    for (const [name, index] of Object.entries(migration.stores)) {
+      if (index === null) required.delete(name)
+      else required.add(name)
+    }
+  }
+  return [...required].filter((name) => !Object.hasOwn(tables, name))
+}
+
 export async function validateBackup(raw: unknown, database: AscendDB): Promise<ValidationResult> {
   if (isEncrypted(raw)) {
     return {
@@ -127,6 +139,8 @@ export async function validateBackup(raw: unknown, database: AscendDB): Promise<
     return { ok: false, errors: ['The backup failed its integrity check. The file was changed or is incomplete.'] }
   }
 
+  const missing = missingTables(file.schemaVersion, file.tables)
+  if (missing.length) return { ok: false, errors: ['Incomplete backup. Missing tables: ' + missing.join(', ')] }
   const known = new Set(database.tables.map((t) => t.name))
   const errors: string[] = []
   let tables = file.tables
@@ -155,6 +169,8 @@ export async function validateBackup(raw: unknown, database: AscendDB): Promise<
  * Replaces all data inside ONE transaction: if anything fails, Dexie rolls back and existing data is untouched.
  */
 export async function restoreBackup(database: AscendDB, backup: BackupFile): Promise<void> {
+  if (missingTables(backup.schemaVersion, backup.tables).length)
+    throw new Error('Incomplete backup. Restore cancelled.')
   await database.transaction('rw', database.tables, async () => {
     for (const table of database.tables) {
       await table.clear()

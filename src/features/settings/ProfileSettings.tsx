@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Link } from 'react-router'
 import { Button, buttonClass, inputClass } from '../../components/ui/Button'
 import { Card, CardHeader } from '../../components/ui/Card'
@@ -13,10 +13,9 @@ export function ProfileSettings() {
   const [name, setName] = useSetting('displayName', '')
   const [tz, setTz] = useSetting('timezone', 'Asia/Kolkata')
   const [weekStart, setWeekStart] = useSetting<0 | 1>('weekStart', 1)
-  const [draft, setDraft] = useState(name)
+  const [edited, setDraft] = useState<string>()
+  const draft = edited ?? name
   const [saved, setSaved] = useState(false)
-
-  useEffect(() => setDraft(name), [name])
 
   return (
     <div className="space-y-4">
@@ -39,6 +38,7 @@ export function ProfileSettings() {
                 variant="primary"
                 onClick={async () => {
                   await setName(draft.trim())
+                  setDraft(undefined)
                   setSaved(true)
                 }}
               >

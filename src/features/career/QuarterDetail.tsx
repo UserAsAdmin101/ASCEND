@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { ArrowLeft, Check, Link2, Plus, Trash2 } from 'lucide-react'
@@ -11,7 +11,7 @@ import { RelationChip } from '../../components/ui/RelationChip'
 import { repos } from '../../database/repositories'
 import type { Milestone, Quarter } from '../../database/schema'
 import { setMilestoneSkills } from '../../services/skillActions'
-import { QUARTER_STATUS } from './RoadmapTab'
+import { QUARTER_STATUS } from './quarterStatus'
 import { trash } from '../../lib/trash'
 
 export function QuarterDetail() {
@@ -47,10 +47,12 @@ export function QuarterDetail() {
     setSkillIds((ids) => (ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id]))
 
   const q = data?.quarter
-  useEffect(() => {
+  const [draftId, setDraftId] = useState<string>()
+  if (draftId !== q?.id) {
+    setDraftId(q?.id)
     if (q)
       setDraft({ title: q.title, objectives: q.objectives, assessmentCriteria: q.assessmentCriteria, status: q.status })
-  }, [q?.id]) // eslint-disable-line react-hooks/exhaustive-deps
+  }
 
   if (!data) return null
   if (!q || !draft)

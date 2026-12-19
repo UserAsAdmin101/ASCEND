@@ -12,7 +12,7 @@ import { formatINR, formatScaled, parseScaled, valueInPaise } from '../../lib/mo
 import { trash } from '../../lib/trash'
 import { holdingFor, holdingValue } from '../../services/calculations/finance'
 import { AccountSelect, MoneyInput, rupeesToPaise } from './shared'
-import { ASSET_TYPES } from './InvestmentsTab'
+import { ASSET_TYPES } from './assetTypes'
 import { useLedger } from './useLedger'
 
 const TX_LABEL: Record<InvestmentTxType, string> = { buy: 'Buy', sell: 'Sell', dividend: 'Dividend' }

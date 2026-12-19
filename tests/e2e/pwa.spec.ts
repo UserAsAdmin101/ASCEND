@@ -44,6 +44,8 @@ test('the service worker controls the page and serves the shell with no network'
   await page.goto('/dashboard')
   await page.waitForFunction(() => Boolean(navigator.serviceWorker?.controller), null, { timeout: 20_000 })
 
+  await page.getByRole('button', { name: 'Skip setup', exact: true }).click()
+  await expect(page.locator('#main')).toContainText('No missions planned for today')
   // One controlled load, so the shell, its script and the route chunk are all in the cache.
   await page.reload()
   await expect(page.locator('#main')).toContainText('No missions planned for today')
@@ -65,7 +67,7 @@ test('a new worker waits for the update prompt instead of taking over', async ({
   await expect(page.getByText('A new version of ASCEND is ready.')).toHaveCount(0)
 
   // The preview server serves dist/, so a different byte in sw.js is a real deploy as far as the browser knows.
-  const workerPath = path.join(process.cwd(), 'dist', 'sw.js')
+  const workerPath = path.resolve(process.env.ASCEND_TEST_DIST ?? 'dist', 'sw.js')
   const original = await readFile(workerPath, 'utf8')
   try {
     await writeFile(workerPath, `${original}\n// a newer build\n`)

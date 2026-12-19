@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { ExternalLink, Star, Trash2 } from 'lucide-react'
@@ -50,7 +50,9 @@ export function ResourceDetail({ id }: { id: string }) {
   const [note, setNote] = useState('')
 
   const r = data?.resource
-  useEffect(() => {
+  const [draftId, setDraftId] = useState<string>()
+  if (draftId !== r?.id) {
+    setDraftId(r?.id)
     if (r)
       setDraft({
         title: r.title,
@@ -64,7 +66,7 @@ export function ResourceDetail({ id }: { id: string }) {
         progressPct: r.progressPct,
         bookmarked: r.bookmarked,
       })
-  }, [r?.id]) // eslint-disable-line react-hooks/exhaustive-deps
+  }
 
   if (!data) return null
   if (!r || !draft)

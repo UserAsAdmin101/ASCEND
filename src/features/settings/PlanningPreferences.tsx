@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Button, inputClass } from '../../components/ui/Button'
 import { Card, CardHeader } from '../../components/ui/Card'
 import type { LifeDomain } from '../../database/schema'
@@ -34,10 +34,13 @@ function RangeEditor({
   const [error, setError] = useState('')
   const [savedNote, setSavedNote] = useState(false)
 
-  useEffect(() => {
+  const rangeKey = JSON.stringify([saved?.start, saved?.end])
+  const [previous, setPrevious] = useState(rangeKey)
+  if (previous !== rangeKey) {
+    setPrevious(rangeKey)
     setStart(saved?.start ?? '')
     setEnd(saved?.end ?? '')
-  }, [saved])
+  }
 
   async function save() {
     const range = cleanTimeRange({ start, end })

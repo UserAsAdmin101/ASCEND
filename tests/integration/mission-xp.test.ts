@@ -3,6 +3,8 @@ import { AscendDB } from '../../src/database/db'
 import { createRepos } from '../../src/database/repositories'
 import { addCompassPractice, PRACTICES } from '../../src/services/careerCompass'
 import { finishMission, logCompletedActivity, rescheduleMission, skipMission } from '../../src/services/missionActions'
+import { xpJournal } from '../../src/services/xpJournal'
+import { createBackup, restoreBackup, validateBackup } from '../../src/services/backup/backup'
 import { missionXpLevel, xpTotal } from '../../src/services/xpLedger'
 
 let db: AscendDB
@@ -40,4 +42,30 @@ it('awards completed activity, not skipped plans, and advances levels at 100 XP'
   expect(await xpTotal(db)).toBe(10)
   expect(missionXpLevel(90)).toEqual({ level: 1, progress: 90, remaining: 10 })
   expect(missionXpLevel(100)).toEqual({ level: 2, progress: 0, remaining: 100 })
+})
+
+it('keeps untimed history without awarding points', async () => {
+  for (let i = 0; i < 10; i++)
+    await logCompletedActivity({ title: 'Practice', minutes: 0, timezone: 'Asia/Kolkata' }, db)
+  expect(await db.missions.count()).toBe(10)
+  expect(await xpTotal(db)).toBe(0)
+})
+it('links the actual completion after two moves and restore, including legacy awards', async () => {
+  const repos = createRepos(db)
+  let m = await addCompassPractice('infra', PRACTICES[0], '2026-12-19', db)
+  for (const day of ['2026-12-20', '2026-12-21']) {
+    await rescheduleMission(m, day, db)
+    m = (await repos.missions.forDate(day))[0]!
+  }
+  await finishMission(m, { minutes: 10, notes: 'Session' }, db)
+  const backup = await validateBackup(await createBackup(db), db)
+  if (!backup.ok) throw Error('Backup failed')
+  await restoreBackup(db, backup.backup)
+  const check = async () =>
+    expect((await xpJournal('all', 10, db)).rows[0]?.source?.href).toBe('/missions/mission/' + m.id)
+  await check()
+  await db.xpEvents.toCollection().modify((row) => {
+    delete row.completedMissionId
+  })
+  await check()
 })

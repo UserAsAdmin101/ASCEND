@@ -37,6 +37,7 @@ export const XP_SOURCE_TYPES: readonly XpSourceType[] = [
 export type XpAwardReason = Exclude<XpReason, 'reversal'>
 
 export interface XpAwardInput {
+  completedMissionId?: string
   amount: number
   reason: XpAwardReason
   sourceType?: XpSourceType | null
@@ -88,6 +89,7 @@ function cleanIsoTime(value: unknown, fallback: string): string | null {
 }
 
 interface CleanEvent {
+  completedMissionId?: string
   amount: number
   reason: XpReason
   ruleVersion: number
@@ -138,6 +140,9 @@ function cleanAward(input: XpAwardInput, now: string): CleanEvent | null {
       : xpDedupeKey({ reason: input.reason, sourceType, sourceId })
 
   return {
+    ...(input.reason === 'mission_completed' && input.completedMissionId
+      ? { completedMissionId: input.completedMissionId }
+      : {}),
     amount: input.amount,
     reason: input.reason,
     ruleVersion,
@@ -255,6 +260,7 @@ export async function awardMissionCompletionXp(
       amount: MISSION_COMPLETION_XP,
       reason: 'mission_completed',
       sourceType: 'mission',
+      completedMissionId: mission.id,
       sourceId: mission.xpSourceId ?? mission.id,
       occurredAt,
     },
