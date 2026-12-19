@@ -1,7 +1,7 @@
 import type { AscendDB } from '../database/db'
 import { db as defaultDb } from '../database/db'
 import { createRepos } from '../database/repositories'
-import type { XpEvent, XpReason, XpSourceType } from '../database/schema'
+import type { Mission, XpEvent, XpReason, XpSourceType } from '../database/schema'
 
 /**
  * The XP ledger (task V090-001).
@@ -234,4 +234,30 @@ export async function xpForSource(
 ): Promise<XpEvent[]> {
   const rows = await database.xpEvents.where('sourceType').equals(sourceType).toArray()
   return rows.filter((event) => event.deletedAt === null && event.sourceId === sourceId)
+}
+
+export const MISSION_COMPLETION_XP = 10
+export const XP_PER_LEVEL = 100
+
+export function missionXpLevel(total: number) {
+  const xp = Math.max(0, Math.floor(total))
+  const progress = xp % XP_PER_LEVEL
+  return { level: Math.floor(xp / XP_PER_LEVEL) + 1, progress, remaining: XP_PER_LEVEL - progress }
+}
+
+export async function awardMissionCompletionXp(
+  mission: Pick<Mission, 'id' | 'xpSourceId'>,
+  occurredAt: string,
+  database: AscendDB = defaultDb,
+) {
+  return awardXp(
+    {
+      amount: MISSION_COMPLETION_XP,
+      reason: 'mission_completed',
+      sourceType: 'mission',
+      sourceId: mission.xpSourceId ?? mission.id,
+      occurredAt,
+    },
+    database,
+  )
 }

@@ -14,6 +14,7 @@ import { openFromEarlier, weekCompletion } from '../../services/calculations/das
 import * as C from './cards'
 import { CARD_META, DEFAULT_LAYOUT, moveCard, normalizeLayout, type CardId } from './layout'
 import { useDashboardData } from './useDashboardData'
+import { XpProgressCard } from './XpProgressCard'
 
 const LINKS: Record<CardId, string> = {
   daily: '/missions',
@@ -93,6 +94,7 @@ export function DashboardPage() {
       {data ? (
         <>
           <FieldBand density={wk.ratio} bursts={earlier} caption={caption} />
+          <XpProgressCard />
           {data.due.length > 0 ? (
             <p className="mb-4 text-sm">
               Reviews due:{' '}

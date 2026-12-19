@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import './styles/index.css'
 import { App } from './app/App'
 import { bootstrap } from './database/bootstrap'
+import { DEMO_PREVIEW, db } from './database/db'
 import { DatabaseErrorScreen, NewerDataScreen } from './pwa/StartupScreens'
 import { readStoredSchemaVersion, schemaCheck } from './pwa/schemaGuard'
 import { registerServiceWorker } from './pwa/serviceWorker'
@@ -15,13 +16,17 @@ const root = createRoot(document.getElementById('root')!)
  * otherwise just refuse to open it.
  */
 async function start() {
-  const check = schemaCheck(await readStoredSchemaVersion().catch(() => null))
+  const check = schemaCheck(await readStoredSchemaVersion(db.name).catch(() => null))
   if (check.newer) {
     root.render(<NewerDataScreen check={check} />)
     return
   }
 
   const { theme } = await bootstrap()
+  if (DEMO_PREVIEW) {
+    const { seedDemoPreview } = await import('./database/demoPreview')
+    await seedDemoPreview()
+  }
   document.documentElement.dataset.theme = theme
   root.render(
     <StrictMode>

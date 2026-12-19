@@ -1,12 +1,13 @@
 {
   "name": "ascend",
   "private": true,
-  "version": "0.8.1",
+  "version": "0.9.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
+    "demo": "vite --mode demo --host 127.0.0.1 --port 4191 --strictPort",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "check": "pnpm typecheck && pnpm lint && pnpm test && pnpm format:check",

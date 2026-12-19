@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## 0.9.0 - Career Compass and mission XP (2026-12-19)
+
+### Added
+
+- Career Compass in Career > Overview suggests offline practice across application support, networking, and infrastructure. Add to Today commits only the mission you choose. Completion evidence and manually logged hiring signals stay separate.
+- Completed missions earn 10 XP once, including activities logged after the fact. The dashboard tracks a level every 100 XP. Reopening or rescheduling a mission does not grant another award. Reward animations respect Reduced Motion.
+- Run `pnpm demo` for a local preview with fictional records in a separate database. The normal web build and APK never seed demo data.
+
 ## 0.8.1 - Android updates and daily tracking (2026-12-18)
 
 ### Fixed

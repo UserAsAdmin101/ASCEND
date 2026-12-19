@@ -54,7 +54,8 @@ export class AscendDB extends Dexie {
   }
 }
 
-export const db = new AscendDB()
+export const DEMO_PREVIEW = import.meta.env.MODE === 'demo'
+export const db = new AscendDB(DEMO_PREVIEW ? 'ascend-demo-preview' : 'ascend')
 
 /** Every table except settings supports soft delete and appears in Trash. */
 export const softDeleteTables = (database: AscendDB): Table<S.BaseRecord, string>[] =>

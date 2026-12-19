@@ -7,6 +7,7 @@ import { Card, CardHeader } from '../../components/ui/Card'
 import { EmptyState } from '../../components/ui/EmptyState'
 import { Field, FormDialog } from '../../components/ui/FormDialog'
 import { repos } from '../../database/repositories'
+import { sumXp } from '../../services/xpLedger'
 import type { LifeDomain, Mission, Priority } from '../../database/schema'
 import { useSetting } from '../../hooks/useSetting'
 import { useLocalDay } from '../../hooks/useLocalDay'
@@ -69,6 +70,7 @@ export function TodayTab() {
   const quiet = isQuietTime(nowTime, quietHours)
   const missions = useLiveQuery(() => repos.missions.forDate(today), [today])
   const earlier = useLiveQuery(() => repos.missions.openBefore(today), [today])
+  const xpEvents = useLiveQuery(() => repos.xpEvents.table.where('sourceType').equals('mission').toArray(), [])
   const goals = useLiveQuery(() => repos.strategicGoals.list(), [])
   const categories = useLiveQuery(async () => (await repos.categories.list()).filter((c) => c.type === 'mission'), [])
   const openQuickAdd = useUi((s) => s.openQuickAdd)
@@ -115,6 +117,9 @@ export function TodayTab() {
   const plan = buildDailyPlan({ missions, suggested: suggestion.suggested, accepted: acceptedIds })
   const open = sortForToday(missions.filter((m) => m.status === 'planned' || m.status === 'in_progress'))
   const done = missions.filter((m) => m.status === 'completed')
+  const completedXp = new Map(
+    done.map((m) => [m.id, sumXp((xpEvents ?? []).filter((event) => event.sourceId === (m.xpSourceId ?? m.id)))]),
+  )
   const timerMission = t.timer ? missions.find((m) => m.id === t.timer!.missionId) : undefined
 
   async function resolveEarlier(mission: Mission, action: 'move' | 'close') {
@@ -499,6 +504,11 @@ export function TodayTab() {
                   ) : null}
                 </div>
                 <span className="num text-xs text-muted">{m.actualMin ? `${m.actualMin} min` : ''}</span>
+                {(completedXp.get(m.id) ?? 0) > 0 ? (
+                  <span className="ascend-xp-rise num whitespace-nowrap text-xs font-semibold text-accent-text">
+                    +{completedXp.get(m.id)} XP
+                  </span>
+                ) : null}
                 <Button
                   variant="ghost"
                   onClick={async () => {

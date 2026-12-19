@@ -115,6 +115,8 @@ export interface Mission extends BaseRecord {
   strategicGoalId?: string | null
   /** Optional source task. Older copies are not inferred from their titles. */
   projectTaskId?: string | null
+  /** Original mission ID if rescheduled. Moving a mission never creates another XP award. */
+  xpSourceId?: string
   scheduledDate: string
   status: MissionStatus
   priority: Priority

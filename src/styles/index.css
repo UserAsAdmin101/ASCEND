@@ -725,3 +725,34 @@ body.compact .tbl td {
   padding-top: 6px;
   padding-bottom: 6px;
 }
+
+/* Quiet, short rewards; reduced-motion users get the same numbers without movement. */
+@media (prefers-reduced-motion: no-preference) {
+  .ascend-xp-rise {
+    animation: ascend-xp-rise 320ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+  .ascend-xp-fill {
+    animation: ascend-xp-fill 500ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    transition: width 440ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+}
+
+@keyframes ascend-xp-rise {
+  from {
+    opacity: 0.55;
+    transform: translateY(4px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes ascend-xp-fill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}

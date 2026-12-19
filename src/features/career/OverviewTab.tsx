@@ -9,6 +9,7 @@ import { repos } from '../../database/repositories'
 import type { CareerGoal, GoalStatus } from '../../database/schema'
 import { STAGES } from '../../services/calculations/career'
 import { trash } from '../../lib/trash'
+import { CareerCompass } from './CareerCompass'
 
 const STATUS_LABEL: Record<GoalStatus, string> = {
   active: 'Active',
@@ -43,6 +44,7 @@ export function OverviewTab() {
 
   return (
     <div className="grid gap-4 lg:grid-cols-12">
+      <CareerCompass />
       <Card className="lg:col-span-5">
         <CardHeader
           title="Career goals"
