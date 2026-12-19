@@ -3,6 +3,7 @@ import { expect, test } from '@playwright/test'
 test('XP journal links an earned mission and preserves a reasoned correction after reload', async ({ page }) => {
   await page.goto('/dashboard')
   await page.getByRole('button', { name: 'Skip setup', exact: true }).click()
+  await expect(page.getByRole('link', { name: 'View XP journal' })).toBeVisible()
   await page.goto('/missions/today')
   await page.getByRole('button', { name: 'Log completed activity' }).click()
   const activity = page.getByRole('dialog', { name: 'Log completed activity' })

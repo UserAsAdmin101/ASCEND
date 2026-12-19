@@ -73,6 +73,10 @@ jobs:
         run: pnpm check
 
       - name: Check browser workflows
+        # Android bridge fixtures serve unsigned mock manifests. Only this test build uses them.
+        # The production bundle below is rebuilt with the release verification key.
+        env:
+          UPDATE_PUBLIC_KEY: ''
         run: |
           pnpm exec playwright install --with-deps chromium
           pnpm test:e2e
