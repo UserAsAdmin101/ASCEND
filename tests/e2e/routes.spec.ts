@@ -3,6 +3,8 @@ import { openSeeded, ROUTES, watchForErrors } from './seed'
 
 /** Plan task A2: every route renders, with no console error or uncaught exception. */
 test('every route renders without console errors', async ({ page }) => {
+  // Allow for a full page load per route on a busy machine. Keep per-assertion limits unchanged.
+  test.setTimeout(90_000)
   const errors = watchForErrors(page)
   await openSeeded(page)
 

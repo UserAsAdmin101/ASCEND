@@ -25,7 +25,7 @@ async function auditEveryRoute(page: import('@playwright/test').Page, theme: str
 }
 
 test('every route has no accessibility violations in light and dark', async ({ page }) => {
-  // 32 routes x 2 themes: one axe pass per route, plus navigation. Needs its own budget.
+  // All listed routes x 2 themes: one axe pass per route, plus navigation. Needs its own budget.
   test.setTimeout(240_000)
   // The section entrance fades in, and the clock is pinned, so the fade would be
   // sampled mid-way. Audit the settled pixels instead: no animation, no transition.

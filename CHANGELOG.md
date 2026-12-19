@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### Studio review branch
+
+- Find a starting Sa from a hum, repeat it, check Pa and confirm comfort before saving. Pitch Coach gives a first exercise and the Small Steps guitar chords for your key. Microphone access remains optional.
+- Learn starts guitar with tuning. Guitar and Hindustani Singing have five-attempt practice checks with a previous result and a next step.
+- Reject backups missing a table required by their source version. Older valid exports remain supported.
+- The XP journal follows the actual completed mission after rescheduling. Untimed retrospective activity logs remain in history and earn no new XP. Previously earned points are preserved.
+
 ## 0.10.0 - Music practice and Pitch Coach (2026-12-19)
 
 ### Added
