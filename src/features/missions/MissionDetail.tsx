@@ -12,6 +12,7 @@ import { repos } from '../../database/repositories'
 import { SKILL_LEVELS } from '../../services/calculations/career'
 import { explainMissionWhy } from '../../services/calculations/missions'
 import { updateMissionLinks } from '../../services/missionActions'
+import { lessonPracticeUrl } from '../../services/coursePractice'
 
 export function MissionDetail() {
   const { missionId = '' } = useParams()
@@ -96,6 +97,14 @@ export function MissionDetail() {
           </span>
         </div>
         {m.description ? <p className="mt-3">{m.description}</p> : null}
+        {m.courseLessonId ? (
+          <Link
+            to={lessonPracticeUrl(m.courseLessonId)}
+            className="mt-2 inline-block text-sm text-accent-text underline"
+          >
+            Open practice lesson
+          </Link>
+        ) : null}
         {data.sourceTask && data.projects.some((project) => project.id === data.sourceTask?.projectId) ? (
           <p className="mt-2 text-sm">
             Project task:{' '}

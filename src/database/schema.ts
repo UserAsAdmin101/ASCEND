@@ -117,6 +117,8 @@ export interface Mission extends BaseRecord {
   projectTaskId?: string | null
   /** Original mission ID if rescheduled. Moving a mission never creates another XP award. */
   xpSourceId?: string
+  /** Full bundled lesson ID for an opt-in course practice mission. */
+  courseLessonId?: string
   scheduledDate: string
   status: MissionStatus
   priority: Priority

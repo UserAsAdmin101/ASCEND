@@ -35,6 +35,20 @@ export function LearnHome() {
         </Card>
       ) : null}
 
+      <Card className="mb-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="font-medium">Pitch Coach</h2>
+            <p className="mt-1 text-sm text-muted">
+              Choose a comfortable Sa and get live sharp, flat or in-tune feedback for steady swaras.
+            </p>
+          </div>
+          <Link to="/knowledge/learn/pitch" className={buttonClass()}>
+            Open Pitch Coach
+          </Link>
+        </div>
+      </Card>
+
       <h2 className="label mb-3">Subjects</h2>
       <ul className="space-y-2">
         {SORTED_SUBJECTS.map((subject, i) => {

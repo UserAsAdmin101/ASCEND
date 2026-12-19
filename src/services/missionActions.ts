@@ -124,6 +124,7 @@ export async function rescheduleMission(
       strategicGoalId: mission.strategicGoalId ?? null,
       ...(mission.projectTaskId ? { projectTaskId: mission.projectTaskId } : {}),
       xpSourceId: mission.xpSourceId ?? mission.id,
+      ...(mission.courseLessonId ? { courseLessonId: mission.courseLessonId } : {}),
       scheduledDate: newDate,
       status: 'planned',
       priority: mission.priority,

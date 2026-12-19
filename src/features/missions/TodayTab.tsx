@@ -8,6 +8,7 @@ import { EmptyState } from '../../components/ui/EmptyState'
 import { Field, FormDialog } from '../../components/ui/FormDialog'
 import { repos } from '../../database/repositories'
 import { sumXp } from '../../services/xpLedger'
+import { lessonPracticeUrl } from '../../services/coursePractice'
 import type { LifeDomain, Mission, Priority } from '../../database/schema'
 import { useSetting } from '../../hooks/useSetting'
 import { useLocalDay } from '../../hooks/useLocalDay'
@@ -162,6 +163,11 @@ export function TodayTab() {
               {m.actualMin ? ` · ${m.actualMin} min spent` : ''}
             </p>
             <GoalWhy goalId={m.strategicGoalId} goals={goals} />
+            {m.courseLessonId ? (
+              <Link to={lessonPracticeUrl(m.courseLessonId)} className="text-xs text-accent-text underline">
+                Open practice lesson
+              </Link>
+            ) : null}
           </div>
           <select
             aria-label={`Priority for ${m.title}`}

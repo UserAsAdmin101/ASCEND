@@ -32,6 +32,27 @@ describe('lesson content', () => {
       expect(subject!.courses.reduce((n, course) => n + course.lessons.length, 0)).toBe(meta.lessons)
     }
   })
+  it('preserves original guitar lesson URLs while adding both practice tracks', async () => {
+    const guitar = await loadSubject('guitar')
+    const singing = await loadSubject('singing')
+    expect(guitar?.courses[0]?.lessons.map((entry) => entry.id)).toEqual([
+      'guitar/open-chords/c-major',
+      'guitar/open-chords/g-major',
+      'guitar/open-chords/standard-tuning',
+    ])
+    expect(guitar?.courses[1]?.lessons.map((entry) => entry.id)).toEqual([
+      'guitar/first-song/steady-strum',
+      'guitar/first-song/chord-changes',
+      'guitar/first-song/play-and-sing',
+    ])
+    expect(singing?.courses[0]?.lessons.map((entry) => entry.id)).toEqual([
+      'singing/first-song/match-pitch',
+      'singing/first-song/steady-pulse',
+      'singing/first-song/slow-alankar',
+      'singing/first-song/learn-a-phrase',
+    ])
+  })
+
   it('lists subjects in order with unique ids', () => {
     const orders = SORTED_SUBJECTS.map((s) => s.order)
     expect(orders).toEqual([...orders].sort((a, b) => a - b))

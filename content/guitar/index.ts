@@ -1,4 +1,7 @@
 import type { Subject } from '../../src/content/types'
+import { lessons as firstSong } from './first-song/lessons'
+import { lessons as rhythmAndCoordination } from './rhythm-and-coordination/lessons'
+import { lessons as performanceLab } from './performance-lab/lessons'
 import { lesson as cMajor } from './open-chords/c-major'
 import { lesson as gMajor } from './open-chords/g-major'
 import { lesson as standardTuning } from './open-chords/standard-tuning'
@@ -6,7 +9,7 @@ import { lesson as standardTuning } from './open-chords/standard-tuning'
 export const guitar: Subject = {
   id: 'guitar',
   title: 'Guitar',
-  summary: 'Open chords, tuning and the first steps on the fretboard.',
+  summary: 'Learn open chords and a first song, then build strumming control and performance timing.',
   order: 1,
   courses: [
     {
@@ -16,6 +19,30 @@ export const guitar: Subject = {
       level: 'beginner',
       order: 1,
       lessons: [cMajor, gMajor, standardTuning],
+    },
+    {
+      id: 'first-song',
+      title: 'Play your first song',
+      summary: 'Keep time, switch between G and C, and sing an original four-bar melody.',
+      level: 'beginner',
+      order: 2,
+      lessons: firstSong,
+    },
+    {
+      id: 'rhythm-and-coordination',
+      title: 'Rhythm and singing coordination',
+      summary: 'Subdivide the beat, mute offbeats, and keep the guitar steady as you sing.',
+      level: 'intermediate',
+      order: 3,
+      lessons: rhythmAndCoordination,
+    },
+    {
+      id: 'performance-lab',
+      title: 'Performance lab',
+      summary: 'Give a vocal pickup a clear landing and vary dynamics without losing time.',
+      level: 'advanced',
+      order: 4,
+      lessons: performanceLab,
     },
   ],
 }

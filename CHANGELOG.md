@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## 0.10.0 - Music practice and Pitch Coach (2026-12-19)
+
+### Added
+
+- Fifteen new lessons from beginner to advanced, covering guitar rhythm, chord changes, play-and-sing practice, Hindustani Sa and sargam, alankars, laya, and phrasing.
+- Pitch Coach plays a reference and gives live high, low, or on-target feedback for a selected swara. Microphone capture starts only when requested and is never recorded or uploaded. Pitch cues are for held notes, not a grade for singing technique.
+- Turn on daily practice for any course to get its next lesson in Missions. Missed practice rolls forward without piling up; completing a practice mission earns ordinary mission XP once.
+
 ## 0.9.0 - Career Compass and mission XP (2026-12-19)
 
 ### Added

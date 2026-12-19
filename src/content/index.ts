@@ -22,10 +22,18 @@ export const SUBJECT_META: SubjectMeta[] = [
   {
     id: 'guitar',
     title: 'Guitar',
-    summary: 'Open chords, tuning and the first steps on the fretboard.',
+    summary: 'Learn open chords and a first song, then build strumming control and performance timing.',
     order: 1,
-    lessons: 3,
+    lessons: 10,
     load: () => import('../../content/guitar').then((m) => m.guitar),
+  },
+  {
+    id: 'singing',
+    title: 'Hindustani Singing',
+    summary: 'Build Hindi classical riyaaz from Sa and sargam to alankar, Teentaal and phrasing.',
+    order: 2,
+    lessons: 8,
+    load: () => import('../../content/singing').then((m) => m.singing),
   },
 ]
 

@@ -55,6 +55,9 @@ const KnowledgePage = lazy(() =>
 const LearnHome = lazy(() => import('../features/knowledge/LearnHome').then((m) => ({ default: m.LearnHome })))
 const SubjectPage = lazy(() => import('../features/knowledge/SubjectPage').then((m) => ({ default: m.SubjectPage })))
 const LessonPage = lazy(() => import('../features/knowledge/LessonPage').then((m) => ({ default: m.LessonPage })))
+const PitchCoachPage = lazy(() =>
+  import('../features/knowledge/PitchCoachPage').then((m) => ({ default: m.PitchCoachPage })),
+)
 const ReviewPage = lazy(() => import('../features/knowledge/ReviewPage').then((m) => ({ default: m.ReviewPage })))
 
 const FinanceOverview = lazy(() => import('../features/finance/OverviewTab').then((m) => ({ default: m.OverviewTab })))
@@ -157,6 +160,7 @@ export const router = createBrowserRouter([
           { path: ':resourceId', element: <KnowledgePage /> },
           { path: 'learn', element: <LearnHome /> },
           { path: 'learn/review', element: <ReviewPage /> },
+          { path: 'learn/pitch', element: <PitchCoachPage /> },
           { path: 'learn/:subjectId', element: <SubjectPage /> },
           { path: 'learn/:subjectId/:courseId/:lessonId', element: <LessonPage /> },
         ],

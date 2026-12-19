@@ -36,6 +36,10 @@
     </application>
 
     <!-- Permissions -->
+    <!-- Pitch Coach uses Capacitor's standard permission prompt on Start microphone. -->
+    <uses-feature android:name="android.hardware.microphone" android:required="false" />
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
 
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- Requested only when the user opts in from Settings → Updates. -->

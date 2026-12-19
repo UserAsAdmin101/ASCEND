@@ -6,6 +6,8 @@ import { EmptyState } from '../../components/ui/EmptyState'
 import { lessonSlugOf } from '../../content'
 import { repos } from '../../database/repositories'
 import { useSubject } from '../../hooks/useSubject'
+import { courseKey } from '../../services/coursePractice'
+import { CoursePracticeControl } from './CoursePracticeControl'
 
 export function SubjectPage() {
   const { subjectId = '' } = useParams()
@@ -54,6 +56,7 @@ export function SubjectPage() {
             <span className="tag tag-mute">{course.level}</span>
           </div>
           <p className="mb-3 text-sm text-muted">{course.summary}</p>
+          <CoursePracticeControl practiceKey={courseKey(subject.id, course.id)} />
           <ol className="divide-y divide-line">
             {course.lessons.map((lesson) => {
               const status = statusById.get(lesson.id)
