@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-### Studio review branch
+## 0.11.0 - Guided music practice and XP journal (2026-12-19)
 
 - Find a starting Sa from a hum, repeat it, check Pa and confirm comfort before saving. Pitch Coach gives a first exercise and the Small Steps guitar chords for your key. Microphone access remains optional.
 - Learn starts guitar with tuning. Guitar and Hindustani Singing have five-attempt practice checks with a previous result and a next step.
