@@ -83,6 +83,7 @@ export function UpdatesSettings() {
   const [manifestUrl, setManifestUrl] = useSetting<string>(UPDATE_KEYS.url, defaultManifestUrl())
   const [auto, setAuto] = useSetting<boolean>(UPDATE_KEYS.auto, true)
   const [wifiOnly, setWifiOnly] = useSetting<boolean>(UPDATE_KEYS.wifiOnly, true)
+  const [hidden, setHidden] = useSetting(UPDATE_KEYS.hideBanner, false)
   const [apkNotifications, setApkNotifications] = useSetting(APK_NOTIFICATIONS_KEY, false)
   const [changingNotifications, setChangingNotifications] = useState(false)
   // The typed address is a draft until Save: no effect copies the stored value
@@ -163,15 +164,15 @@ export function UpdatesSettings() {
     try {
       if (apkNotifications) {
         await setApkNotifications(false)
-        setMessage('Android update notifications are off. In-app update notices still work.')
+        setMessage('Android update notifications are off.')
         return
       }
       const permission = await requestApkNotificationPermission()
       if (permission !== 'allowed') {
         setMessage(
           permission === 'unsupported'
-            ? 'Android notification support needs a newer app build. In-app notices still work.'
-            : 'Notification permission is off. You can allow it in Android Settings; in-app notices still work.',
+            ? 'Android notification support needs a newer app build.'
+            : 'Notification permission is off. You can allow it in Android Settings.',
         )
         return
       }
@@ -180,7 +181,7 @@ export function UpdatesSettings() {
       const offer = apkPromptOffer(apk, last, await loadAppIdentity().catch(() => null), null)
       if (offer) await maybePostApkNotification(db, offer)
     } catch {
-      setMessage('The notification preference could not be saved. In-app notices still work.')
+      setMessage('The notification preference could not be saved.')
     } finally {
       setChangingNotifications(false)
     }
@@ -283,6 +284,19 @@ export function UpdatesSettings() {
         <CardHeader title="Update settings" />
         {isNativeApp() ? (
           <div className="mb-4 border border-line p-3">
+            <label className="flex gap-2 items-center font-medium">
+              <input
+                type="checkbox"
+                checked={hidden}
+                onChange={(e) =>
+                  void setHidden(e.target.checked).catch(() => setMessage('Could not save this preference.'))
+                }
+              />
+              Hide in-app APK update banner
+            </label>
+            <p className="mt-1 mb-4 text-xs text-muted">
+              Updates remain available here. Android installation and Play Protect prompts are controlled by your phone.
+            </p>
             <p className="font-medium">Android update notifications</p>
             <p className="mt-1 text-xs text-muted">
               Show an Android notification when ASCEND finds a new APK. Nothing downloads until you choose it.

@@ -45,6 +45,7 @@ export const UPDATE_KEYS = {
   lastResult: 'updateLastResult',
   ready: 'updateReady',
   apk: 'updateApkAvailable',
+  hideBanner: 'updateHideApkBanner',
   apkPromptDismissed: 'updateApkPromptDismissedVersionCode',
   skipped: 'updateSkippedVersion',
 } as const

@@ -58,6 +58,7 @@ export const router = createBrowserRouter([
           { path: ':resourceId', element: <Pages.KnowledgePage /> },
           { path: 'learn', element: <Pages.LearnHome /> },
           { path: 'learn/review', element: <Pages.ReviewPage /> },
+          { path: 'learn/music', element: <Pages.MusicRoom /> },
           { path: 'learn/pitch', element: <Pages.PitchCoachPage /> },
           { path: 'learn/:subjectId', element: <Pages.SubjectPage /> },
           { path: 'learn/:subjectId/:courseId/:lessonId', element: <Pages.LessonPage /> },

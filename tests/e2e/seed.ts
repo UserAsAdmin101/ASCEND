@@ -265,6 +265,7 @@ export const ROUTES = [
   '/knowledge/learn',
   '/knowledge/learn/review',
   '/knowledge/learn/pitch',
+  '/knowledge/learn/music',
   '/knowledge/learn/singing',
   '/knowledge/learn/guitar',
   '/knowledge/learn/guitar/open-chords/c-major',

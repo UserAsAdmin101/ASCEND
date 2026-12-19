@@ -20,12 +20,14 @@ export function ApkUpdatePrompt() {
   const [busy, setBusy] = useState(false)
   const [status, setStatus] = useState<{ versionCode: number; text: string } | null>(null)
   const state = useLiveQuery(async () => {
-    const [apk, last, deferred] = await db.settings.bulkGet([
+    const [apk, last, deferred, hidden] = await db.settings.bulkGet([
       UPDATE_KEYS.apk,
       UPDATE_KEYS.lastResult,
       UPDATE_KEYS.apkPromptDismissed,
+      UPDATE_KEYS.hideBanner,
     ])
     return {
+      hidden: hidden?.value === true,
       apk: (apk?.value ?? null) as AvailableApk | null,
       last: (last?.value ?? null) as LastResult | null,
       dismissed: typeof deferred?.value === 'number' ? deferred.value : null,
@@ -45,7 +47,7 @@ export function ApkUpdatePrompt() {
   }, [])
 
   const apk = state && apkPromptOffer(state.apk, state.last, running, Math.max(dismissed ?? 0, state.dismissed ?? 0))
-  if (!apk) return null
+  if (!apk || state?.hidden) return null
 
   return (
     <section

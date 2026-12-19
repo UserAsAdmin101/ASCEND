@@ -101,6 +101,9 @@ function LessonView({ subject, courseId, lesson }: { subject: Subject; courseId:
         </Link>
       </div>
 
+      <Link className={buttonClass()} to={'/knowledge/learn/music?demo=' + lesson.id.split('/').at(-1)}>
+        Hear this exercise
+      </Link>
       <Card>
         <div className="space-y-3 text-[13.5px] leading-relaxed">{renderBody(lesson.body)}</div>
         <div className="mt-4 border-t border-line pt-3 text-sm">

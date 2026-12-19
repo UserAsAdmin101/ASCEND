@@ -50,6 +50,9 @@ export function SubjectPage() {
           ← All subjects
         </Link>
       </div>
+      <Link to={'/knowledge/learn/music?track=' + subject.id} className={buttonClass()}>
+        Guided practice and audio
+      </Link>
       <PracticeCheck key={subject.id} subject={subject.id} />
       {courses.map((course) => (
         <section key={course.id} aria-label={course.title} className="border border-line bg-surface p-5">

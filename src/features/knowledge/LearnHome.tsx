@@ -49,6 +49,15 @@ export function LearnHome() {
         </div>
       </Card>
 
+      <Card className="mb-5">
+        <h2 className="font-medium">Music practice</h2>
+        <p className="my-2 text-sm text-muted">
+          Play an example, tune your drone to Sa or follow a 5, 10 or 15 minute session.
+        </p>
+        <Link className={buttonClass()} to="/knowledge/learn/music">
+          Open music practice
+        </Link>
+      </Card>
       <h2 className="label mb-3">Subjects</h2>
       <ul className="space-y-2">
         {SORTED_SUBJECTS.map((subject, i) => {

@@ -54,6 +54,7 @@ export const MissionsDetail = lazy(() =>
 export const KnowledgePage = lazy(() =>
   import('../features/knowledge/KnowledgePage').then((m) => ({ default: m.KnowledgePage })),
 )
+export const MusicRoom = lazy(() => import('../features/knowledge/MusicRoom').then((m) => ({ default: m.MusicRoom })))
 export const LearnHome = lazy(() => import('../features/knowledge/LearnHome').then((m) => ({ default: m.LearnHome })))
 export const SubjectPage = lazy(() =>
   import('../features/knowledge/SubjectPage').then((m) => ({ default: m.SubjectPage })),
