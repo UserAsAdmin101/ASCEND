@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 0.12.0 - Offline music practice (2026-12-19)
+
+- Learn now has 22 guitar lessons and 18 singing lessons. New workshops cover F shapes, chord changes, lead guitar, voice control, falsetto, vibrato and Hindustani ornaments.
+- Play synthesized examples inside lessons and follow guitar diagrams. Practice with a metronome, a drone in your saved Sa and guided sessions of 5, 10 or 15 minutes.
+- Settings → Updates can hide the in-app APK banner while keeping manual installation available. Android security prompts are unchanged.
+
 ## 0.11.1 - Release verification (2026-12-19)
 
 - Isolate unsigned Android notification fixtures from release builds and wait for setup to finish before testing the XP journal.
