@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Outlet } from 'react-router'
+import { Outlet, useLocation } from 'react-router'
 import { PageHead } from '../../components/ui/PageHead'
 import { SectionTabs } from '../../components/ui/SectionTabs'
 import { useSetting } from '../../hooks/useSetting'
@@ -19,6 +19,7 @@ const TABS = [
   { to: 'finance', label: 'Finance' },
   { to: 'habits', label: 'Habits and learning' },
   { to: 'monthly', label: 'Monthly report' },
+  { to: 'xp', label: 'XP journal' },
 ]
 const OPTIONS: { id: Granularity; label: string; count: number; plural: string }[] = [
   { id: 'week', label: 'Weekly', count: 12, plural: 'weeks' },
@@ -28,6 +29,7 @@ const OPTIONS: { id: Granularity; label: string; count: number; plural: string }
 ]
 
 export function AnalyticsLayout() {
+  const showingXp = /^\/analytics\/xp\/?$/.test(useLocation().pathname)
   const [tz] = useSetting('timezone', 'Asia/Kolkata')
   const [weekStart] = useSetting<0 | 1>('weekStart', 1)
   const [granularity, setGranularity] = useState<Granularity>('month')
@@ -47,20 +49,22 @@ export function AnalyticsLayout() {
         meta={`Last ${opt.count} ${opt.plural} · every figure comes from your records · unfinished periods are marked partial`}
       />
       <SectionTabs label="Analytics" tabs={TABS} />
-      <div className="mb-5 flex flex-wrap items-center gap-2" role="group" aria-label="Period">
-        <span className="label mr-1">Period</span>
-        {OPTIONS.map((o) => (
-          <button
-            key={o.id}
-            type="button"
-            className={`chip-toggle ${granularity === o.id ? 'on' : ''}`}
-            aria-pressed={granularity === o.id}
-            onClick={() => setGranularity(o.id)}
-          >
-            {o.label}
-          </button>
-        ))}
-      </div>
+      {!showingXp ? (
+        <div className="mb-5 flex flex-wrap items-center gap-2" role="group" aria-label="Period">
+          <span className="label mr-1">Period</span>
+          {OPTIONS.map((o) => (
+            <button
+              key={o.id}
+              type="button"
+              className={`chip-toggle ${granularity === o.id ? 'on' : ''}`}
+              aria-pressed={granularity === o.id}
+              onClick={() => setGranularity(o.id)}
+            >
+              {o.label}
+            </button>
+          ))}
+        </div>
+      ) : null}
       <Outlet context={ctx} />
     </div>
   )

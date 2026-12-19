@@ -296,7 +296,7 @@ The accepted ids are stored in the `dailyPlan` setting with the local date, so t
 - [ ] Weight by meaningful effort, difficulty and evidence rather than raw clicks.
 - [ ] Cap repeated trivial activity and detect duplicate/farmed completion.
 - [ ] Do not grant XP for merely creating large numbers of tasks.
-- [ ] Allow transparent manual correction/adjustment with audit reason.
+- [x] Allow manual correction with a required audit reason. Dashboard → XP journal shows earned entries, source missions, and corrections without editing the ledger.
 
 ### V090-004 — Skill progression and skill tree (P1)
 

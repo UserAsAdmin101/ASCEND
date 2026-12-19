@@ -74,6 +74,9 @@ const FinanceAssetDetail = lazy(() =>
 const FinanceGoals = lazy(() => import('../features/finance/GoalsTab').then((m) => ({ default: m.GoalsTab })))
 const FinanceReports = lazy(() => import('../features/finance/ReportsTab').then((m) => ({ default: m.ReportsTab })))
 
+const AnalyticsXp = lazy(() =>
+  import('../features/analytics/XpJournalPage').then((m) => ({ default: m.XpJournalPage })),
+)
 const AnalyticsCareer = lazy(() =>
   import('../features/analytics/CareerAnalytics').then((m) => ({ default: m.CareerAnalytics })),
 )
@@ -190,6 +193,7 @@ export const router = createBrowserRouter([
           { path: 'finance', element: <AnalyticsFinance /> },
           { path: 'habits', element: <AnalyticsHabits /> },
           { path: 'monthly', element: <AnalyticsMonthly /> },
+          { path: 'xp', element: <AnalyticsXp /> },
         ],
       },
       { path: 'journal', element: <JournalPage />, errorElement: <RouteError /> },

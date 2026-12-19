@@ -1,4 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
+import { Link } from 'react-router'
 import { Card, CardHeader } from '../../components/ui/Card'
 import { missionXpLevel, MISSION_COMPLETION_XP, XP_PER_LEVEL, xpTotal } from '../../services/xpLedger'
 
@@ -8,7 +9,14 @@ export function XpProgressCard() {
   const { level, progress, remaining } = missionXpLevel(total)
   return (
     <Card className="my-4">
-      <CardHeader title="XP & level progress" />
+      <CardHeader
+        title="XP & level progress"
+        action={
+          <Link to="/analytics/xp" className="text-sm text-accent-text underline">
+            View XP journal
+          </Link>
+        }
+      />
       <div className="flex flex-wrap items-baseline justify-between gap-3">
         <p key={level} className="ascend-xp-rise text-xl font-semibold">
           Level {level}

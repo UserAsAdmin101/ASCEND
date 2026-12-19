@@ -5,6 +5,8 @@ import { getSetting, setSetting } from './settings'
 import { localDate } from '../lib/dates'
 import { COMPASS_KEY, PRACTICES } from '../services/careerCompass'
 import { awardMissionCompletionXp } from '../services/xpLedger'
+import { recordXpAdjustment } from '../services/xpJournal'
+import { newId } from '../lib/ids'
 
 /** Disposable records, never merged with a normal ASCEND database. */
 export async function seedDemoPreview(database: AscendDB = db, now = new Date()) {
@@ -164,6 +166,7 @@ export async function seedDemoPreview(database: AscendDB = db, now = new Date())
       })
       await awardMissionCompletionXp(mission, date.toISOString(), database)
     }
+    await recordXpAdjustment(-5, 'Demo: Corrected a double-counted practice entry.', newId(), database)
     await setSetting(database, 'demoPreviewXpSeeded', true)
   })
 }
