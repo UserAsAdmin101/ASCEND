@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://ascend-nu-ashy.vercel.app/sitemap.xml
