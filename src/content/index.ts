@@ -35,6 +35,14 @@ export const SUBJECT_META: SubjectMeta[] = [
     lessons: 18,
     load: () => import('../../content/singing').then((m) => m.singing),
   },
+  {
+    id: 'speaking',
+    title: 'Speaking & Communication',
+    summary: 'Practice IT updates, meetings and interviews in business English and Hindi · हिन्दी में भी अभ्यास करें।',
+    order: 3,
+    lessons: 6,
+    load: () => import('../../content/speaking').then((m) => m.speaking),
+  },
 ]
 
 export const SORTED_SUBJECTS: SubjectMeta[] = [...SUBJECT_META].sort((a, b) => a.order - b.order)

@@ -1,3 +1,4 @@
+import { SpeakingPractice } from './SpeakingPractice'
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { useLiveQuery } from 'dexie-react-hooks'
@@ -71,9 +72,11 @@ function LessonView({ subject, courseId, lesson }: { subject: Subject; courseId:
     const result = await finishLesson(db, lesson, firstTry, today)
     setFinished(true)
     toast(
-      result.created > 0
-        ? `Lesson finished · ${result.created} review card${result.created === 1 ? '' : 's'} added`
-        : 'Lesson finished · review cards are already scheduled',
+      lesson.speaking
+        ? 'Speaking practice completed'
+        : result.created > 0
+          ? `Lesson finished · ${result.created} review card${result.created === 1 ? '' : 's'} added`
+          : 'Lesson finished · review cards are already scheduled',
       { tone: 'success' },
     )
   }
@@ -102,6 +105,75 @@ function LessonView({ subject, courseId, lesson }: { subject: Subject; courseId:
         </Link>
       </div>
 
+      {lesson.speaking ? (
+        <SpeakingPractice drill={lesson.speaking} onFinish={onFinish} />
+      ) : (
+        <MusicLessonContent
+          lesson={lesson}
+          subject={subject}
+          groupName={groupName}
+          answers={answers}
+          drafts={drafts}
+          setDrafts={setDrafts}
+          answer={answer}
+        />
+      )}
+
+      <div className="flex flex-wrap items-center gap-3">
+        {!lesson.speaking && (
+          <Button variant="primary" onClick={() => void onFinish()}>
+            {progress?.status === 'done' ? 'Finish lesson again' : 'Finish lesson'}
+          </Button>
+        )}
+        {progress ? (
+          <Button
+            variant="ghost"
+            onClick={() => void trash(repos.lessonProgress, lesson.id, 'Progress moved to Trash')}
+          >
+            Reset progress
+          </Button>
+        ) : null}
+        {finished || progress?.status === 'done' ? (
+          <span className="text-sm text-muted">
+            {lesson.speaking
+              ? 'Practiced'
+              : lesson.checks.length > 0
+                ? `${lesson.checks.length} review cards scheduled`
+                : 'Reference lesson'}
+          </span>
+        ) : null}
+        {next && nextParts ? (
+          <Link
+            to={`/knowledge/learn/${subject.id}/${nextParts[1] ?? courseId}/${lessonSlugOf(next.id)}`}
+            className={`${buttonClass('secondary')} ml-auto`}
+          >
+            Next lesson →
+          </Link>
+        ) : null}
+      </div>
+    </div>
+  )
+}
+
+function MusicLessonContent({
+  lesson,
+  subject,
+  groupName,
+  answers,
+  drafts,
+  setDrafts,
+  answer,
+}: {
+  lesson: Lesson
+  subject: Subject
+  groupName: string
+  answers: Record<string, { value: string; correct: boolean }>
+  drafts: Record<string, string>
+  setDrafts: React.Dispatch<React.SetStateAction<Record<string, string>>>
+  answer: (check: Check, value: string) => void
+}) {
+  return (
+    <>
       <Link className={buttonClass()} to={'/knowledge/learn/music?demo=' + lesson.id.split('/').at(-1)}>
         Hear this exercise
       </Link>
@@ -186,33 +258,6 @@ function LessonView({ subject, courseId, lesson }: { subject: Subject; courseId:
           })}
         </div>
       </Card>
-
-      <div className="flex flex-wrap items-center gap-3">
-        <Button variant="primary" onClick={() => void onFinish()}>
-          {progress?.status === 'done' ? 'Finish lesson again' : 'Finish lesson'}
-        </Button>
-        {progress ? (
-          <Button
-            variant="ghost"
-            onClick={() => void trash(repos.lessonProgress, lesson.id, 'Progress moved to Trash')}
-          >
-            Reset progress
-          </Button>
-        ) : null}
-        {finished || progress?.status === 'done' ? (
-          <span className="text-sm text-muted">
-            {lesson.checks.length > 0 ? `${lesson.checks.length} review cards scheduled` : 'Reference lesson'}
-          </span>
-        ) : null}
-        {next && nextParts ? (
-          <Link
-            to={`/knowledge/learn/${subject.id}/${nextParts[1] ?? courseId}/${lessonSlugOf(next.id)}`}
-            className={`${buttonClass('secondary')} ml-auto`}
-          >
-            Next lesson →
-          </Link>
-        ) : null}
-      </div>
-    </div>
+    </>
   )
 }

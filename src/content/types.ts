@@ -25,7 +25,23 @@ export interface LessonSource {
   url: string
 }
 
+interface SpeakingScript {
+  prompt: string
+  outline: string
+  model: string
+  phrase: string
+  checks: string[]
+  retry: string
+}
+
+export interface SpeakingDrill {
+  seconds: number
+  en: SpeakingScript
+  hi: SpeakingScript
+}
+
 export interface Lesson {
+  speaking?: SpeakingDrill
   /** Full stable id: `subject/course/lesson`. */
   id: string
   title: string
