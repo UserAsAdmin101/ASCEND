@@ -230,6 +230,98 @@ export const speaking: Subject = {
             },
           },
         ),
+        lesson('handover', 'Hand over an unresolved ticket', 'अधूरा टिकट अगली शिफ्ट को सौंपें', {
+          seconds: 45,
+          en: {
+            prompt:
+              'Your shift ends at six. Three checkout lanes lose Wi-Fi every ten minutes. A wired lane works. Logs went to Network at 5:40. Ask the next shift to own the six-thirty update.',
+            outline: 'Impact → Workaround → Owner → Deadline',
+            model:
+              'Three checkout lanes are losing Wi-Fi every ten minutes. The store is using the wired lane for now. Network has had the logs since five forty. Could you take over ticket forty-two and update the store by six thirty, even if the cause is still unclear?',
+            phrase: 'Could you take over… and confirm by…?',
+            checks: [
+              'I grouped the problem and workaround separately.',
+              'I named the team with the logs.',
+              'I asked for an owner and a specific update time.',
+            ],
+            retry: 'The next shift only has twenty seconds. Lead with the handover request, then give the workaround.',
+          },
+          hi: {
+            prompt:
+              'आपकी शिफ्ट छह बजे खत्म होगी। तीन काउंटर पर हर दस मिनट में वाई-फ़ाई कटता है। केबल वाला काउंटर चल रहा है। नेटवर्क टीम को 5:40 पर लॉग मिले। अगली शिफ्ट से 6:30 का अपडेट लेने को कहें।',
+            outline: 'असर → अस्थायी उपाय → ज़िम्मेदारी → समय',
+            model:
+              'तीन काउंटर पर हर दस मिनट में वाई-फ़ाई कट रहा है। अभी स्टोर केबल वाले काउंटर से काम चला रहा है। नेटवर्क टीम को पाँच चालीस पर लॉग मिल गए थे। क्या आप टिकट बयालीस संभालकर साढ़े छह बजे तक स्टोर को अपडेट दे सकते हैं, भले ही वजह तब तक पता न चले?',
+            phrase: 'क्या आप यह काम संभालकर…?',
+            checks: ['मैंने दिक्कत और अस्थायी उपाय अलग बताए।', 'मैंने बताया कि लॉग किसके पास हैं।', 'मैंने ज़िम्मेदारी और समय साफ़ किए।'],
+            retry: 'अब सिर्फ़ बीस सेकंड हैं। पहले ज़िम्मेदारी लेने को कहें और फिर अस्थायी उपाय बताएँ।',
+          },
+        }),
+        lesson('scope-tradeoff', 'Negotiate a realistic deadline', 'समय और काम पर सहमति बनाएँ', {
+          seconds: 45,
+          en: {
+            prompt:
+              'Your manager wants a verified list of 80 laptops by 4 pm. You can verify 50 today or all 80 by noon tomorrow. Ask which deadline matters and close with a decision.',
+            outline: 'Acknowledge → Options → Recommendation → Confirm',
+            model:
+              'I understand the audit starts today. By four I can verify fifty laptops, or I can deliver all eighty by noon tomorrow. I suggest sending the fifty priority records today and the remaining thirty tomorrow. Would that meet the auditor’s needs?',
+            phrase: 'I can deliver X by Y, or…',
+            checks: [
+              'I paused between the two options.',
+              'I kept verified and pending counts distinct.',
+              'I asked for a decision.',
+            ],
+            retry:
+              'The auditor needs a full list today but accepts pending flags. Explain what can be labelled safely.',
+          },
+          hi: {
+            prompt:
+              'मैनेजर को चार बजे तक 80 लैपटॉप की जाँची हुई सूची चाहिए। आज 50 की जाँच हो सकती है या कल दोपहर तक सभी 80 की। तय करें कि किस समय तक क्या चाहिए।',
+            outline: 'ज़रूरत → विकल्प → सुझाव → सहमति',
+            model:
+              'मुझे पता है कि ऑडिट आज शुरू हो रहा है। चार बजे तक पचास लैपटॉप जाँच सकता हूँ या कल दोपहर तक पूरे अस्सी। मेरा सुझाव है कि आज ज़रूरी पचास की सूची भेजें और कल बाकी तीस की। क्या इससे ऑडिटर का काम चल जाएगा?',
+            phrase: 'मैं इतने समय में इतना काम कर सकता हूँ…',
+            checks: ['मैं दोनों विकल्पों के बीच रुका।', 'मैंने जाँचे हुए और बाकी लैपटॉप अलग गिने।', 'मैंने सहमति माँगी।'],
+            retry: 'ऑडिटर को आज पूरी सूची चाहिए और बाकी पर “जाँच बाकी” लिख सकते हैं। नई योजना समझाएँ।',
+          },
+        }),
+        lesson(
+          'interview-unknown',
+          'Answer a technical question you cannot yet solve',
+          'इंटरव्यू में अधूरी जानकारी के साथ जवाब दें',
+          {
+            seconds: 60,
+            en: {
+              prompt:
+                'An interviewer asks why a remote user can reach a server by IP but not by name. You have no logs. Explain a hypothesis, a safe check and the evidence you would bring to a senior engineer.',
+              outline: 'Observation → Hypothesis → Test → Escalation',
+              model:
+                'The server responds by address, so I’d first check name resolution. I don’t have enough evidence to say the DNS server is down. I’d confirm the spelling, look up the full hostname and compare the result with a working device. If they differ, I’d share both results and the time of the failure with the network engineer.',
+              phrase: 'I’d test that assumption by…',
+              checks: [
+                'I stated what I actually knew.',
+                'I explained a low-risk comparison.',
+                'I named evidence for escalation.',
+              ],
+              retry:
+                'Both lookups now return the expected address. Withdraw the first hypothesis and ask for the exact application error.',
+            },
+            hi: {
+              prompt:
+                'इंटरव्यू में पूछा गया कि रिमोट यूज़र सर्वर तक आईपी से पहुँचता है लेकिन नाम से नहीं। लॉग नहीं हैं। एक संभावना, सुरक्षित जाँच और सीनियर को देने वाले सबूत बताएँ।',
+              outline: 'तथ्य → संभावना → जाँच → मदद',
+              model:
+                'आईपी से सर्वर जवाब दे रहा है। पहले मैं जाँचूँगा कि नाम से सही आईपी मिल रहा है या नहीं। अभी डीएनएस सर्वर बंद होने का सबूत नहीं है। मैं नाम की स्पेलिंग देखकर पूरे नाम का आईपी जाँचूँगा और उसे एक चालू डिवाइस के नतीजे से मिलाऊँगा। फ़र्क हुआ तो दोनों नतीजे और दिक्कत का समय नेटवर्क इंजीनियर को दूँगा।',
+              phrase: 'इसे परखने के लिए मैं…',
+              checks: [
+                'मैंने सिर्फ़ पक्की जानकारी को तथ्य कहा।',
+                'मैंने बिना बदलाव किए तुलना बताई।',
+                'मैंने बताया कि सीनियर को क्या दूँगा।',
+              ],
+              retry: 'दोनों जगह सही आईपी मिला। पहली धारणा बदलें और ऐप में दिखने वाला पूरा एरर पूछें।',
+            },
+          },
+        ),
       ],
     },
   ],

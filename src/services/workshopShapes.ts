@@ -15,6 +15,9 @@ export const shapes: Record<string, string> = {
   'G · barre': '355433',
 }
 export const chordLessons: Record<string, string[]> = {
+  'bass-compass': ['C', 'G'],
+  'minor-home': ['E7', 'Am'],
+  'top-note': ['Fmaj7', 'F · mini', 'C'],
   'minor-pair': ['Em', 'Am'],
   'major-trio': ['A', 'D', 'E'],
   'minor-colour': ['D', 'Dm', 'Am'],
@@ -26,6 +29,14 @@ export const chordLessons: Record<string, string[]> = {
   'finger-roll': ['C', 'Am'],
 }
 export const guitarStudies: Record<string, string> = {
+  'bass-compass': 'Find the bass before the strum',
+  'empty-bar': 'Keep playing through a silent bar',
+  'offbeat-answer': 'Answer a downbeat on the and',
+  'clean-cut': 'Give a song a clear ending',
+  'minor-home': 'Hear E7 pull toward A minor',
+  'top-note': 'Change the top note of F',
+  'answer-lick': 'Write a two-bar answer',
+
   'minor-pair': 'Em and Am with an anchor finger',
   'major-trio': 'A, D and E major',
   'minor-colour': 'D minor and the changing third',
@@ -40,6 +51,12 @@ export const guitarStudies: Record<string, string> = {
   pentatonic: 'A minor pentatonic and alternate picking',
 }
 export const vocalStudies: Record<string, string> = {
+  'sa-echo': 'Find Sa after a gap · सा पर लौटें',
+  'khali-pulse': 'Keep time through khali · खाली',
+  'late-entry': 'Enter on fourteen · सम की तैयारी',
+  'vowel-bridge': 'Keep one pitch through two vowels',
+  'turn-and-rest': 'Give a quick turn a clear landing',
+
   'vowel-line': 'Hum to open vowel',
   'breath-phrases': 'Breath and legato',
   falsetto: 'Falsetto and light register',

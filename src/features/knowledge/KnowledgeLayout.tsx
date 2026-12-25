@@ -4,6 +4,7 @@ import { SectionTabs } from '../../components/ui/SectionTabs'
 
 const TABS = [
   { to: '/knowledge', label: 'Resources', end: true },
+  { to: '/knowledge/reading', label: 'Reading' },
   { to: '/knowledge/learn', label: 'Learn' },
 ]
 

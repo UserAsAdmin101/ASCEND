@@ -1,3 +1,6 @@
+import { Carnegie } from './Carnegie'
+import { DiscoveryPractice } from './DiscoveryPractice'
+import { discoveryId } from '../../services/discovery'
 import { SpeakingPractice } from './SpeakingPractice'
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
@@ -100,12 +103,19 @@ function LessonView({ subject, courseId, lesson }: { subject: Subject; courseId:
             </Link>
           )}
         </div>
-        <Link to={`/knowledge/learn/${subject.id}`} className={buttonClass('ghost')}>
+        <Link
+          to={`/knowledge/learn/${subject.id}` + (lesson.speaking?.book ? '?track=' + courseId : '')}
+          className={buttonClass('ghost')}
+        >
           ← {subject.title}
         </Link>
       </div>
 
-      {lesson.speaking ? (
+      {lesson.speaking?.scene ? (
+        <Carnegie key={lesson.id} drill={lesson.speaking} row={lesson.speaking.scene} id={lesson.id} today={today} />
+      ) : lesson.id === discoveryId && lesson.speaking ? (
+        <DiscoveryPractice drill={lesson.speaking} today={today} />
+      ) : lesson.speaking ? (
         <SpeakingPractice drill={lesson.speaking} onFinish={onFinish} />
       ) : (
         <MusicLessonContent
@@ -125,7 +135,7 @@ function LessonView({ subject, courseId, lesson }: { subject: Subject; courseId:
             {progress?.status === 'done' ? 'Finish lesson again' : 'Finish lesson'}
           </Button>
         )}
-        {progress ? (
+        {progress && !lesson.speaking?.scene && lesson.id !== discoveryId ? (
           <Button
             variant="ghost"
             onClick={() => void trash(repos.lessonProgress, lesson.id, 'Progress moved to Trash')}

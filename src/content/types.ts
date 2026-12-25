@@ -35,6 +35,8 @@ interface SpeakingScript {
 }
 
 export interface SpeakingDrill {
+  scene?: string[][]
+  book?: { title: string; author: string; url: string; idea: Record<'en' | 'hi', string> }
   seconds: number
   en: SpeakingScript
   hi: SpeakingScript

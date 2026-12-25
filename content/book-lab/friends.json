@@ -1,0 +1,327 @@
+[
+  [
+    ["listen", "II · 4"],
+    ["What’s still working?", "अभी क्या चल रहा है?"],
+    ["Payments work. People need receipts for returns.", "भुगतान हो रहा है। सामान लौटाने के लिए रसीद चाहिए।"],
+    [
+      "You separated the broken device from the customer’s actual need. Ask about approved receipt options.",
+      "आपने मशीन और ग्राहक की ज़रूरत अलग की। रसीद देने के मान्य तरीके पूछें।"
+    ],
+    ["I’ll send you the restart guide.", "रीस्टार्ट करने का तरीका भेजता हूँ।"],
+    ["Did you hear me? Twice already!", "आपने सुना नहीं? दो बार कर चुका हूँ!"],
+    [
+      "Repeating a step signals you missed the history. Acknowledge both attempts before asking another question.",
+      "वही कदम दोहराने से लगा कि आपने सुना नहीं। पहले दोनों कोशिशों का ज़िक्र करें।"
+    ],
+    [
+      "A customer needs proof of purchase but has no email. Ask what alternatives the shop permits without promising a solution.",
+      "ग्राहक के पास ईमेल नहीं है। वादा किए बिना पूछें कि दुकान खरीद का और कौन सा सबूत दे सकती है।"
+    ],
+    [
+      "In your next call, repeat one detail before asking anything. Notice what gets corrected.",
+      "अगली कॉल में सवाल से पहले एक बात दोहराएँ। देखें सामने वाला क्या सुधारता है।"
+    ]
+  ],
+  [
+    ["disagree", "III · 1"],
+    ["Can we check those three payments first?", "पहले तीनों भुगतान जाँच लें?"],
+    ["That takes two minutes. Who will call the cashier?", "दो मिनट लगेंगे। कैशियर को कौन फ़ोन करेगा?"],
+    [
+      "A small check protects the shared goal. Volunteer for one specific task.",
+      "छोटी जाँच से दोनों का मकसद पूरा होगा। अपनी ज़िम्मेदारी बताइए।"
+    ],
+    ["Your plan is too risky.", "आपकी योजना बहुत जोखिम भरी है।"],
+    ["Then you explain the delay to the owner.", "फिर आप ही मालिक को देरी समझाइए।"],
+    [
+      "A verdict made your colleague defend the plan. Name the risk and own the delay together.",
+      "फैसला सुनाने से साथी सफ़ाई देने लगा। जोखिम समझाएँ और देरी की ज़िम्मेदारी बाँटें।"
+    ],
+    [
+      "It is 4:58. One payment is still uncertain. Brief the owner and request a decision without promising a safe restart.",
+      "4:58 हो गए। एक भुगतान की स्थिति साफ़ नहीं है। सुरक्षित रीस्टार्ट का वादा किए बिना मालिक से फैसला माँगें।"
+    ],
+    [
+      "In one disagreement, say what both sides want before naming the risk.",
+      "किसी असहमति में जोखिम से पहले साझा मकसद बताएँ।"
+    ]
+  ],
+  [
+    ["repair-credit", "IV · 1"],
+    [
+      "You got billing back before rush hour. Can we check the count together?",
+      "आपने भीड़ से पहले बिलिंग चालू की। संख्या साथ में जाँच लें?"
+    ],
+    ["I saw fourteen green lights but only twelve replies.", "चौदह हरी बत्तियाँ थीं पर जवाब बारह आए।"],
+    [
+      "Specific credit made it easier to distinguish monitoring from confirmation. Keep both figures.",
+      "खास काम की तारीफ़ से दोनों आँकड़ों का फ़र्क खुला। दोनों लिखें।"
+    ],
+    ["Great job, but your report is wrong.", "बढ़िया काम, पर रिपोर्ट गलत है।"],
+    ["Which part? I checked every site.", "कौन सा हिस्सा? मैंने हर साइट जाँची।"],
+    [
+      "Vague praise sounds like a setup. Ask how the number was obtained.",
+      "खोखली तारीफ़ बनावटी लगी। पूछें कि संख्या कैसे मिली।"
+    ],
+    [
+      "The report has already gone out. Draft a spoken correction for the team that protects the colleague’s dignity and the accuracy of the record.",
+      "रिपोर्ट जा चुकी है। टीम को सही आँकड़े बताएँ और साथी की गरिमा बनाए रखें।"
+    ],
+    [
+      "Thank someone for a specific action and its effect without asking a favour.",
+      "किसी काम और उसके असर के लिए बिना कोई मदद माँगे शुक्रिया कहें।"
+    ]
+  ],
+  [
+    ["own-error", "III · 3"],
+    ["I sent the old link. I’m correcting it now.", "पुराना लिंक मैंने भेजा। अभी सुधार रहा हूँ।"],
+    ["Two people already used it. What happens to them?", "दो लोगों ने उसे इस्तेमाल कर लिया। उनका क्या होगा?"],
+    [
+      "Owning the action opens the repair conversation. Check who needs help before declaring it fixed.",
+      "ज़िम्मेदारी लेने से सुधार की बात शुरू हुई। ठीक कहने से पहले असर जाँचें।"
+    ],
+    ["The shared folder had two versions.", "फ़ोल्डर में दो वर्ज़न थे।"],
+    ["So who is fixing this?", "तो इसे ठीक कौन करेगा?"],
+    [
+      "Context came before responsibility. Lead with what you did and what you can repair.",
+      "ज़िम्मेदारी से पहले सफ़ाई आ गई। पहले अपना काम और सुधार बताएँ।"
+    ],
+    [
+      "One trainee missed the start and wants a separate briefing. Offer a practical remedy and a time you can honour.",
+      "एक प्रशिक्षु शुरुआत चूक गया। अलग से समझाने के लिए ऐसा समय दें जिसे निभा सकें।"
+    ],
+    ["Correct one small mistake in the same channel where you made it.", "एक छोटी गलती उसी जगह सुधारें जहाँ हुई थी।"],
+    ["Own a mistake early", "गलती जल्दी स्वीकारें"],
+    ["An early admission lets people spend their energy on the repair.", "जल्दी गलती मानने से ध्यान सुधार पर जाता है।"],
+    [
+      "You sent yesterday’s training link to eight new hires. The session starts in five minutes. You have the correct link.",
+      "आठ नए कर्मचारियों को कल का लिंक भेज दिया। पाँच मिनट में सेशन है। सही लिंक आपके पास है।"
+    ],
+    [
+      "I sent yesterday’s link. I’m sorry for the confusion. Please use the new link I’ve just posted in this chat. I’ll stay here until everyone has joined and check in privately with anyone still waiting.",
+      "मैंने कल का लिंक भेज दिया था। उलझन के लिए माफ़ी चाहता हूँ। इसी चैट में अभी जो नया लिंक भेजा है, उससे जुड़ें। सबके जुड़ने तक मैं यहीं हूँ। जो नहीं जुड़ पाए उनसे अलग से बात करूँगा।"
+    ],
+    ["I need to correct…", "मुझे एक गलती सुधारनी है…"],
+    ["I owned the error in my first sentence.", "पहले वाक्य में अपनी गलती मानी।"],
+    ["I gave one clear replacement instruction.", "सही कदम साफ़ बताया।"],
+    ["I explained how I would check the repair.", "सुधार की पुष्टि का तरीका बताया।"]
+  ],
+  [
+    ["curiosity", "II · 1"],
+    ["Which part of closing takes the longest?", "दुकान बंद करते समय सबसे ज़्यादा वक्त किसमें लगता है?"],
+    [
+      "Matching cash with online orders, especially on Fridays.",
+      "ऑनलाइन ऑर्डर और नकद का हिसाब मिलाने में, खासकर शुक्रवार को।"
+    ],
+    [
+      "You invited a concrete story. Explore Friday before describing your software.",
+      "एक असली उदाहरण मिला। सॉफ़्टवेयर बताने से पहले शुक्रवार के बारे में पूछें।"
+    ],
+    ["Wouldn’t a dashboard save time?", "डैशबोर्ड से समय बचेगा ना?"],
+    ["We already have three dashboards.", "हमारे पास पहले ही तीन डैशबोर्ड हैं।"],
+    [
+      "A leading question hid the work behind the screen. Ask for the last example.",
+      "सुझाव वाले सवाल से असली काम छूट गया। पिछली बार का उदाहरण माँगें।"
+    ],
+    [
+      "The owner has only a minute and cannot show customer records. Ask for a verbal example with no identifying details.",
+      "मालिक के पास एक मिनट है और रिकॉर्ड नहीं दिखा सकते। बिना नाम लिए एक उदाहरण पूछें।"
+    ],
+    ["Ask one follow-up that uses the other person’s own words.", "सामने वाले के शब्दों से एक अगला सवाल बनाएँ।"],
+    ["Ask a question worth answering", "ऐसा सवाल पूछें जिसका जवाब मायने रखे"],
+    ["Genuine interest starts with the other person’s experience.", "सच्ची दिलचस्पी दूसरे के अनुभव से शुरू होती है।"],
+    [
+      "A shop owner stays late every evening. You have been invited to understand the workflow before proposing tools.",
+      "दुकानदार हर शाम देर तक रुकते हैं। कोई साधन सुझाने से पहले काम समझना है।"
+    ],
+    [
+      "You mentioned staying late after closing. Could you walk me through yesterday’s last order? Where did you have to wait or enter something twice? We can leave customer details out.",
+      "आपने कहा कि दुकान बंद होने के बाद भी रुकना पड़ता है। कल का आखिरी ऑर्डर कैसे पूरा हुआ? कहाँ इंतज़ार करना पड़ा या दोबारा लिखना पड़ा? ग्राहक की जानकारी छोड़ दें।"
+    ],
+    ["Could you walk me through…?", "ज़रा बताइए कि…?"],
+    ["I referred to something the owner said.", "मालिक की कही बात का ज़िक्र किया।"],
+    ["I asked for a recent example.", "हाल का उदाहरण माँगा।"],
+    ["I left room for an unexpected answer.", "अपनी राय सवाल में नहीं थोपी।"]
+  ],
+  [
+    ["benefit", "I · 3"],
+    ["Would a quieter morning shift help?", "सुबह की शिफ्ट में कम रुकावट से मदद मिलेगी?"],
+    ["Yes, but we can’t stay late tonight.", "हाँ, पर आज देर तक नहीं रुक सकते।"],
+    [
+      "You found a benefit and a constraint. Offer a slot inside paid hours.",
+      "फ़ायदा और सीमा दोनों मिले। ड्यूटी के अंदर समय सुझाएँ।"
+    ],
+    ["I need my checklist finished today.", "मुझे आज अपनी सूची पूरी करनी है।"],
+    ["We have a queue right now.", "अभी ग्राहकों की लाइन है।"],
+    [
+      "Your deadline gives them no reason to interrupt service. Ask for a quiet window.",
+      "आपकी समय सीमा उनके लिए वजह नहीं है। खाली समय पूछें।"
+    ],
+    [
+      "The only quiet slot is ten minutes. Explain what can fit and ask before splitting the review.",
+      "सिर्फ़ दस मिनट खाली हैं। बताइए क्या हो सकता है और जाँच बाँटने की अनुमति लें।"
+    ],
+    [
+      "Rewrite a request around a benefit the recipient has actually mentioned.",
+      "अनुरोध में वही फ़ायदा बताएँ जिसका ज़िक्र दूसरे ने किया है।"
+    ],
+    ["Make a request worth accepting", "मदद माँगते समय दूसरे का फ़ायदा समझें"],
+    [
+      "A request is easier to consider when it connects to a goal the listener already has.",
+      "अनुरोध तब समझ आता है जब वह सुनने वाले के अपने लक्ष्य से जुड़े।"
+    ],
+    [
+      "A cashier wants fewer morning login delays. You need fifteen minutes together to review the sign-in process today. The counter must stay staffed.",
+      "कैशियर सुबह लॉगिन की देरी घटाना चाहते हैं। आज साथ में पंद्रह मिनट चाहिए। काउंटर खाली नहीं छोड़ सकते।"
+    ],
+    [
+      "You mentioned the morning login queue. A fifteen-minute walkthrough could show us where staff get stuck. Could we do it at three if someone can cover the counter? If that’s busy, what time works better?",
+      "आपने सुबह लॉगिन की लाइन का ज़िक्र किया था। पंद्रह मिनट साथ देखकर पता चल सकता है कि कहाँ दिक्कत आती है। अगर कोई काउंटर संभाल सके तो तीन बजे देखें? वरना कौन सा समय बेहतर रहेगा?"
+    ],
+    ["Would it help if we…?", "क्या इससे मदद मिलेगी अगर हम…?"],
+    ["I connected the request to their goal.", "उनके लक्ष्य से बात जोड़ी।"],
+    ["I gave a realistic time cost.", "सही समय बताया।"],
+    ["I offered a way to decline or reschedule.", "समय बदलने या मना करने की जगह दी।"]
+  ],
+  [
+    ["invite", "III · 7"],
+    ["Which detail would save the next shift a call?", "कौन सी जानकारी अगली शिफ्ट का एक फ़ोन बचाएगी?"],
+    ["Who owns the next update. We never know.", "अगला अपडेट कौन देगा। यही पता नहीं चलता।"],
+    ["Their answer gives the design a purpose. Invite a small experiment.", "उनके जवाब से उद्देश्य मिला। छोटा प्रयोग सुझाएँ।"],
+    ["Everyone should use my template.", "सबको मेरा फ़ॉर्म भरना चाहिए।"],
+    ["We tried that. It doubles the typing.", "वह कर चुके हैं। दोगुना लिखना पड़ता है।"],
+    [
+      "A fixed solution left no room for their experience. Ask which field duplicates work.",
+      "तय हल में अनुभव की जगह नहीं बची। पूछें क्या दो बार लिखते हैं।"
+    ],
+    [
+      "Two teammates want different fields. Propose a one-shift trial and one way to judge it.",
+      "दो साथियों को अलग जानकारी चाहिए। एक शिफ्ट का प्रयोग और नतीजा जाँचने का तरीका बताएँ।"
+    ],
+    ["Invite one person who does the work to change your draft.", "जो काम करता है उससे मसौदे में एक बदलाव पूछें।"],
+    ["Design a handover together", "मिलकर हैंडओवर बनाएँ"],
+    [
+      "People can take ownership when they help shape the solution.",
+      "हल बनाने में हिस्सा मिले तो ज़िम्मेदारी लेना आसान होता है।"
+    ],
+    [
+      "Night staff say your six-field handover is too long. You need clear follow-up without adding overtime.",
+      "रात की टीम को छह खानों वाला हैंडओवर लंबा लगता है। बिना ओवरटाइम के अगला काम साफ़ करना है।"
+    ],
+    [
+      "We need the morning team to know what’s pending. Which two fields would you keep? We could try those tonight and count how often the next shift has to call back. Would you change anything before we start?",
+      "सुबह की टीम को बाकी काम पता चलना चाहिए। आप कौन से दो खाने रखेंगे? आज रात उन्हें आज़माकर देखें कि अगली शिफ्ट को कितनी बार फ़ोन करना पड़ा। पहले कुछ बदलना चाहेंगे?"
+    ],
+    ["What would you keep?", "आप क्या रखना चाहेंगे?"],
+    ["I named the shared outcome.", "साझा नतीजा बताया।"],
+    ["I asked for an actual design decision.", "बदलाव का फैसला उनसे पूछा।"],
+    ["I suggested a reversible test.", "छोटा प्रयोग सुझाया।"]
+  ],
+  [
+    ["private-feedback", "IV · 5"],
+    ["Can we review the timeline privately?", "क्या समय का हिसाब अलग से देख सकते हैं?"],
+    ["Yes. I thought someone else had sent it.", "हाँ। मुझे लगा किसी और ने भेज दिया।"],
+    [
+      "A private question revealed a gap in ownership. Agree on a named sender.",
+      "अलग से पूछने पर ज़िम्मेदारी की कमी दिखी। भेजने वाला तय करें।"
+    ],
+    ["Who forgot to send it this time?", "इस बार भेजना कौन भूला?"],
+    ["Why bring that up in front of everyone?", "सबके सामने यह क्यों पूछ रहे हैं?"],
+    [
+      "Public blame can silence useful detail. Repair the public moment and discuss specifics privately.",
+      "सबके सामने दोष देने से बात दब सकती है। पहले माफ़ी माँगें फिर अलग बात करें।"
+    ],
+    [
+      "The customer asks for an explanation in the group chat. Give facts and a prevention step without naming the trainee.",
+      "ग्राहक ग्रुप में वजह पूछता है। प्रशिक्षु का नाम लिए बिना तथ्य और बचाव का कदम बताएँ।"
+    ],
+    [
+      "Separate what the group needs to know from what belongs in a private conversation.",
+      "तय करें कौन सी बात टीम को और कौन सी अलग बतानी है।"
+    ],
+    ["Give feedback without embarrassment", "बिना शर्मिंदा किए सुझाव दें"],
+    ["Protecting dignity can make an honest correction easier.", "सम्मान बना रहे तो गलती सुधारना आसान होता है।"],
+    [
+      "A trainee missed a promised 3 pm update. It went out at 3:25 after the client called. Speak to the trainee privately.",
+      "तीन बजे का अपडेट ग्राहक के फ़ोन के बाद 3:25 पर गया। प्रशिक्षु से अलग बात करें।"
+    ],
+    [
+      "We promised three and sent the update at three twenty-five. The client had to call us. What got in the way? Let’s agree who sends the next update and set a reminder five minutes before it’s due.",
+      "हमने तीन बजे कहा था और संदेश तीन बजकर पच्चीस मिनट पर गया। ग्राहक को फ़ोन करना पड़ा। कहाँ अड़चन आई? अगला संदेश कौन भेजेगा यह तय करें और पाँच मिनट पहले का रिमाइंडर लगाएँ।"
+    ],
+    ["What got in the way?", "कहाँ अड़चन आई?"],
+    ["I gave the promised and actual times.", "तय और असली समय बताया।"],
+    ["I avoided a personal label.", "व्यक्ति पर ठप्पा नहीं लगाया।"],
+    ["I agreed on a prevention step.", "अगला बचाव तय किया।"]
+  ],
+  [
+    ["progress", "IV · 6"],
+    ["Your last two tickets included the error time.", "पिछले दो टिकट में आपने एरर का समय लिखा।"],
+    ["Did that help the network team?", "क्या उससे नेटवर्क टीम को मदद मिली?"],
+    [
+      "Concrete praise invites a question about impact. Explain how the timestamp helped.",
+      "ठोस तारीफ़ से असर की बात निकली। समय का फ़ायदा समझाएँ।"
+    ],
+    ["You’re a genius now!", "अब तो आप जीनियस हो गए!"],
+    ["I still struggle with the logs.", "मुझे अभी भी लॉग समझने में दिक्कत है।"],
+    ["A big label can feel hollow. Point to a repeatable action.", "बड़ी तारीफ़ खोखली लग सकती है। दोहराने लायक काम बताएँ।"],
+    [
+      "The trainee says the next ticket went badly. Recognise one thing they kept doing well and offer help with one gap.",
+      "अगला टिकट खराब गया। एक सही आदत पहचानें और एक कमी में मदद दें।"
+    ],
+    ["Give feedback that someone could use again tomorrow.", "ऐसी तारीफ़ करें जिसे कल फिर इस्तेमाल किया जा सके।"],
+    ["Make progress visible", "सुधार को पहचानें"],
+    ["Small, specific improvements deserve recognition while they are still fresh.", "छोटे सुधार पर समय रहते ध्यान दें।"],
+    [
+      "A junior added timestamps to two outage tickets. That helped Network find the right log entries. Next, the time zone would help too.",
+      "जूनियर ने दो टिकट में समय लिखा। नेटवर्क टीम सही लॉग ढूँढ पाई। अब समय क्षेत्र भी काम आएगा।"
+    ],
+    [
+      "The times you added to both tickets let Network go straight to the right entries. Thank you. Could we include the time zone on the next one too? I can show you where it appears in the log.",
+      "दोनों टिकट में समय लिखने से नेटवर्क टीम सीधे सही एंट्री तक पहुँची। शुक्रिया। अगली बार समय क्षेत्र भी जोड़ें? मैं दिखा सकता हूँ कि लॉग में वह कहाँ है।"
+    ],
+    ["That helped us…", "इससे हमें मदद मिली…"],
+    ["I named a repeated action.", "दोहराई गई आदत बताई।"],
+    ["I explained its impact.", "उसका असर समझाया।"],
+    ["I kept the next step small.", "अगला कदम छोटा रखा।"]
+  ],
+  [
+    ["trust", "III · 6"],
+    ["Could I hear what happened from your side first?", "पहले आपकी तरफ़ से क्या हुआ, सुन सकता हूँ?"],
+    ["I spent an hour explaining this to three agents.", "तीन लोगों को समझाने में एक घंटा लगा।"],
+    [
+      "The complaint includes repeated effort. Take ownership of the summary.",
+      "बार-बार समझाना भी दिक्कत है। सार लिखने की ज़िम्मेदारी लें।"
+    ],
+    ["Let me explain our policy first.", "पहले हमारी पॉलिसी समझ लें।"],
+    ["I want someone to listen for once.", "मैं चाहता हूँ कोई मेरी बात सुने।"],
+    [
+      "A policy explanation arrived too early. Pause and invite the missing detail.",
+      "नियम जल्दी बता दिए। रुककर बाकी बात पूछें।"
+    ],
+    [
+      "The owner declines another call and asks for a written summary. Speak the message aloud with a time, owner and no request to repeat the story.",
+      "मालिक अब फ़ोन नहीं चाहता। लिखित सार बोलकर देखें। समय और ज़िम्मेदारी बताएँ, कहानी फिर न पूछें।"
+    ],
+    [
+      "After a difficult conversation, check whether the other person can name the next step and owner.",
+      "मुश्किल बातचीत के बाद जाँचें कि अगला कदम और ज़िम्मेदारी साफ़ हैं।"
+    ],
+    ["Repair trust after a missed promise", "टूटा भरोसा फिर बनाएँ"],
+    [
+      "A complaint often becomes clearer when the speaker can finish before you respond.",
+      "बीच में टोके बिना पूरी बात सुनने से असली शिकायत साफ़ होती है।"
+    ],
+    [
+      "Your team missed two callbacks. The owner wants a refund you cannot authorise. You can send a case summary to a supervisor now and update the owner by four.",
+      "टीम दो बार फ़ोन करना भूल गई। मालिक रिफ़ंड चाहते हैं जिसे आप मंज़ूर नहीं कर सकते। अभी सार भेज सकते हैं और चार बजे तक अपडेट दे सकते हैं।"
+    ],
+    [
+      "We missed both calls and you had to follow up. I’m sorry. Is there anything the case notes missed? I can’t approve a refund myself. I’ll send the summary to my supervisor now and update you by four even if the decision is pending.",
+      "हमने दोनों बार फ़ोन नहीं किया और आपको पीछे पड़ना पड़ा। माफ़ कीजिए। क्या नोट्स में कुछ छूटा है? मैं खुद रिफ़ंड मंज़ूर नहीं कर सकता। अभी सार सुपरवाइज़र को भेजकर चार बजे तक खबर दूँगा, फैसला बाकी हो तब भी।"
+    ],
+    ["I can commit to…", "मैं इतना वादा कर सकता हूँ…"],
+    ["I named the missed promise.", "छूटा वादा बताया।"],
+    ["I left room for correction.", "सुधार की जगह दी।"],
+    ["I separated an update from a refund decision.", "खबर और रिफ़ंड का फैसला अलग रखे।"]
+  ]
+]

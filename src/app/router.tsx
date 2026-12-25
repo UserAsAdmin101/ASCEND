@@ -56,6 +56,7 @@ export const router = createBrowserRouter([
         children: [
           { index: true, element: <Pages.KnowledgePage /> },
           { path: ':resourceId', element: <Pages.KnowledgePage /> },
+          { path: 'reading/:copyId?', element: <Pages.ReadingLibrary /> },
           { path: 'learn', element: <Pages.LearnHome /> },
           { path: 'learn/review', element: <Pages.ReviewPage /> },
           { path: 'learn/music', element: <Pages.MusicRoom /> },

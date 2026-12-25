@@ -44,7 +44,7 @@ test('practice an update, retry in Hindi and reopen local progress', async ({ pa
   await page.getByRole('link', { name: /Next lesson/ }).click()
   await expect(page.getByRole('heading', { name: 'Clarify a request' })).toBeVisible()
   await page.goto('/knowledge/learn')
-  await expect(subject).toContainText('1 of 6 lessons done')
+  await expect(subject).toContainText('1 of 9 lessons done')
   expect(errors).toEqual([])
 })
 

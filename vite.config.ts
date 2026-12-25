@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs'
+import { readFileSync, readdirSync } from 'node:fs'
 import { defineConfig, type Plugin } from 'vitest/config'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
@@ -14,13 +14,33 @@ function serviceWorker(): Plugin {
   return {
     name: 'ascend-service-worker',
     apply: 'build',
-    generateBundle() {
+    generateBundle(_, bundle) {
+      // Ship local PDF decoders and fallback fonts for both Capacitor and web.
+      const resources: string[] = []
+      for (const dir of ['cmaps', 'standard_fonts', 'wasm', 'iccs', '']) {
+        const base = new URL('./node_modules/pdfjs-dist/' + dir + '/', import.meta.url)
+        for (const name of dir ? readdirSync(base) : ['LICENSE']) {
+          if (name.startsWith('quickjs')) continue
+          const fileName = 'assets/pdf/' + (dir ? dir + '/' : '') + name
+          this.emitFile({ type: 'asset', fileName, source: readFileSync(new URL(name, base)) })
+          if (!name.startsWith('LICENSE')) resources.push('/' + fileName)
+        }
+      }
       // `pnpm android:web` builds the same app for the APK. A service worker
       // there has nothing to fetch — the shell ships inside the APK — and a
       // cached one would outlive the native update, so the file is left out.
       if (process.env.BUILD_TARGET === 'android') return
       const template = readFileSync(new URL('./src/pwa/service-worker.js', import.meta.url), 'utf8')
       const source = template
+        .replace(
+          "'__OFFLINE_FILES__'",
+          JSON.stringify([
+            ...resources,
+            ...Object.keys(bundle)
+              .filter((name) => name.startsWith('assets/') && /[.](js|css|mjs|woff2?)$/.test(name))
+              .map((name) => '/' + name),
+          ]),
+        )
         .replaceAll('__APP_VERSION__', pkg.version)
         .replaceAll('__BUILD_ID__', Date.now().toString(36))
       this.emitFile({ type: 'asset', fileName: 'sw.js', source })

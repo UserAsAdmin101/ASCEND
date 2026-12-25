@@ -3,7 +3,7 @@ import { speaking } from '../../content/speaking'
 
 it('ships a bilingual drill with self-review for every workplace lesson', () => {
   const lessons = speaking.courses.flatMap((c) => c.lessons)
-  expect(lessons).toHaveLength(6)
+  expect(lessons).toHaveLength(9)
   for (const lesson of lessons) {
     const drill = lesson.speaking!
     expect([30, 45, 60]).toContain(drill.seconds)

@@ -24,7 +24,7 @@ export const SUBJECT_META: SubjectMeta[] = [
     title: 'Guitar',
     summary: 'Play open chords, barre F, fingerpick and build a first solo alongside your singing.',
     order: 1,
-    lessons: 22,
+    lessons: 29,
     load: () => import('../../content/guitar').then((m) => m.guitar),
   },
   {
@@ -32,7 +32,7 @@ export const SUBJECT_META: SubjectMeta[] = [
     title: 'Hindustani Singing',
     summary: 'Develop Sa, voice control, falsetto and vibrato, then explore Teentaal, gamak and taan.',
     order: 2,
-    lessons: 18,
+    lessons: 23,
     load: () => import('../../content/singing').then((m) => m.singing),
   },
   {
@@ -40,8 +40,16 @@ export const SUBJECT_META: SubjectMeta[] = [
     title: 'Speaking & Communication',
     summary: 'Practice IT updates, meetings and interviews in business English and Hindi · हिन्दी में भी अभ्यास करें।',
     order: 3,
-    lessons: 6,
+    lessons: 9,
     load: () => import('../../content/speaking').then((m) => m.speaking),
+  },
+  {
+    id: 'book-lab',
+    order: 4,
+    title: 'Book Lab',
+    summary: 'Four books, nineteen conversations · काम की बातचीत का अभ्यास',
+    lessons: 40,
+    load: () => import('../../content/book-lab').then((m) => m.bookLab),
   },
 ]
 

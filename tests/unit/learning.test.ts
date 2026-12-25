@@ -39,17 +39,20 @@ describe('lesson content', () => {
       'guitar/open-chords/standard-tuning',
       'guitar/open-chords/c-major',
       'guitar/open-chords/g-major',
+      'guitar/open-chords/bass-compass',
     ])
     expect(guitar?.courses[1]?.lessons.map((entry) => entry.id)).toEqual([
       'guitar/first-song/steady-strum',
       'guitar/first-song/chord-changes',
       'guitar/first-song/play-and-sing',
+      'guitar/first-song/empty-bar',
     ])
     expect(singing?.courses[0]?.lessons.map((entry) => entry.id)).toEqual([
       'singing/first-song/match-pitch',
       'singing/first-song/steady-pulse',
       'singing/first-song/slow-alankar',
       'singing/first-song/learn-a-phrase',
+      'singing/first-song/sa-echo',
     ])
   })
 

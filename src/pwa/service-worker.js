@@ -24,6 +24,15 @@ self.addEventListener('install', (event) => {
       const cache = await caches.open(CACHE)
       // `reload` bypasses the HTTP cache so the shell is the one just deployed.
       await cache.add(new Request('/', { cache: 'reload' })).catch(() => {})
+      // Include lazy routes and PDF support files even before their first use.
+      const files = '__OFFLINE_FILES__'
+      if (Array.isArray(files)) {
+        for (let i = 0; i < files.length; i += 16) {
+          await Promise.allSettled(
+            files.slice(i, i + 16).map((path) => cache.add(new Request(path, { cache: 'reload' }))),
+          )
+        }
+      }
       await Promise.allSettled([cache.add('/manifest.webmanifest'), cache.add('/favicon.svg')])
     })(),
   )
@@ -46,7 +55,8 @@ self.addEventListener('message', (event) => {
 })
 
 async function cacheFirst(request) {
-  const cached = await caches.match(request)
+  // Same-origin static files can carry Vary: Origin when served by Vite.
+  const cached = await (await caches.open(CACHE)).match(request, { ignoreVary: true })
   if (cached) return cached
   const response = await fetch(request)
   if (response.ok) {

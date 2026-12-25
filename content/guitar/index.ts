@@ -1,3 +1,4 @@
+import { withStudy } from '../studies'
 import { workshops } from './workshops'
 import type { Subject } from '../../src/content/types'
 import { lessons as firstSong } from './first-song/lessons'
@@ -7,7 +8,7 @@ import { lesson as cMajor } from './open-chords/c-major'
 import { lesson as gMajor } from './open-chords/g-major'
 import { lesson as standardTuning } from './open-chords/standard-tuning'
 
-export const guitar: Subject = {
+const original: Subject = {
   id: 'guitar',
   title: 'Guitar',
   summary: 'Play open chords, barre F, fingerpick and build a first solo alongside your singing.',
@@ -47,4 +48,9 @@ export const guitar: Subject = {
     },
     ...workshops,
   ],
+}
+
+export const guitar: Subject = {
+  ...original,
+  courses: original.courses.map((course) => withStudy(original.id, course)),
 }

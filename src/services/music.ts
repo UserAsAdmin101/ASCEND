@@ -38,6 +38,46 @@ export function demonstration(id: string, sa: number): Demo {
   }
   const study = vocalStudies[id] ?? guitarStudies[id] ?? id
   switch (id) {
+    case 'empty-bar':
+      for (const beat of [0, 2, 4, 6, 12, 14]) chord(beat, beat === 4 || beat === 6 ? C : G, 1.55)
+      return demo(study, 16, 'G · C · silent bar · G. Keep counting through the gap.')
+    case 'offbeat-answer':
+      for (let i = 0; i < 8; i++) {
+        add(i, 43, 0.2, 'pluck')
+        chord(i + 0.5, G.slice(3), 0.28)
+      }
+      return demo(study, 8, 'Low G marks each foot tap. Answer on the and.')
+    case 'clean-cut':
+      chord(0, G, 3.8)
+      chord(4, C, 3.8)
+      chord(8, G, 2.85)
+      return demo(study, 12, 'G · C · G. Leave the last beat clear.')
+    case 'answer-lick':
+      ;[69, 72, 69, 72, 69, 69].forEach((n, i) => add(i + (i >= 3 ? 1 : 0), n, 0.83, 'pluck'))
+      return demo(study, 8, 'A C A · rest · C A A · rest')
+    case 'sa-echo':
+      line([0, 2])
+      add(4, sa, 2)
+      return demo(study, 8, 'Sa Re · two silent beats · Sa')
+    case 'khali-pulse':
+      for (const beat of [0, 4, 12]) line([0, 2, 4, 2], beat)
+      return demo(study, 16, 'Supply the third group yourself. Return on 13.')
+    case 'late-entry':
+      line([5, 4, 2], 1)
+      add(4, sa, 2)
+      return demo(study, 8, 'Count 13 silently. Ma Ga Re · Sa on sam.')
+    case 'vowel-bridge':
+      add(0, sa, 4)
+      add(8, sa, 4)
+      return demo(study, 16, 'Two steady pitches. Change vowels halfway through each.')
+    case 'turn-and-rest':
+      line([2, 4, 2, 0])
+      line([2, 4, 2], 4, 1 / 3)
+      add(5, sa, 2)
+      return demo(study, 8, 'Slow descent with a turn, then three notes in one beat before Sa.')
+  }
+
+  switch (id) {
     case 'hammer-pull':
       ;[69, 71, 69].forEach((n, i) => add(i, n, 0.88, 'pluck'))
       add(4, 69, 3, 'legato')

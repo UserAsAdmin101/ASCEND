@@ -1,0 +1,720 @@
+{
+  "human-nature": [
+    [
+      ["assumptions", ""],
+      ["Is anything blocking review?", "समीक्षा में कोई अड़चन है?"],
+      ["Finance needs the downtime estimate.", "वित्त विभाग को काम रुकने का समय चाहिए।"],
+      ["This opening reveals the missing estimate.", "अधूरी जानकारी मिली।"],
+      ["Shall I cancel since you're no longer interested?", "दिलचस्पी नहीं है तो रद्द कर दूँ?"],
+      ["Who said we lost interest?", "किसने कहा दिलचस्पी नहीं है?"],
+      ["This opening forces a defence of intent.", "इरादे की सफ़ाई देनी पड़ी।"],
+      [
+        "They never received the file. Agree on a channel and review date without blame.",
+        "फ़ाइल पहुँची ही नहीं। बिना दोष दिए तरीका और समीक्षा की तारीख तय करें।"
+      ],
+      ["Replace one guess about silence with a question.", "चुप्पी का अर्थ निकालने से पहले सवाल पूछें।"]
+    ],
+    [
+      ["pause", ""],
+      ["Which payroll step failed?", "वेतन का कौन सा चरण अटका?"],
+      ["Approvals work. Export fails.", "मंज़ूरी मिली। एक्सपोर्ट नहीं होता।"],
+      ["This opening isolates the failing step.", "अटका चरण मिला।"],
+      ["The patch passed every test.", "पैच ने सारे टेस्ट पास किए।"],
+      ["Then why can't I pay people?", "तो वेतन क्यों नहीं दे पा रहा?"],
+      ["This opening leaves payroll unresolved.", "वेतन की बात छूटी।"],
+      [
+        "A failure log appears from 8:55. Explain what changes and set an update time.",
+        "8:55 की गड़बड़ी मिली। इसका मतलब और अगली खबर का समय बताएँ।"
+      ],
+      ["Take a breath before answering blame.", "आरोप सुनकर जवाब से पहले साँस लें।"]
+    ],
+    [
+      ["revise-view", ""],
+      ["I blamed Ravi before checking the approval time.", "मंज़ूरी का समय देखे बिना मैंने रवि को दोष दिया।"],
+      ["Can you correct the team record too?", "टीम का रिकॉर्ड भी सुधारेंगे?"],
+      ["This opening opens a route to repair.", "सुधार का रास्ता खुला।"],
+      ["There was some confusion.", "थोड़ी गलतफ़हमी थी।"],
+      ["My name is still on the report.", "रिपोर्ट में अब भी मेरा नाम है।"],
+      ["This opening leaves the accusation intact.", "आरोप बना रहा।"],
+      [
+        "Ravi needs a written correction before appraisal. Dictate it and give a deadline.",
+        "मूल्यांकन से पहले रवि को लिखित सुधार चाहिए। सही बात और समय बताएँ।"
+      ],
+      ["Correct an inaccurate claim with the same audience.", "जहाँ गलत बात कही थी वहीं सुधारें।"]
+    ],
+    [
+      ["pattern", ""],
+      ["What did both shifts have in common?", "दोनों शिफ्ट में क्या समान था?"],
+      ["Both ended during outages.", "दोनों बार सेवा ठप थी।"],
+      ["This opening exposes a shared workload.", "काम का साझा दबाव दिखा।"],
+      ["Can we find someone more reliable?", "किसी भरोसेमंद को लगाएँ?"],
+      ["I covered two emergencies alone.", "मैंने अकेले दो संकट सँभाले।"],
+      ["This opening turns a gap into a character verdict.", "चूक को स्वभाव मान लिया।"],
+      [
+        "A third miss happens on a quiet night. Reopen your hypothesis and set a check.",
+        "शांत रात में भी हैंडओवर छूटा। पुरानी धारणा फिर जाँचें और समय तय करें।"
+      ],
+      ["Compare two incidents before labelling a colleague.", "राय बनाने से पहले दो घटनाएँ मिलाएँ।"],
+      ["Look for a pattern", "दोहराव पहचानें"],
+      [
+        "Repeated behaviour tells you more than one vivid impression.",
+        "पहली छाप से ज़्यादा जानकारी बार-बार दिखने वाले व्यवहार से मिलती है।"
+      ],
+      [
+        "A new engineer missed two handovers. The lead wants them off nights. Investigate first.",
+        "नए इंजीनियर से दो हैंडओवर छूटे। लीड रात की ड्यूटी हटाना चाहते हैं। वजह जानें।"
+      ],
+      [
+        "Two logs are missing. Both shifts had outages. Can we try a backup owner during incidents and check the next three logs together on Friday?",
+        "दो रिकॉर्ड गायब हैं। दोनों बार सेवा बंद थी। क्या ऐसे समय किसी और को भी ज़िम्मेदारी दें और शुक्रवार को अगले तीन रिकॉर्ड साथ देखें?"
+      ],
+      ["What did both shifts have in common?", "दोनों शिफ्ट में क्या समान था?"],
+      ["I named a shared condition and a way to test it.", "मैंने साझा परिस्थिति और उसे जाँचने का तरीका बताया।"],
+      ["I addressed the reply in my own words.", "मैंने मिले जवाब पर अपने शब्दों में बात की।"],
+      ["I made the next step clear to the listener.", "मैंने सुनने वाले को अगला कदम साफ़ बताया।"]
+    ],
+    [
+      ["perspective", ""],
+      ["When can another till cover you?", "दूसरा काउंटर कब काम सँभाल सकता है?"],
+      ["At two after lunch.", "खाने के बाद दो बजे।"],
+      ["This opening identifies cover.", "दूसरा काउंटर मिला।"],
+      ["Surely five minutes won't matter?", "पाँच मिनट से क्या फ़र्क पड़ेगा?"],
+      ["That's twelve waiting customers.", "बारह ग्राहक इंतज़ार करेंगे।"],
+      ["This opening ignores the queue.", "कतार अनदेखी हुई।"],
+      [
+        "The relief cashier is absent. Offer a different window and say who will confirm.",
+        "दूसरा कैशियर नहीं आया। नया समय और पुष्टि करने वाला तय करें।"
+      ],
+      ["Ask who bears the cost of a pause.", "पूछें कि काम रुकने का असर किस पर पड़ेगा।"],
+      ["See the cost of your fix", "अपने हल की कीमत समझें"],
+      ["Empathy starts with the other person's constraints.", "सहानुभूति की शुरुआत दूसरे की मजबूरी समझने से होती है।"],
+      [
+        "Your five-minute update needs a cashier to sign out. A festival queue is growing. Negotiate a window.",
+        "पाँच मिनट के अपडेट के लिए कैशियर को लॉग आउट करना है। त्योहार की भीड़ है। समय तय करें।"
+      ],
+      [
+        "Logging out now would hold up the queue. Could we wait for cover at two? I'll call before starting and keep the till running until you confirm.",
+        "अभी कतार रुकेगी। क्या दो बजे साथी के आने तक रुकें? मैं पहले फ़ोन करूँगा और आपकी पुष्टि तक काउंटर चालू रहेगा।"
+      ],
+      ["When can another till cover you?", "दूसरा काउंटर कब काम सँभाल सकता है?"],
+      ["I protected the queue and waited for confirmation.", "मैंने कतार का ध्यान रखा और पुष्टि की शर्त रखी।"],
+      ["I addressed the reply in my own words.", "मैंने मिले जवाब पर अपने शब्दों में बात की।"],
+      ["I made the next step clear to the listener.", "मैंने सुनने वाले को अगला कदम साफ़ बताया।"]
+    ],
+    [
+      ["dissent", ""],
+      ["Where is the restore result recorded?", "बहाली का नतीजा कहाँ दर्ज है?"],
+      ["Only the backup ran.", "सिर्फ़ बैकअप चला था।"],
+      ["This opening exposes an untested assumption.", "बिना जाँची धारणा दिखी।"],
+      ["If everyone agrees, I'm in.", "सब राज़ी हैं तो मैं भी।"],
+      ["Great, mark recovery green.", "ठीक है, बहाली सफल लिख दें।"],
+      ["This opening treats agreement as proof.", "सहमति को प्रमाण माना।"],
+      [
+        "The director insists the date is fixed. Propose a reversible step and stop condition.",
+        "निदेशक तारीख नहीं बदलेंगे। छोटा कदम और रुकने की शर्त बताएँ।"
+      ],
+      ["Ask for a missing result before voting.", "वोट से पहले छूटा नतीजा माँगें।"],
+      ["Break a rushed consensus", "जल्दबाज़ी की सहमति जाँचें"],
+      ["Group confidence can silence independent judgement.", "समूह का आत्मविश्वास अलग राय दबा सकता है।"],
+      [
+        "Everyone supports a Friday migration. The restore test field is blank. Speak before the vote.",
+        "सब शुक्रवार के बदलाव पर सहमत हैं। बहाली की जाँच का खाना खाली है। वोट से पहले बोलें।"
+      ],
+      [
+        "I support moving this week. The backup passed but I can't find a restore result. Can we test one copy today and hold the switch until it opens?",
+        "मैं इसी हफ़्ते बदलाव के पक्ष में हूँ। बैकअप सफल है पर बहाली का नतीजा नहीं मिला। आज एक कॉपी खोलकर देखें और तभी बदलाव करें?"
+      ],
+      ["Where is the restore result recorded?", "बहाली का नतीजा कहाँ दर्ज है?"],
+      ["I distinguished backup from recovery.", "मैंने बैकअप और बहाली का फ़र्क बताया।"],
+      ["I addressed the reply in my own words.", "मैंने मिले जवाब पर अपने शब्दों में बात की।"],
+      ["I made the next step clear to the listener.", "मैंने सुनने वाले को अगला कदम साफ़ बताया।"]
+    ],
+    [
+      ["comparison", ""],
+      ["What made her update easy to follow?", "उसका अपडेट समझना आसान क्यों था?"],
+      ["She led with customer impact.", "उसने पहले ग्राहक पर असर बताया।"],
+      ["This opening reveals a trainable skill.", "सीखने लायक हुनर मिला।"],
+      ["Why do you always favour her?", "आप हमेशा उसी का पक्ष क्यों लेते हैं?"],
+      ["We had specific criteria.", "हमारे अपने मानदंड थे।"],
+      ["This opening shifts attention to motives.", "बात मंशा पर चली गई।"],
+      [
+        "Feedback is just “be confident”. Request an example and a chance to rehearse.",
+        "सुझाव मिला “आत्मविश्वास रखो”। उदाहरण और अभ्यास का मौका माँगें।"
+      ],
+      ["Ask for one behaviour to practise after a setback.", "मौका छूटे तो एक सीखने लायक आदत पूछें।"],
+      ["Turn envy into a question", "ईर्ष्या को सवाल में बदलें"],
+      ["Comparison can point to a skill you want to develop.", "तुलना से पता चल सकता है कि आप कौन सा हुनर सीखना चाहते हैं।"],
+      [
+        "A peer was chosen for client calls after you did the technical work. Ask your manager for feedback.",
+        "तकनीकी काम आपने किया पर ग्राहक से बात करने के लिए साथी चुना गया। मैनेजर से सुझाव लें।"
+      ],
+      [
+        "I was disappointed to miss the call. I'd like to improve my updates. Could I rehearse a thirty-second impact summary with you before Monday's meeting?",
+        "कॉल छूटने से निराशा हुई। अपने अपडेट बेहतर करना चाहता हूँ। सोमवार की बैठक से पहले आपके साथ तीस सेकंड में असर बताने का अभ्यास करूँ?"
+      ],
+      ["What made her update easy to follow?", "उसका अपडेट समझना आसान क्यों था?"],
+      ["I requested practice without criticising a peer.", "मैंने साथी की आलोचना किए बिना अभ्यास माँगा।"],
+      ["I addressed the reply in my own words.", "मैंने मिले जवाब पर अपने शब्दों में बात की।"],
+      ["I made the next step clear to the listener.", "मैंने सुनने वाले को अगला कदम साफ़ बताया।"]
+    ],
+    [
+      ["horizon", ""],
+      ["Which reports run overnight?", "रात में कौन सी रिपोर्ट चलती हैं?"],
+      ["Stock closes at midnight.", "स्टॉक का हिसाब बारह बजे बंद होता है।"],
+      ["This opening uncovers a scheduling clash.", "समय का टकराव दिखा।"],
+      ["Let's schedule it forever.", "इसे हमेशा के लिए तय करें।"],
+      ["Why is stock missing again?", "स्टॉक फिर क्यों गायब है?"],
+      ["This opening makes a temporary cost permanent.", "अस्थायी नुकसान स्थायी बना।"],
+      [
+        "The vendor needs two weeks. Offer a monitored workaround with an expiry date.",
+        "विक्रेता को दो हफ़्ते चाहिए। निगरानी और अंतिम तारीख वाला अस्थायी हल दें।"
+      ],
+      ["Give a workaround a review date.", "अस्थायी हल की समीक्षा की तारीख रखें।"],
+      ["Think past tonight's fix", "आज के बाद का असर देखें"],
+      ["Immediate relief can hide recurring costs.", "अभी की राहत बार-बार आने वाली लागत छिपा सकती है।"],
+      [
+        "A nightly restart clears memory but breaks reports. The owner wants it permanent. Explain the tradeoff.",
+        "रात के रीस्टार्ट से मेमोरी खाली होती है पर रिपोर्ट रुकती है। मालिक रोज़ ऐसा चाहते हैं। दोनों असर बताएँ।"
+      ],
+      [
+        "A restart frees memory but interrupts midnight stock reports. Let's wait for tonight's report, check memory tomorrow and review the cause on Friday.",
+        "रीस्टार्ट से मेमोरी खाली होती है पर रात की स्टॉक रिपोर्ट रुकती है। आज रिपोर्ट पूरी होने दें, कल मेमोरी जाँचें और शुक्रवार को वजह देखें।"
+      ],
+      ["Which reports run overnight?", "रात में कौन सी रिपोर्ट चलती हैं?"],
+      ["I named the delayed cost and review date.", "मैंने बाद की कीमत और समीक्षा की तारीख बताई।"],
+      ["I addressed the reply in my own words.", "मैंने मिले जवाब पर अपने शब्दों में बात की।"],
+      ["I made the next step clear to the listener.", "मैंने सुनने वाले को अगला कदम साफ़ बताया।"]
+    ],
+    [
+      ["signals", ""],
+      ["Would a dummy account help?", "अभ्यास वाले खाते से आसानी होगी?"],
+      ["A customer name was visible.", "ग्राहक का नाम दिख रहा था।"],
+      ["This opening protects privacy.", "गोपनीयता बची।"],
+      ["You look lost. Start over.", "आप उलझ गए हैं। फिर शुरू करें।"],
+      ["I know the steps.", "मुझे चरण पता हैं।"],
+      ["This opening mistakes caution for confusion.", "सावधानी को उलझन समझा।"],
+      [
+        "They want to practise alone. Agree on a private way to check results.",
+        "वे अकेले अभ्यास चाहते हैं। निजी तौर पर नतीजा जाँचने का तरीका तय करें।"
+      ],
+      ["Offer an alternative before interpreting a gesture.", "हावभाव का अर्थ निकालने से पहले विकल्प दें।"],
+      ["Check a mixed signal", "मिले-जुले संकेत समझें"],
+      ["Expressions are imperfect clues to intent.", "हावभाव से इरादा पक्का नहीं पता चलता।"],
+      [
+        "A trainee says yes but stops sharing their screen during a demo. Check understanding privately.",
+        "प्रशिक्षु हाँ कहकर स्क्रीन दिखाना बंद करता है। अलग से समझ जाँचें।"
+      ],
+      [
+        "Screen sharing stopped. We can switch to a demo account or discuss the next step privately. Which feels easier? Please keep customer details hidden.",
+        "स्क्रीन दिखना बंद हुआ। अभ्यास खाते से करें या अगला चरण अलग से समझें? क्या आसान रहेगा? ग्राहक की जानकारी छिपी रहने दें।"
+      ],
+      ["Would a dummy account help?", "अभ्यास वाले खाते से आसानी होगी?"],
+      ["I offered privacy without guessing a feeling.", "मैंने भावना का अंदाज़ा लगाए बिना निजी विकल्प दिया।"],
+      ["I addressed the reply in my own words.", "मैंने मिले जवाब पर अपने शब्दों में बात की।"],
+      ["I made the next step clear to the listener.", "मैंने सुनने वाले को अगला कदम साफ़ बताया।"]
+    ],
+    [
+      ["limits", ""],
+      ["Can I check the backup with a specialist first?", "पहले विशेषज्ञ के साथ बैकअप जाँच लूँ?"],
+      ["They're free at eleven.", "वे ग्यारह बजे खाली हैं।"],
+      ["This opening secures a second opinion.", "दूसरी राय मिली।"],
+      ["I did it yesterday. Consider it done.", "कल ही किया। पक्का मानिए।"],
+      ["I'll promise noon to customers.", "ग्राहकों से दोपहर का वादा कर देता हूँ।"],
+      ["This opening turns confidence into a public promise.", "भरोसा सार्वजनिक वादा बन गया।"],
+      [
+        "The backup is unreadable. Request a fallback decision without guessing a finish time.",
+        "बैकअप नहीं खुला। समय का अंदाज़ा लगाए बिना वैकल्पिक फ़ैसला माँगें।"
+      ],
+      ["Separate the next update from a delivery promise.", "अगली खबर और काम पूरा होने के वादे को अलग रखें।"],
+      ["Lead within your limits", "अपनी सीमा में नेतृत्व करें"],
+      ["Past success can inflate confidence about unfamiliar work.", "पिछली सफलता नए काम में अति आत्मविश्वास ला सकती है।"],
+      [
+        "You restored a laptop yesterday. A director wants guaranteed server recovery by noon. Respond.",
+        "कल लैपटॉप ठीक किया। निदेशक सर्वर दोपहर तक बहाल करने की गारंटी चाहते हैं। जवाब दें।"
+      ],
+      [
+        "Yesterday's laptop had a tested copy. The server needs verification. I'll check with the specialist at eleven and report options by eleven thirty. Can billing use the spare desk meanwhile?",
+        "कल लैपटॉप की जाँची हुई कॉपी थी। सर्वर की जाँच बाकी है। ग्यारह बजे विशेषज्ञ से मिलकर साढ़े ग्यारह तक विकल्प बताऊँगा। तब तक दूसरे काउंटर से बिलिंग करें?"
+      ],
+      ["Can I check the backup with a specialist first?", "पहले विशेषज्ञ के साथ बैकअप जाँच लूँ?"],
+      ["I gave an update time without guaranteeing recovery.", "मैंने बहाली की गारंटी दिए बिना खबर का समय दिया।"],
+      ["I addressed the reply in my own words.", "मैंने मिले जवाब पर अपने शब्दों में बात की।"],
+      ["I made the next step clear to the listener.", "मैंने सुनने वाले को अगला कदम साफ़ बताया।"]
+    ]
+  ],
+  "sell-or-be-sold": [
+    [
+      ["accept-no", ""],
+      ["I'll close the offer and stop sales calls.", "प्रस्ताव बंद करूँगा और बिक्री के फ़ोन रोक दूँगा।"],
+      ["Will support still work?", "सहायता चलती रहेगी?"],
+      ["This opening allows a support clarification.", "सहायता की बात साफ़ हो सकती है।"],
+      ["Could we try one final discount?", "आखिरी छूट आज़मा लें?"],
+      ["I asked you to stop calling.", "मैंने फ़ोन बंद करने को कहा था।"],
+      ["This opening ignores an explicit refusal.", "साफ़ इनकार अनसुना रहा।"],
+      [
+        "An automated sales reminder is queued. Explain how you'll stop it while keeping support alerts.",
+        "बिक्री का संदेश तय है। सहायता की खबरें जारी रखकर इसे कैसे रोकेंगे?"
+      ],
+      ["Confirm a refusal without reopening the pitch.", "दोबारा बेचने की कोशिश किए बिना इनकार स्वीकारें।"]
+    ],
+    [
+      ["compare-costs", ""],
+      ["Let's compare both over a year.", "दोनों का सालाना खर्च मिलाएँ।"],
+      ["Include the call count please.", "कॉल की गिनती भी बताएँ।"],
+      ["This opening makes the arithmetic auditable.", "गणना जाँची जा सकती है।"],
+      ["Unlimited always saves money.", "असीमित सेवा हमेशा सस्ती है।"],
+      ["Even for eight calls?", "आठ कॉल के लिए भी?"],
+      ["This opening assumes heavy usage.", "ज़्यादा इस्तेमाल मान लिया।"],
+      [
+        "Usage rises to eighteen calls. Recalculate both totals and restate exclusions.",
+        "अब अठारह कॉल हैं। दोनों खर्च फिर निकालें और अपवाद बताएँ।"
+      ],
+      ["Compare costs over the same period.", "खर्च एक ही अवधि के लिए मिलाएँ।"]
+    ],
+    [
+      ["impact", ""],
+      ["How many orders actually go unfilled?", "कितने ऑर्डर सच में छूटते हैं?"],
+      ["Most pay cash and wait.", "ज़्यादातर नकद देकर रुकते हैं।"],
+      ["This opening separates delays from losses.", "देरी और नुकसान अलग हुए।"],
+      ["You lose every waiting sale.", "कतार की हर बिक्री गई।"],
+      ["Our receipts say otherwise.", "रसीदें कुछ और कहती हैं।"],
+      ["This opening inflates the loss.", "नुकसान बढ़ाकर बताया।"],
+      [
+        "Only two orders were lost last month. Explain what to measure before buying.",
+        "पिछले महीने दो ऑर्डर छूटे। खरीद से पहले क्या मापेंगे?"
+      ],
+      ["Separate delayed orders from lost orders.", "देर और खोए ऑर्डर अलग गिनें।"],
+      ["Put a number on downtime", "रुकावट का असर गिनें"],
+      ["Value depends on the buyer's actual loss.", "मूल्य ग्राहक के असली नुकसान पर निर्भर है।"],
+      [
+        "A bakery loses checkout access twice a week for ten minutes. Discuss a ₹900 monthly monitor.",
+        "बेकरी में हफ़्ते में दो बार दस मिनट बिलिंग रुकती है। ₹900 मासिक निगरानी पर चर्चा करें।"
+      ],
+      [
+        "Twenty minutes a week is disruptive. The ₹900 monitor warns us but cannot prevent outages. Could we count abandoned orders for a week before deciding?",
+        "हफ़्ते में बीस मिनट की रुकावट है। ₹900 की निगरानी चेतावनी देगी पर रुकावट नहीं रोक सकती। फ़ैसले से पहले एक हफ़्ते छूटे ऑर्डर गिनें?"
+      ],
+      ["How many orders actually go unfilled?", "कितने ऑर्डर सच में छूटते हैं?"],
+      ["I distinguished detection from prevention.", "मैंने चेतावनी और रोकथाम का फ़र्क बताया।"],
+      ["I addressed the reply in my own words.", "मैंने मिले जवाब पर अपने शब्दों में बात की।"],
+      ["I made the next step clear to the listener.", "मैंने सुनने वाले को अगला कदम साफ़ बताया।"]
+    ],
+    [
+      ["budget", ""],
+      ["Is it the total or when payment falls?", "दिक्कत कुल रकम है या भुगतान का समय?"],
+      ["Fees arrive next month.", "फ़ीस अगले महीने आएगी।"],
+      ["This opening reveals a cash-flow issue.", "भुगतान के समय की समस्या मिली।"],
+      ["I'll remove training now.", "अभी प्रशिक्षण हटा देता हूँ।"],
+      ["Then who teaches the staff?", "स्टाफ़ को कौन सिखाएगा?"],
+      ["This opening removes a needed service.", "ज़रूरी सेवा हटा दी।"],
+      [
+        "The total cap is ₹4000 including training. A basic setup costs ₹3800 without migration. Explain the gap.",
+        "प्रशिक्षण सहित सीमा ₹4000 है। ₹3800 में डेटा नहीं जाएगा। अंतर समझाएँ।"
+      ],
+      ["Clarify one objection before changing scope.", "काम घटाने से पहले आपत्ति समझें।"],
+      ["Unpack a price objection", "कीमत पर आपत्ति समझें"],
+      ["A price objection deserves a question before a discount.", "छूट से पहले कीमत पर आपत्ति की वजह जानें।"],
+      [
+        "A tuition centre calls your ₹6000 setup expensive. Ask what the quote must fit.",
+        "कोचिंग सेंटर को ₹6000 का सेटअप महँगा लगा। उनकी सीमा जानें।"
+      ],
+      [
+        "The setup including training costs ₹6000. If timing is the issue we could start next month at the same price. Would that fit your fee cycle?",
+        "प्रशिक्षण समेत ₹6000 लगेंगे। समय की दिक्कत है तो इसी कीमत पर अगले महीने शुरू कर सकते हैं। क्या फ़ीस तब आ जाएगी?"
+      ],
+      ["Is it the total or when payment falls?", "दिक्कत कुल रकम है या भुगतान का समय?"],
+      ["I preserved training and checked timing.", "मैंने प्रशिक्षण रखा और समय पूछा।"],
+      ["I addressed the reply in my own words.", "मैंने मिले जवाब पर अपने शब्दों में बात की।"],
+      ["I made the next step clear to the listener.", "मैंने सुनने वाले को अगला कदम साफ़ बताया।"]
+    ],
+    [
+      ["proof", ""],
+      ["Which search slows the counter most?", "कौन सी खोज काउंटर रोकती है?"],
+      ["Finding lots near expiry.", "जल्द समाप्त होने वाले बैच।"],
+      ["This opening sets a realistic demo goal.", "डेमो का लक्ष्य मिला।"],
+      ["Let me show all twelve menus.", "बारह मेनू दिखाता हूँ।"],
+      ["We've only got three minutes.", "सिर्फ़ तीन मिनट हैं।"],
+      ["This opening uses scarce time on menus.", "कम समय मेनू में गया।"],
+      [
+        "The demo fails offline. Explain what remains unverified and propose a retest.",
+        "ऑफ़लाइन डेमो विफल है। क्या साबित नहीं हुआ और फिर कैसे जाँचेंगे?"
+      ],
+      ["Agree on one demo success criterion.", "डेमो की सफलता का एक मानदंड तय करें।"],
+      ["Demonstrate one useful result", "एक काम का नतीजा दिखाएँ"],
+      ["Concrete proof makes a claim easier to evaluate.", "ठोस प्रमाण से दावा परखना आसान है।"],
+      [
+        "A pharmacy doubts your stock search tool. You have three minutes and fictional data.",
+        "दवा दुकान को खोज टूल पर संदेह है। तीन मिनट और नकली डेटा है।"
+      ],
+      [
+        "Let's use sample stock. I'll filter lots expiring this month and you can compare the count against our sample sheet. Would that answer your question?",
+        "नमूना स्टॉक में इस महीने खत्म होने वाले बैच छाँटता हूँ। आप गिनती नमूना सूची से मिलाएँ। क्या इससे सवाल हल होगा?"
+      ],
+      ["Which search slows the counter most?", "कौन सी खोज काउंटर रोकती है?"],
+      ["I offered a verifiable comparison.", "मैंने जाँचने लायक तुलना दी।"],
+      ["I addressed the reply in my own words.", "मैंने मिले जवाब पर अपने शब्दों में बात की।"],
+      ["I made the next step clear to the listener.", "मैंने सुनने वाले को अगला कदम साफ़ बताया।"]
+    ],
+    [
+      ["scope", ""],
+      ["May I explain what response covers?", "जवाब का मतलब समझाऊँ?"],
+      ["We need weekend fixes too.", "हमें सप्ताहांत में भी हल चाहिए।"],
+      ["This opening exposes a coverage gap.", "सेवा की कमी दिखी।"],
+      ["Yes, we're very fast.", "हाँ, हम बहुत तेज़ हैं।"],
+      ["Great, even Sunday midnight?", "बढ़िया, रविवार आधी रात भी?"],
+      ["This opening encourages a false expectation.", "गलत उम्मीद बनी।"],
+      [
+        "Weekend cover is essential and unavailable. Decline the sale and suggest a comparison question.",
+        "सप्ताहांत ज़रूरी है और उपलब्ध नहीं। बिक्री रोकें और दूसरे विक्रेता से पूछने लायक सवाल दें।"
+      ],
+      ["Define one ambiguous contract term aloud.", "अनुबंध का एक अस्पष्ट शब्द समझाएँ।"],
+      ["Define a response promise", "जवाब का वादा साफ़ करें"],
+      ["Knowing the product includes knowing its limits.", "सेवा जानने में उसकी सीमाएँ भी आती हैं।"],
+      [
+        "A hotel reads “one hour response” as “fixed in one hour”. Coverage is weekdays 9–5. Clarify before signing.",
+        "होटल एक घंटे में जवाब को एक घंटे में हल मानता है। सेवा कार्यदिवस में 9–5 है। पहले समझाएँ।"
+      ],
+      [
+        "During weekday service hours we acknowledge a ticket within an hour. Repairs can take longer. We don't cover weekends. Would that leave your reception exposed?",
+        "कार्यदिवस में नौ से पाँच के बीच एक घंटे में टिकट की पुष्टि करते हैं। मरम्मत लंबी चल सकती है। सप्ताहांत शामिल नहीं है। क्या इससे रिसेप्शन का काम रुकेगा?"
+      ],
+      ["May I explain what response covers?", "जवाब का मतलब समझाऊँ?"],
+      ["I separated acknowledgement from resolution.", "मैंने पुष्टि और हल का फ़र्क बताया।"],
+      ["I addressed the reply in my own words.", "मैंने मिले जवाब पर अपने शब्दों में बात की।"],
+      ["I made the next step clear to the listener.", "मैंने सुनने वाले को अगला कदम साफ़ बताया।"]
+    ],
+    [
+      ["authority", ""],
+      ["Would a short summary help your owner?", "मालिक के लिए छोटा सार काम आएगा?"],
+      ["Include cancellation terms.", "रद्द करने की शर्त भी लिखें।"],
+      ["This opening helps the actual approver.", "अधिकृत व्यक्ति को जानकारी मिली।"],
+      ["Can you sign for them?", "उनकी जगह हस्ताक्षर कर देंगे?"],
+      ["I'm not authorised.", "मुझे अधिकार नहीं है।"],
+      ["This opening pressures someone without authority.", "बिना अधिकार वाले पर दबाव पड़ा।"],
+      [
+        "The owner wants an email only. Give the spoken version in three sentences without asking for a call.",
+        "मालिक सिर्फ़ ईमेल चाहते हैं। फ़ोन माँगे बिना तीन वाक्यों में बोलें।"
+      ],
+      ["Ask who needs what information to decide.", "पूछें कि फ़ैसले के लिए किसे क्या चाहिए।"],
+      ["Include the decision maker", "निर्णय लेने वाले को शामिल करें"],
+      ["A useful next step respects how the buyer decides.", "अगला कदम ग्राहक की निर्णय प्रक्रिया के अनुरूप हो।"],
+      [
+        "A receptionist likes a scheduling tool. Only the clinic owner can approve ₹1200 monthly. Ask for a next step.",
+        "रिसेप्शन को बुकिंग टूल पसंद है। ₹1200 मासिक सिर्फ़ मालिक मंज़ूर कर सकते हैं। अगला कदम पूछें।"
+      ],
+      [
+        "You've checked the booking flow. I can send the ₹1200 monthly quote and cancellation terms for the owner to review. Shall I send it through you?",
+        "आपने बुकिंग देख ली। मालिक के लिए ₹1200 मासिक का प्रस्ताव और रद्द करने की शर्तें भेज सकता हूँ। आपके ज़रिए भेजूँ?"
+      ],
+      ["Would a short summary help your owner?", "मालिक के लिए छोटा सार काम आएगा?"],
+      ["I requested permission to share terms.", "मैंने शर्तें भेजने की अनुमति ली।"],
+      ["I addressed the reply in my own words.", "मैंने मिले जवाब पर अपने शब्दों में बात की।"],
+      ["I made the next step clear to the listener.", "मैंने सुनने वाले को अगला कदम साफ़ बताया।"]
+    ],
+    [
+      ["pilot", ""],
+      ["What would make the trial worthwhile?", "किस नतीजे से परीक्षण उपयोगी होगा?"],
+      ["Fewer picking errors.", "सामान चुनने में कम गलतियाँ।"],
+      ["This opening defines a useful measure.", "उपयोगी माप मिला।"],
+      ["Let's install everywhere first.", "पहले हर जगह लगा दें।"],
+      ["We agreed to one desk.", "बात एक डेस्क की थी।"],
+      ["This opening exceeds agreed scope.", "तय सीमा पार हुई।"],
+      [
+        "Only five orders came through. Explain why evidence is thin and ask before extending.",
+        "सिर्फ़ पाँच ऑर्डर आए। प्रमाण क्यों कम है और बढ़ाने से पहले क्या पूछेंगे?"
+      ],
+      ["Set a trial end date and exit rule.", "परीक्षण का अंत और बाहर निकलने की शर्त तय करें।"],
+      ["Agree on a fair trial", "साफ़ शर्तों पर परीक्षण करें"],
+      ["A small commitment needs a clear endpoint.", "छोटे समझौते का अंत भी स्पष्ट हो।"],
+      [
+        "A warehouse wants to try barcode scanning on one desk. A free seven-day pilot ends automatically.",
+        "गोदाम एक डेस्क पर बारकोड आज़माना चाहता है। मुफ़्त परीक्षण सात दिन बाद खुद बंद होगा।"
+      ],
+      [
+        "Let's compare errors per hundred orders on one desk against last week. The free pilot stops after seven days. Nothing continues unless you approve a separate quote.",
+        "एक डेस्क पर सौ ऑर्डर की गलतियाँ पिछले हफ़्ते से मिलाएँ। मुफ़्त परीक्षण सात दिन बाद बंद होगा। अलग प्रस्ताव मंज़ूर किए बिना कुछ जारी नहीं होगा।"
+      ],
+      ["What would make the trial worthwhile?", "किस नतीजे से परीक्षण उपयोगी होगा?"],
+      ["I stated the metric and automatic stop.", "मैंने माप और अपने आप रुकने की बात कही।"],
+      ["I addressed the reply in my own words.", "मैंने मिले जवाब पर अपने शब्दों में बात की।"],
+      ["I made the next step clear to the listener.", "मैंने सुनने वाले को अगला कदम साफ़ बताया।"]
+    ],
+    [
+      ["handoff", ""],
+      ["Can we check the signed quantity together?", "हस्ताक्षर वाली संख्या साथ देखें?"],
+      ["The order says ten.", "ऑर्डर में दस हैं।"],
+      ["This opening anchors work to the order.", "ऑर्डर से पुष्टि हुई।"],
+      ["Just invoice two extras.", "दो का और बिल बना दें।"],
+      ["We've paid for ten already.", "दस का भुगतान हो चुका है।"],
+      ["This opening risks double billing.", "दोबारा बिल का खतरा बना।"],
+      [
+        "Only eight can be ready Monday. Offer a priority choice and a dated recovery update.",
+        "सोमवार को आठ ही तैयार होंगे। प्राथमिकता पूछें और अगली खबर का समय दें।"
+      ],
+      ["Read back scope and owner before handoff.", "काम सौंपने से पहले दायरा और ज़िम्मेदार दोहराएँ।"],
+      ["Keep the promise after sale", "बिक्री के बाद वादा निभाएँ"],
+      [
+        "The sale includes the customer's experience after agreement.",
+        "समझौते के बाद ग्राहक का अनुभव भी बिक्री का हिस्सा है।"
+      ],
+      [
+        "A school bought setup for ten computers. The installer expects eight. Correct the handoff before Monday classes.",
+        "स्कूल ने दस कंप्यूटर का सेटअप लिया। इंस्टॉलर आठ समझता है। सोमवार की कक्षा से पहले सुधारें।"
+      ],
+      [
+        "Your order covers ten. Our work sheet says eight in error. I'll correct it today at no extra charge and confirm the installer schedule by four. Which classroom needs to open first?",
+        "ऑर्डर दस का है। हमारी सूची में गलती से आठ हैं। आज बिना अतिरिक्त शुल्क सुधारकर चार बजे तक समय बताऊँगा। कौन सी कक्षा पहले खुलेगी?"
+      ],
+      ["Can we check the signed quantity together?", "हस्ताक्षर वाली संख्या साथ देखें?"],
+      ["I owned the mismatch without charging twice.", "मैंने दोबारा शुल्क लिए बिना गलती मानी।"],
+      ["I addressed the reply in my own words.", "मैंने मिले जवाब पर अपने शब्दों में बात की।"],
+      ["I made the next step clear to the listener.", "मैंने सुनने वाले को अगला कदम साफ़ बताया।"]
+    ]
+  ],
+  "social-influence": [
+    [
+      ["pressure", ""],
+      ["Please send the rollback plan before approval.", "मंज़ूरी से पहले वापसी की योजना भेजें।"],
+      ["Our engineer can send it tomorrow.", "इंजीनियर कल भेज सकता है।"],
+      ["This opening restores the review process.", "समीक्षा फिर संभव हुई।"],
+      ["I'll sign to keep today's deal.", "आज का सौदा रखने के लिए हस्ताक्षर कर दूँगा।"],
+      ["We'll discuss recovery later.", "बहाली की बात बाद में करेंगे।"],
+      ["This opening trades safety for urgency.", "जल्दबाज़ी में सुरक्षा छूटी।"],
+      [
+        "The discount expires tonight. Explain the risk to your boss and propose a review time.",
+        "छूट आज रात खत्म होगी। बॉस को जोखिम और समीक्षा का समय बताएँ।"
+      ],
+      ["Ask for written evidence before acting on praise.", "तारीफ़ सुनकर कदम उठाने से पहले लिखित प्रमाण माँगें।"]
+    ],
+    [
+      ["interest", ""],
+      ["Can I ask about your checklist tomorrow?", "कल आपकी सूची के बारे में पूछूँ?"],
+      ["After lunch works.", "खाने के बाद ठीक है।"],
+      ["This opening respects their time.", "समय का सम्मान हुआ।"],
+      ["Stay back and show me now.", "अभी रुककर दिखा दें।"],
+      ["My bus is leaving.", "मेरी बस जा रही है।"],
+      ["This opening turns interest into a demand.", "दिलचस्पी माँग बन गई।"],
+      [
+        "They prefer not to share their draft. Appreciate the result and let the request go.",
+        "वे मसौदा नहीं देना चाहते। नतीजे की तारीफ़ करें और बात छोड़ दें।"
+      ],
+      ["Ask once and leave room to decline.", "एक बार पूछें और इनकार की जगह दें।"]
+    ],
+    [
+      ["private-choice", ""],
+      ["Let's take optional replies privately.", "इच्छुक लोग अलग से जवाब दें।"],
+      ["Can I decide tomorrow?", "कल तय कर सकता हूँ?"],
+      ["This opening makes delay possible.", "सोचने की मोहलत मिली।"],
+      ["Who here isn't joining?", "यहाँ कौन शामिल नहीं होगा?"],
+      ["Do I have to explain why?", "क्या वजह बतानी पड़ेगी?"],
+      ["This opening exposes dissent publicly.", "असहमति सार्वजनिक हुई।"],
+      [
+        "The host demands a list of refusals. Offer an aggregate count without names.",
+        "मेज़बान मना करने वालों की सूची माँगते हैं। बिना नाम कुल गिनती दें।"
+      ],
+      ["Use private opt-in for a group decision.", "समूह में निजी तौर पर सहमति लें।"]
+    ],
+    [
+      ["attention", ""],
+      ["Thank you. Can we stick to the tender channel?", "धन्यवाद। निविदा के तय माध्यम पर रहें?"],
+      ["I'll send our bid there.", "वहीं प्रस्ताव भेजूँगा।"],
+      ["This opening keeps equal criteria.", "समान नियम रहे।"],
+      ["I'll give your bid special attention.", "आपके प्रस्ताव पर खास ध्यान दूँगा।"],
+      ["Can we see the other bids?", "बाकी प्रस्ताव दिखाएँगे?"],
+      ["This opening implies special access.", "खास सुविधा का संकेत गया।"],
+      [
+        "The gift has already arrived. Explain how you will document it and seek guidance.",
+        "तोहफ़ा पहुँच गया। इसे दर्ज करके सलाह कैसे लेंगे?"
+      ],
+      ["Use the same review process for a familiar vendor.", "परिचित विक्रेता के लिए भी वही प्रक्रिया रखें।"],
+      ["Separate attention from obligation", "ध्यान और बाध्यता अलग रखें"],
+      ["Personal attention can make a request feel harder to refuse.", "खास ध्यान मिलने पर इनकार करना कठिन लग सकता है।"],
+      [
+        "A vendor remembers your birthday and offers a gift before tender scoring. Keep the review fair.",
+        "विक्रेता जन्मदिन याद रखता है और मूल्यांकन से पहले तोहफ़ा देता है। निष्पक्ष रहें।"
+      ],
+      [
+        "Thank you for remembering. I can't accept a gift during evaluation. Please submit your offer through procurement. Every bid will use the same published criteria.",
+        "याद रखने के लिए धन्यवाद। मूल्यांकन के दौरान तोहफ़ा नहीं ले सकता। खरीद विभाग से प्रस्ताव भेजें। सबके लिए वही प्रकाशित मानदंड रहेंगे।"
+      ],
+      ["Thank you. Can we stick to the tender channel?", "धन्यवाद। निविदा के तय माध्यम पर रहें?"],
+      ["I declined the gift and named the official channel.", "मैंने तोहफ़ा ठुकराकर सही माध्यम बताया।"],
+      ["I addressed the reply in my own words.", "मैंने मिले जवाब पर अपने शब्दों में बात की।"],
+      ["I made the next step clear to the listener.", "मैंने सुनने वाले को अगला कदम साफ़ बताया।"]
+    ],
+    [
+      ["mystery", ""],
+      ["Can you demonstrate with fictional records?", "काल्पनिक रिकॉर्ड से दिखाएँगे?"],
+      ["We can use a sample sheet.", "नमूना सूची चलेगी।"],
+      ["This opening tests the claim safely.", "दावा सुरक्षित ढंग से जाँचा।"],
+      ["I'll send a few real rows.", "कुछ असली पंक्तियाँ भेजता हूँ।"],
+      ["Include phone numbers too.", "फ़ोन नंबर भी दें।"],
+      ["This opening invites further disclosure.", "और जानकारी माँगी गई।"],
+      [
+        "They refuse sample data. End the request and ask for public documentation.",
+        "नमूना अस्वीकार हुआ। अनुरोध रोकें और सार्वजनिक दस्तावेज़ माँगें।"
+      ],
+      ["Ask for a safe demonstration before sharing anything.", "जानकारी देने से पहले सुरक्षित डेमो माँगें।"],
+      ["Question a tempting teaser", "लुभावने संकेत पर सवाल करें"],
+      ["Withheld details can draw attention by inviting imagination.", "अधूरी जानकारी कल्पना जगाकर ध्यान खींचती है।"],
+      [
+        "A webinar promises a secret cost saving after you upload client records. Protect the data.",
+        "वेबिनार ग्राहक रिकॉर्ड देने पर खर्च घटाने का राज़ बताएगा। डेटा सुरक्षित रखें।"
+      ],
+      [
+        "Client records are private. Please show how the saving is calculated on fictional orders, including fees. We can review the calculation without sending customer data.",
+        "ग्राहक रिकॉर्ड निजी हैं। काल्पनिक ऑर्डर पर शुल्क समेत बचत का हिसाब दिखाएँ। हम ग्राहक का डेटा भेजे बिना हिसाब जाँच सकते हैं।"
+      ],
+      ["Can you demonstrate with fictional records?", "काल्पनिक रिकॉर्ड से दिखाएँगे?"],
+      ["I kept real records out of the demonstration.", "मैंने असली रिकॉर्ड डेमो से बाहर रखे।"],
+      ["I addressed the reply in my own words.", "मैंने मिले जवाब पर अपने शब्दों में बात की।"],
+      ["I made the next step clear to the listener.", "मैंने सुनने वाले को अगला कदम साफ़ बताया।"]
+    ],
+    [
+      ["prestige", ""],
+      ["Do you have a four-user example?", "चार लोगों का उदाहरण है?"],
+      ["Our smallest reference has fifty users.", "सबसे छोटा उदाहरण पचास लोगों का है।"],
+      ["This opening reveals a scale mismatch.", "आकार का अंतर दिखा।"],
+      ["If a bank uses it we should too.", "बैंक लेता है तो हम भी लें।"],
+      ["Our minimum is fifty licences.", "कम से कम पचास लाइसेंस हैं।"],
+      ["This opening confuses reputation with fit.", "प्रतिष्ठा को उपयोगिता माना।"],
+      [
+        "A small shop endorses it but receives commission. Ask for independent evidence and pricing.",
+        "छोटी दुकान सिफ़ारिश पर कमीशन लेती है। स्वतंत्र प्रमाण और कीमत माँगें।"
+      ],
+      ["Compare a reference with your own team size.", "उदाहरण की टीम का आकार अपनी टीम से मिलाएँ।"],
+      ["Check the famous name", "बड़े नाम की जाँच करें"],
+      ["Prestige can colour the way we judge an unrelated claim.", "प्रतिष्ठा किसी अलग दावे पर भी हमारी राय बदल सकती है।"],
+      [
+        "A consultant cites a major bank to sell helpdesk software to your four-person shop. Check relevance.",
+        "सलाहकार बड़े बैंक का हवाला देकर चार लोगों की दुकान को सॉफ़्टवेयर बेचता है। उपयोगिता जाँचें।"
+      ],
+      [
+        "The bank has a different workload. We have four agents and twenty tickets a day. Can you price four seats and show how one agent handles a return?",
+        "बैंक का काम अलग है। हमारे चार कर्मचारी और रोज़ बीस टिकट हैं। चार की कीमत और एक कर्मचारी रिटर्न कैसे सँभालेगा, दिखाएँगे?"
+      ],
+      ["Do you have a four-user example?", "चार लोगों का उदाहरण है?"],
+      ["I named our scale and asked for comparable proof.", "मैंने अपना आकार और मिलता-जुलता प्रमाण माँगा।"],
+      ["I addressed the reply in my own words.", "मैंने मिले जवाब पर अपने शब्दों में बात की।"],
+      ["I made the next step clear to the listener.", "मैंने सुनने वाले को अगला कदम साफ़ बताया।"]
+    ],
+    [
+      ["scarcity", ""],
+      ["Can you confirm the deadline and refund terms?", "समय सीमा और पैसे वापसी के नियम बताएँगे?"],
+      ["It's non-refundable from today.", "आज से पैसा वापस नहीं मिलेगा।"],
+      ["This opening surfaces a financial risk.", "आर्थिक जोखिम दिखा।"],
+      ["Reserve it on my personal card.", "मेरे निजी कार्ड से बुक कर दें।"],
+      ["The charge is immediate.", "अभी भुगतान कटेगा।"],
+      ["This opening creates an immediate charge.", "तुरंत खर्च बना।"],
+      [
+        "Approval will arrive tomorrow. Decline today's seat and ask for the next date.",
+        "मंज़ूरी कल मिलेगी। आज की सीट छोड़कर अगली तारीख पूछें।"
+      ],
+      ["Check reversibility before accepting a deadline.", "जल्दी फ़ैसले से पहले वापसी का नियम जाँचें।"],
+      ["Handle a disappearing offer", "खत्म होते प्रस्ताव को परखें"],
+      ["Apparent scarcity can increase desire before we assess fit.", "कमी दिखने से उपयोगिता जाँचे बिना चाह बढ़ सकती है।"],
+      [
+        "A trainer offers the last workshop seat. The cancellation policy is missing. Your budget needs approval.",
+        "प्रशिक्षक आखिरी सीट दे रहा है। रद्द करने के नियम गायब हैं। बजट की मंज़ूरी बाकी है।"
+      ],
+      [
+        "I understand there's one seat left. I need approval for a non-refundable booking. Please release it if necessary and send the next available date.",
+        "एक सीट बची है, समझ गया। बिना वापसी वाली बुकिंग के लिए मंज़ूरी चाहिए। ज़रूरत हो तो सीट छोड़ दें और अगली तारीख भेजें।"
+      ],
+      ["Can you confirm the deadline and refund terms?", "समय सीमा और पैसे वापसी के नियम बताएँगे?"],
+      ["I accepted losing the seat rather than bypassing approval.", "मैंने मंज़ूरी छोड़ने के बजाय सीट छोड़ना स्वीकारा।"],
+      ["I addressed the reply in my own words.", "मैंने मिले जवाब पर अपने शब्दों में बात की।"],
+      ["I made the next step clear to the listener.", "मैंने सुनने वाले को अगला कदम साफ़ बताया।"]
+    ],
+    [
+      ["familiarity", ""],
+      ["Could you use the official request form?", "आधिकारिक फ़ॉर्म से अनुरोध करेंगे?"],
+      ["I don't have staff access.", "मेरे पास स्टाफ़ का प्रवेश नहीं है।"],
+      ["This opening reveals missing access.", "अनुमति की कमी दिखी।"],
+      ["Which batch were you in?", "आप किस बैच से थे?"],
+      ["Your batch. Send it here.", "आपके ही बैच से। यहीं भेजें।"],
+      ["This opening uses familiarity as verification.", "अपनापन ही पहचान मान लिया।"],
+      [
+        "A known colleague vouches for them but lacks approval authority. Explain the next step.",
+        "परिचित साथी ने पुष्टि की पर मंज़ूरी का अधिकार नहीं है। अगला कदम बताएँ।"
+      ],
+      ["Verify access independently of personal connections.", "निजी पहचान से अलग अनुमति जाँचें।"],
+      ["Test instant rapport", "तुरंत बने अपनापन को परखें"],
+      ["A sense of similarity can speed up trust.", "समानता का एहसास जल्दी भरोसा जगा सकता है।"],
+      [
+        "A caller mentions your college and asks for an internal roster. Verify their role safely.",
+        "फ़ोन करने वाला आपके कॉलेज का नाम लेकर अंदर की ड्यूटी सूची माँगता है। पहचान जाँचें।"
+      ],
+      [
+        "Nice to meet another graduate. Shift details are restricted. Please contact the staffing desk through the directory so they can check permissions before sharing anything.",
+        "अपने कॉलेज के किसी व्यक्ति से मिलकर अच्छा लगा। शिफ्ट की जानकारी सीमित है। सूची में दिए कर्मचारी विभाग से संपर्क करें ताकि पहले अनुमति जाँची जाए।"
+      ],
+      ["Could you use the official request form?", "आधिकारिक फ़ॉर्म से अनुरोध करेंगे?"],
+      ["I acknowledged the connection without disclosing the roster.", "मैंने संबंध माना पर सूची नहीं दी।"],
+      ["I addressed the reply in my own words.", "मैंने मिले जवाब पर अपने शब्दों में बात की।"],
+      ["I made the next step clear to the listener.", "मैंने सुनने वाले को अगला कदम साफ़ बताया।"]
+    ],
+    [
+      ["spotlight", ""],
+      ["Would you prefer credit by name or no story at all?", "नाम से श्रेय चाहेंगे या कहानी छोड़ दें?"],
+      ["Please keep me off stage.", "मुझे मंच से दूर रखें।"],
+      ["This opening allows a boundary.", "सीमा तय हो सकी।"],
+      ["Everyone will love seeing your photo.", "सब आपकी तस्वीर पसंद करेंगे।"],
+      ["I didn't agree to a photo.", "मैंने तस्वीर की हाँ नहीं की।"],
+      ["This opening assumes photo consent.", "तस्वीर की अनुमति मान ली।"],
+      [
+        "They allow a name in internal notes only. Explain what will appear in the public talk.",
+        "नाम सिर्फ़ आंतरिक नोट में मंज़ूर है। सार्वजनिक भाषण में क्या रहेगा?"
+      ],
+      ["Ask separately about naming, photos and audience.", "नाम, तस्वीर और दर्शकों की अनुमति अलग पूछें।"],
+      ["Share a story with permission", "अनुमति लेकर कहानी सुनाएँ"],
+      [
+        "A compelling story can focus attention so strongly that personal boundaries fade from view.",
+        "रोचक कहानी में ध्यान ऐसा बँध सकता है कि निजी सीमाएँ छूट जाएँ।"
+      ],
+      [
+        "A junior solved a billing failure. You want to tell the story on stage. Ask privately before naming them.",
+        "जूनियर ने बिलिंग ठीक की। मंच पर कहानी सुनाने से पहले अलग से नाम लेने की अनुमति माँगें।"
+      ],
+      [
+        "Your fix helped the team. I'd like to describe the method at our event. May I use your name? Photos would need separate permission. We can skip the story entirely.",
+        "आपके हल से टीम को मदद मिली। कार्यक्रम में तरीका बताना चाहता हूँ। नाम ले सकता हूँ? तस्वीर के लिए अलग अनुमति लूँगा। कहानी छोड़ भी सकते हैं।"
+      ],
+      ["Would you prefer credit by name or no story at all?", "नाम से श्रेय चाहेंगे या कहानी छोड़ दें?"],
+      ["I gave a genuine option to decline publicity.", "मैंने प्रचार से मना करने का असली विकल्प दिया।"],
+      ["I addressed the reply in my own words.", "मैंने मिले जवाब पर अपने शब्दों में बात की।"],
+      ["I made the next step clear to the listener.", "मैंने सुनने वाले को अगला कदम साफ़ बताया।"]
+    ],
+    [
+      ["exit", ""],
+      ["Thank you. I won't be enrolling.", "धन्यवाद। मैं दाखिला नहीं लूँगा।"],
+      ["Would instalments change that?", "किस्त से फ़ैसला बदलेगा?"],
+      ["This opening states a decision.", "फ़ैसला साफ़ हुआ।"],
+      ["Maybe I'll buy if you insist.", "आप ज़ोर देंगे तो शायद खरीद लूँ।"],
+      ["Let's open the payment page.", "भुगतान पेज खोलें।"],
+      ["This opening invites another push.", "और दबाव का मौका मिला।"],
+      [
+        "They ask for three friends' numbers instead. Protect their privacy and end the call.",
+        "अब तीन दोस्तों के नंबर माँगते हैं। गोपनीयता बचाकर कॉल खत्म करें।"
+      ],
+      ["Practise a warm refusal without a false future promise.", "झूठा वादा किए बिना विनम्र इनकार करें।"],
+      ["End a persuasive conversation", "दबाव वाली बातचीत समाप्त करें"],
+      [
+        "Sustained attention can make leaving a conversation feel socially costly.",
+        "लगातार ध्यान मिलने पर बातचीत छोड़ना असहज लग सकता है।"
+      ],
+      [
+        "A mentor has given free advice and now pushes a paid course you cannot afford. Close warmly.",
+        "मार्गदर्शक ने मुफ़्त सलाह दी और अब महँगा कोर्स लेने का दबाव है। विनम्रता से बात समाप्त करें।"
+      ],
+      [
+        "Your interview advice helped me prepare. I'm declining the course, including instalments. Please leave me off the follow-up list. Thanks for your time today.",
+        "आपकी सलाह से इंटरव्यू की तैयारी हुई। किस्त पर भी कोर्स नहीं लूँगा। आगे फ़ोन की सूची से मेरा नाम हटा दें। समय देने के लिए धन्यवाद।"
+      ],
+      ["Thank you. I won't be enrolling.", "धन्यवाद। मैं दाखिला नहीं लूँगा।"],
+      ["I thanked them and closed the decision clearly.", "मैंने धन्यवाद दिया और साफ़ फ़ैसला सुनाया।"],
+      ["I addressed the reply in my own words.", "मैंने मिले जवाब पर अपने शब्दों में बात की।"],
+      ["I made the next step clear to the listener.", "मैंने सुनने वाले को अगला कदम साफ़ बताया।"]
+    ]
+  ]
+}

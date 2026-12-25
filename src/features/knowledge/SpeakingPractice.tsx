@@ -74,6 +74,26 @@ export function SpeakingPractice({ drill, onFinish }: { drill: SpeakingDrill; on
             </Button>
           ))}
         </div>
+        {drill.book && (
+          <>
+            <aside className="border-l-2 border-accent bg-bg p-3">
+              <h3 className="font-semibold">{hi ? 'किताब का विचार' : 'Book idea'}</h3>
+              <p>{drill.book.idea[language]}</p>
+              <a
+                href={drill.book.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-2 block text-sm text-accent-text underline"
+                lang="en"
+              >
+                {drill.book.author} · <cite>{drill.book.title}</cite> · {hi ? 'स्रोत' : 'Source'}
+              </a>
+            </aside>
+            <h3 className="border-t border-line pt-3 font-semibold">
+              {hi ? 'ASCEND का मौलिक अभ्यास' : 'ASCEND original practice'}
+            </h3>
+          </>
+        )}
         <p>{script.prompt}</p>
         <p className="font-medium text-accent-text">{script.outline}</p>
         {phase === 'ready' && (

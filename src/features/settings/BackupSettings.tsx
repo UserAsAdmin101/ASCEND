@@ -212,8 +212,8 @@ export function BackupSettings() {
       <Card>
         <CardHeader title="Create a backup" />
         <p className="mb-4 text-muted">
-          Saves all your data as one JSON file, including items in Trash. Your data is stored only on this device, so
-          keep copies somewhere else too.
+          Saves your records as JSON, including Trash. Reading Library files, notes, bookmarks and positions stay
+          separate from backup and restore. Your data is stored only on this device, so keep copies somewhere else too.
           {lastBackupAt
             ? ` Last backup: ${new Date(lastBackupAt).toLocaleString()}.`
             : ' You have not made a backup yet.'}
@@ -301,8 +301,8 @@ export function BackupSettings() {
       <Card>
         <CardHeader title="Restore from a backup" />
         <p className="mb-4 text-muted">
-          Restoring replaces everything currently in ASCEND. You see a preview first, and your current data is
-          downloaded before anything changes.
+          Restoring replaces app records except the separate Reading Library. You see a preview first, and your current
+          data is downloaded before anything changes.
         </p>
         <input
           ref={fileRef}
@@ -417,8 +417,8 @@ export function BackupSettings() {
               onCancel={() => setConfirmOpen(false)}
               onConfirm={confirmRestore}
             >
-              Everything in ASCEND is replaced by this backup. Your current data is downloaded first, encrypted with the
-              password you entered.
+              The Reading Library stays intact. Other records are replaced. Your current data is downloaded first,
+              encrypted with the password you entered.
             </ConfirmDialog>
           </div>
         ) : null}

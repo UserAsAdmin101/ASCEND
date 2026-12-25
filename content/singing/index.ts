@@ -1,10 +1,11 @@
+import { withStudy } from '../studies'
 import { workshops } from './workshops'
 import type { Subject } from '../../src/content/types'
 import { lessons as firstSong } from './first-song/lessons'
 import { lessons as riyaazInLaya } from './riyaaz-in-laya/lessons'
 import { lessons as samLab } from './sam-lab/lessons'
 
-export const singing: Subject = {
+const original: Subject = {
   id: 'singing',
   title: 'Hindustani Singing',
   summary: 'Develop Sa, voice control, falsetto and vibrato, then explore Teentaal, gamak and taan.',
@@ -36,4 +37,9 @@ export const singing: Subject = {
     },
     ...workshops,
   ],
+}
+
+export const singing: Subject = {
+  ...original,
+  courses: original.courses.map((course) => withStudy(original.id, course)),
 }

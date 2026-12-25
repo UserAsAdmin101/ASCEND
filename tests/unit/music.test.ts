@@ -19,11 +19,11 @@ it('covers every current lesson and keeps the guitar in standard tuning', async 
   expect([0, 4, 8, 12, 16].map((i) => clickPitch(i, 16))).toEqual([84, 76, 55, 76, 84])
 })
 
-it('preserves all 40 lesson identities and distinguishes the F voicings', async () => {
+it('preserves all 52 lesson identities and distinguishes the F voicings', async () => {
   const subjects = await Promise.all(['guitar', 'singing'].map(loadSubject))
   const slugs = subjects.flatMap((s) => s!.courses.flatMap((c) => c.lessons.map((l) => l.id.split('/')[2])))
-  expect(new Set(slugs).size).toBe(40)
-  expect(slugs).toHaveLength(40)
+  expect(new Set(slugs).size).toBe(52)
+  expect(slugs).toHaveLength(52)
   expect(
     demonstration('full-f', 60)
       .notes.slice(0, 6)
