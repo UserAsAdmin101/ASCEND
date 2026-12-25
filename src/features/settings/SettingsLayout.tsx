@@ -1,3 +1,5 @@
+import { BetaFeedback } from './BetaFeedback'
+import { Tour } from '../onboarding/Tour'
 import { NavLink, Outlet } from 'react-router'
 import { PageHead } from '../../components/ui/PageHead'
 
@@ -15,6 +17,10 @@ export function SettingsLayout() {
   return (
     <div>
       <PageHead index="VIII" kicker="System" title="Settings" meta="Everything stays on this device" />
+      <Tour replay />
+      <div className="mb-4 max-w-3xl">
+        <BetaFeedback />
+      </div>
       <div className="grid gap-8 border-t border-line pt-6 lg:grid-cols-[200px_1fr]">
         <nav aria-label="Settings" className="flex flex-row flex-wrap gap-1 lg:flex-col">
           {LINKS.map((l) => (

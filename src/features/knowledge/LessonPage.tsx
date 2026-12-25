@@ -17,7 +17,8 @@ import { useSubject } from '../../hooks/useSubject'
 import { todayIn } from '../../lib/dates'
 import { trash } from '../../lib/trash'
 import { isCorrect } from '../../services/calculations/learning'
-import { finishLesson, viewLesson } from '../../services/learning'
+import type { SpeakingAttempt } from '../../database/schema'
+import { recordSpeakingAttempt, finishLesson, viewLesson } from '../../services/learning'
 import { ExercisePreview } from './ExercisePreview'
 import { toast } from '../../stores/toasts'
 
@@ -71,8 +72,11 @@ function LessonView({ subject, courseId, lesson }: { subject: Subject; courseId:
     setFirstTry((prev) => ({ ...prev, [check.id]: correct }))
   }
 
-  async function onFinish() {
-    const result = await finishLesson(db, lesson, firstTry, today)
+  async function onFinish(attempt?: SpeakingAttempt) {
+    const result = await db.transaction('rw', [db.lessonProgress, db.reviewCards], async () => {
+      if (attempt) await recordSpeakingAttempt(db, lesson.id, attempt)
+      return finishLesson(db, lesson, firstTry, today)
+    })
     setFinished(true)
     toast(
       lesson.speaking
@@ -116,7 +120,12 @@ function LessonView({ subject, courseId, lesson }: { subject: Subject; courseId:
       ) : lesson.id === discoveryId && lesson.speaking ? (
         <DiscoveryPractice drill={lesson.speaking} today={today} />
       ) : lesson.speaking ? (
-        <SpeakingPractice drill={lesson.speaking} onFinish={onFinish} />
+        <SpeakingPractice
+          attempts={progress?.speakingAttempts ?? []}
+          onRetry={(attempt) => recordSpeakingAttempt(db, lesson.id, attempt)}
+          drill={lesson.speaking}
+          onFinish={onFinish}
+        />
       ) : (
         <MusicLessonContent
           lesson={lesson}

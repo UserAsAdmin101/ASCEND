@@ -98,6 +98,16 @@ export function createRepos(database: AscendDB) {
         const rows = await database.missions.where('scheduledDate').equals(date).toArray()
         return rows.filter((m) => m.deletedAt === null)
       },
+      async workoutsBetween(start: string, end: string): Promise<Mission[]> {
+        return database.missions
+          .where('scheduledDate')
+          .between(start, end, true, true)
+          .filter(
+            (mission) =>
+              mission.deletedAt === null && mission.status === 'completed' && Boolean(mission.workoutTags?.length),
+          )
+          .toArray()
+      },
       async openBefore(date: string): Promise<Mission[]> {
         return database.missions
           .where('scheduledDate')

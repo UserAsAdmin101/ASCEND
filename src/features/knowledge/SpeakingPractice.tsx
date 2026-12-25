@@ -1,9 +1,21 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Button } from '../../components/ui/Button'
 import { Card } from '../../components/ui/Card'
 import type { SpeakingDrill } from '../../content'
 
-export function SpeakingPractice({ drill, onFinish }: { drill: SpeakingDrill; onFinish: () => Promise<void> }) {
+import type { SpeakingAttempt } from '../../database/schema'
+export function SpeakingPractice({
+  drill,
+  attempts,
+  onRetry,
+  onFinish,
+}: {
+  drill: SpeakingDrill
+  attempts: SpeakingAttempt[]
+  onRetry: (attempt: SpeakingAttempt) => Promise<void>
+  onFinish: (attempt: SpeakingAttempt) => Promise<void>
+}) {
+  const saving = useRef(false)
   const [language, setLanguage] = useState<'en' | 'hi'>('en')
   const [phase, setPhase] = useState<'ready' | 'running' | 'paused' | 'review' | 'saved'>('ready')
   const [start, setStart] = useState(0)
@@ -41,15 +53,44 @@ export function SpeakingPractice({ drill, onFinish }: { drill: SpeakingDrill; on
     }
     setPhase('running')
   }
-  async function save() {
+  const history = attempts.filter((a) => a.language === language)
+  const latest = history.at(-1)
+  const previous = history.at(-2)
+  const missed = latest && script.checks.find((_, i) => !latest.checked.includes(i))
+  async function save(next: 'retry' | 'finish' | 'en' | 'hi') {
+    if (saving.current || next === language) return
+    saving.current = true
+    setFailed(false)
     setPending(true)
     try {
-      await onFinish()
-      setPhase('saved')
+      if (phase === 'review') {
+        const attempt: SpeakingAttempt = {
+          at: new Date().toISOString(),
+          language,
+          seconds,
+          target: drill.seconds,
+          checked,
+          total: script.checks.length,
+        }
+        if (next === 'finish') {
+          await onFinish(attempt)
+          setPhase('saved')
+          return
+        }
+        await onRetry(attempt)
+      }
+      if (next === 'retry') begin()
+      if (next === 'en' || next === 'hi') {
+        setLanguage(next)
+        setPhase('ready')
+        setElapsed(0)
+        setChecked([])
+      }
     } catch {
       setFailed(true)
     } finally {
       setPending(false)
+      saving.current = false
     }
   }
   return (
@@ -63,17 +104,52 @@ export function SpeakingPractice({ drill, onFinish }: { drill: SpeakingDrill; on
               aria-pressed={language === code}
               disabled={running || phase === 'paused' || pending}
               variant={language === code ? 'primary' : 'secondary'}
-              onClick={() => {
-                setLanguage(code)
-                setPhase('ready')
-                setElapsed(0)
-                setChecked([])
-              }}
+              onClick={() => void save(code)}
             >
               {code === 'hi' ? 'हिन्दी' : 'English'}
             </Button>
           ))}
         </div>
+        {!running && phase !== 'paused' && latest && (
+          <section className="space-y-1 border-t border-line pt-3" aria-live="polite">
+            <h3 className="font-medium text-accent-text">
+              {hi ? 'प्रयास' : 'Attempts'} · {history.length} · {history.reduce((sum, a) => sum + a.seconds, 0)}{' '}
+              {hi ? 'सेकंड कुल' : 'seconds total'}
+            </h3>
+            <p>
+              {hi ? 'स्वयं जाँच' : 'Self-review'} ·{' '}
+              {previous && (
+                <>
+                  {previous.checked.length}/{previous.total} →{' '}
+                </>
+              )}
+              {latest.checked.length}/{latest.total}
+            </p>
+            {missed && (
+              <p>
+                {hi ? 'अगली बार ध्यान दें' : 'Next focus'} · {missed}
+              </p>
+            )}
+            <details>
+              <summary className="cursor-pointer underline">{hi ? 'पिछले प्रयास' : 'Practice history'}</summary>
+              <ol className="max-h-48 overflow-auto text-muted">
+                {history
+                  .slice()
+                  .reverse()
+                  .map((a, i) => (
+                    <li key={history.length - i}>
+                      {new Date(a.at).toLocaleString(hi ? 'hi-IN' : 'en-IN', {
+                        dateStyle: 'short',
+                        timeStyle: 'short',
+                      })}{' '}
+                      · {a.seconds}/{a.target} {hi ? 'सेकंड' : 'sec'} · {a.checked.length}/{a.total}{' '}
+                      {hi ? 'बिंदु' : 'checks'}
+                    </li>
+                  ))}
+              </ol>
+            </details>
+          </section>
+        )}
         {drill.book && (
           <>
             <aside className="border-l-2 border-accent bg-bg p-3">
@@ -157,15 +233,15 @@ export function SpeakingPractice({ drill, onFinish }: { drill: SpeakingDrill; on
             </p>
             <p className="text-muted">
               {hi
-                ? 'सिर्फ़ पाठ पूरा होने की जानकारी इस डिवाइस पर सहेजी जाती है।'
-                : 'Only lesson completion is saved on this device.'}
+                ? 'दोबारा कोशिश करने, भाषा बदलने या पाठ पूरा करने पर समय और स्वयं जाँच इस डिवाइस पर सहेजे जाते हैं।'
+                : 'Retry, switch languages or finish to save your time and self-review on this device.'}
             </p>
             <div className="flex flex-wrap gap-2">
-              <Button disabled={pending} onClick={begin}>
+              <Button disabled={pending} onClick={() => void save('retry')}>
                 {hi ? 'फिर कोशिश करें' : 'Retry'}
               </Button>
               {phase === 'review' ? (
-                <Button variant="primary" disabled={pending} onClick={() => void save()}>
+                <Button variant="primary" disabled={pending} onClick={() => void save('finish')}>
                   {hi ? 'पाठ पूरा करें' : 'Finish lesson'}
                 </Button>
               ) : (

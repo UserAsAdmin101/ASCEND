@@ -5,7 +5,7 @@ import { AscendDB } from '../../src/database/db'
 import { SCHEMA_VERSION } from '../../src/database/migrations'
 import { createRepos, type Repos } from '../../src/database/repositories'
 import { createBackup, restoreBackup, validateBackup } from '../../src/services/backup/backup'
-import { finishLesson, rateCard, resolveDueCards, viewLesson } from '../../src/services/learning'
+import { recordSpeakingAttempt, finishLesson, rateCard, resolveDueCards, viewLesson } from '../../src/services/learning'
 import { searchAll } from '../../src/services/search'
 
 let n = 0
@@ -204,4 +204,31 @@ describe('schema 5 migration and backup', () => {
     const course = courses.find((hit) => hit.kind === 'Course')
     expect(course).toMatchObject({ label: 'Open chords', to: '/knowledge/learn/guitar' })
   })
+})
+
+it('keeps successive speaking reviews across completion and reopening', async () => {
+  const id = 'speaking/test/update'
+  const attempt = {
+    at: new Date().toISOString(),
+    language: 'en' as const,
+    seconds: 24,
+    target: 45,
+    checked: [0],
+    total: 4,
+  }
+  await recordSpeakingAttempt(db, id, attempt)
+  expect((await viewLesson(db, id)).status).toBe('in_progress')
+  await finishLesson(db, { id, checks: [] }, {}, '2026-12-25')
+  const retry = { ...attempt, seconds: 40, checked: [0, 2] }
+  await recordSpeakingAttempt(db, id, retry)
+  db.close()
+  await db.open()
+  expect(await viewLesson(db, id)).toMatchObject({ status: 'done', speakingAttempts: [attempt, retry] })
+  const backup = await createBackup(db)
+  const validated = await validateBackup(backup, db)
+  expect(validated.ok).toBe(true)
+  if (!validated.ok) throw new Error('Speaking backup failed validation')
+  await db.lessonProgress.clear()
+  await restoreBackup(db, validated.backup)
+  expect(await viewLesson(db, id)).toMatchObject({ status: 'done', speakingAttempts: [attempt, retry] })
 })

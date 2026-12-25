@@ -72,7 +72,8 @@ export function AppShell() {
       } else if (e.key === '?') {
         e.preventDefault()
         openShortcuts()
-      } else if (/^[1-8]$/.test(e.key)) navigate(NAV_ITEMS[Number(e.key) - 1]!.to)
+      } else if (/^[1-8]$/.test(e.key))
+        navigate(NAV_ITEMS.filter((item) => item.to !== '/training')[Number(e.key) - 1]!.to)
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)

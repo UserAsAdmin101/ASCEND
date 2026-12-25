@@ -1,3 +1,4 @@
+import { Tour } from '../onboarding/Tour'
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import { Button, inputClass } from '../../components/ui/Button'
@@ -105,6 +106,7 @@ export function SetupPage() {
         title="Set up ASCEND"
         meta="Optional. Skip any step and change it later in Settings → Profile."
       />
+      {step === 0 && <Tour />}
       <Card className="max-w-2xl">
         <CardHeader
           title={`Step ${step + 1} of ${STEPS.length}: ${STEPS[step]}`}

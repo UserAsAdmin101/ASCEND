@@ -1,3 +1,4 @@
+import type { WorkoutTag } from '../lib/workoutTags'
 export interface BaseRecord {
   id: string
   createdAt: string
@@ -119,6 +120,7 @@ export interface Mission extends BaseRecord {
   xpSourceId?: string
   /** Full bundled lesson ID for an opt-in course practice mission. */
   courseLessonId?: string
+  workoutTags?: WorkoutTag[]
   scheduledDate: string
   status: MissionStatus
   priority: Priority
@@ -320,7 +322,17 @@ export interface JournalEntry extends BaseRecord {
 /* ---------- Learning (schema 5). Lesson content is code; only progress and review cards are stored. ---------- */
 export type LessonProgressStatus = 'in_progress' | 'done'
 /** One row per lesson opened. The record `id` is the lesson id, so a duplicate row is impossible. */
+export interface SpeakingAttempt {
+  at: string
+  language: 'en' | 'hi'
+  seconds: number
+  target: number
+  checked: number[]
+  total: number
+}
+
 export interface LessonProgress extends BaseRecord {
+  speakingAttempts?: SpeakingAttempt[]
   status: LessonProgressStatus
   firstViewedAt: string
   completedAt: string | null

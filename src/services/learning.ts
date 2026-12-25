@@ -1,7 +1,7 @@
 import { checkIn, lessonIn, loadSubject, subjectIdOfLesson, type Check, type Lesson } from '../content'
 import type { AscendDB } from '../database/db'
 import { restoreChecked } from '../database/integrity'
-import type { LessonProgress, ReviewCard, ReviewResult } from '../database/schema'
+import type { SpeakingAttempt, LessonProgress, ReviewCard, ReviewResult } from '../database/schema'
 import { newId } from '../lib/ids'
 import { dueCards, dueForStep, initialStep, nextSchedule } from './calculations/learning'
 
@@ -179,4 +179,23 @@ export async function resolveDueCards(database: AscendDB, today: string): Promis
     })
   }
   return items
+}
+
+export function recordSpeakingAttempt(database: AscendDB, lessonId: string, attempt: SpeakingAttempt) {
+  return database.transaction('rw', database.lessonProgress, async () => {
+    const row = await database.lessonProgress.get(lessonId)
+    if (row?.deletedAt != null) throw new Error('Lesson was reset')
+    await database.lessonProgress.put({
+      ...(row ?? {
+        id: lessonId,
+        status: 'in_progress' as const,
+        firstViewedAt: attempt.at,
+        completedAt: null,
+        createdAt: attempt.at,
+        deletedAt: null,
+      }),
+      updatedAt: iso(),
+      speakingAttempts: [...(row?.speakingAttempts ?? []), attempt],
+    })
+  })
 }

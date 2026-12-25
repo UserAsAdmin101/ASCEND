@@ -1,3 +1,4 @@
+import { normalizeWorkoutTags, suggestWorkoutTags, type WorkoutTag } from '../lib/workoutTags'
 import type { AscendDB } from '../database/db'
 import { db as defaultDb } from '../database/db'
 import { createRepos } from '../database/repositories'
@@ -18,6 +19,7 @@ export async function logCompletedActivity(
     categoryId?: string | null
     strategicGoalId?: string | null
     timezone: string
+    workoutTags?: WorkoutTag[]
   },
   database: AscendDB = defaultDb,
   now = new Date(),
@@ -50,6 +52,7 @@ export async function logCompletedActivity(
         priority: 'medium',
         estimateMin: null,
         actualMin: input.minutes,
+        workoutTags: normalizeWorkoutTags(input.workoutTags ?? suggestWorkoutTags(title)),
         completionNotes: '',
         completedAt: now.toISOString(),
       })

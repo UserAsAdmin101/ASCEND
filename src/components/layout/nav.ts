@@ -2,6 +2,7 @@ import {
   BarChart3,
   BookOpen,
   Briefcase,
+  Dumbbell,
   LayoutDashboard,
   ListChecks,
   NotebookPen,
@@ -27,5 +28,6 @@ export const NAV_ITEMS: NavItem[] = [
   { label: 'Finance', to: '/finance', icon: Wallet, release: 'V0.5', index: 'V', kicker: 'Ledger' },
   { label: 'Analytics', to: '/analytics', icon: BarChart3, release: 'V0.6', index: 'VI', kicker: 'Record' },
   { label: 'Journal', to: '/journal', icon: NotebookPen, release: 'V0.6', index: 'VII', kicker: 'Notes' },
+  { label: 'Training', to: '/training', icon: Dumbbell, release: 'LOCAL', index: 'IX', kicker: 'Training log' },
   { label: 'Settings', to: '/settings', icon: Settings, release: 'V0.1', index: 'VIII', kicker: 'System' },
 ]

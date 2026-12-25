@@ -131,3 +131,7 @@ export const SettingsAbout = lazy(() =>
 export const SettingsUpdates = lazy(() =>
   import('../features/settings/UpdatesSettings').then((m) => ({ default: m.UpdatesSettings })),
 )
+
+export const TrainingPage = lazy(() =>
+  import('../features/training/TrainingPage').then((m) => ({ default: m.TrainingPage })),
+)

@@ -1,0 +1,5 @@
+@media (prefers-reduced-motion: no-preference) {
+  .workout-progress-segment {
+    transition: background-color 220ms ease-out;
+  }
+}

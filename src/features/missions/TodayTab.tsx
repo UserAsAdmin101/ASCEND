@@ -1,3 +1,5 @@
+import { NextActionHeading } from '../../components/ui/NextActionHeading'
+import { readTraining } from '../../services/trainingSessions'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { useLiveQuery } from 'dexie-react-hooks'
@@ -76,6 +78,7 @@ export function TodayTab() {
   const categories = useLiveQuery(async () => (await repos.categories.list()).filter((c) => c.type === 'mission'), [])
   const openQuickAdd = useUi((s) => s.openQuickAdd)
   const t = useTimer()
+  const trainingSession = useLiveQuery(readTraining, [])
   const [picked, setPicked] = useState<number | null>(null)
   const [custom, setCustom] = useState('')
   const [logging, setLogging] = useState(false)
@@ -233,6 +236,17 @@ export function TodayTab() {
 
   return (
     <div className="space-y-4">
+      {trainingSession?.active && (
+        <Card className="flex flex-wrap items-center justify-between gap-3">
+          <NextActionHeading label="In progress · Training" title={trainingSession.active.routine.name} />
+          <Link
+            to="/training"
+            className="inline-flex min-h-11 items-center border border-fg px-3 text-sm font-semibold hover:bg-elevated"
+          >
+            Resume workout
+          </Link>
+        </Card>
+      )}
       <Card className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="label">Already did something?</h2>

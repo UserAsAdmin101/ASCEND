@@ -93,6 +93,7 @@ export const router = createBrowserRouter([
           { path: 'xp', element: <Pages.AnalyticsXp /> },
         ],
       },
+      { path: 'training', element: <Pages.TrainingPage />, errorElement: <RouteError /> },
       { path: 'journal', element: <Pages.JournalPage />, errorElement: <RouteError /> },
       { path: 'journal/:date', element: <Pages.JournalPage />, errorElement: <RouteError /> },
       {

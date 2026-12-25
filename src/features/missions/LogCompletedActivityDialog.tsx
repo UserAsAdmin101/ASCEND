@@ -1,3 +1,4 @@
+import { suggestWorkoutTags, workoutLabels, workoutTags, type WorkoutTag } from '../../lib/workoutTags'
 import { useState } from 'react'
 import { inputClass } from '../../components/ui/Button'
 import { Field, FormDialog } from '../../components/ui/FormDialog'
@@ -23,6 +24,8 @@ export function LogCompletedActivityDialog({
   const [category, setCategory] = useState<string | null>(null)
   const [goal, setGoal] = useState('')
   const suggestion = suggestCompletedActivity(activity)
+  const [tagOverride, setTagOverride] = useState<WorkoutTag[] | null>(null)
+  const tags = tagOverride ?? suggestWorkoutTags(suggestion.title)
   const suggestedCategory = categories?.find((c) => c.name === suggestion.category)
   const displayedMinutes = minutes ?? (suggestion.minutes === null ? '' : String(suggestion.minutes))
   const displayedCategory = category ?? suggestedCategory?.id ?? ''
@@ -45,6 +48,7 @@ export function LogCompletedActivityDialog({
             categoryId: displayedCategory || null,
             strategicGoalId: goal || null,
             timezone,
+            workoutTags: tags,
           })
           onLogged()
         } catch (error) {
@@ -86,6 +90,32 @@ export function LogCompletedActivityDialog({
       {(minutes === null && suggestion.minutes !== null) || (category === null && suggestedCategory) ? (
         <p className="-mt-2 text-xs text-muted">Time and category suggestions are editable before you log.</p>
       ) : null}
+      <details open={tags.length > 0} className="rounded-sm border border-line px-3 py-2">
+        <summary className="cursor-pointer text-sm">
+          Workout type (optional){tags.length ? ': ' + tags.map((tag) => workoutLabels[tag]).join(', ') : ''}
+        </summary>
+        <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label="Workout type">
+          {workoutTags.map((tag) => (
+            <button
+              key={tag}
+              type="button"
+              className={`chip-toggle ${tags.includes(tag) ? 'on' : ''}`}
+              aria-pressed={tags.includes(tag)}
+              onClick={() => setTagOverride(tags.includes(tag) ? tags.filter((item) => item !== tag) : [...tags, tag])}
+            >
+              {workoutLabels[tag]}
+            </button>
+          ))}
+          {tagOverride !== null && (
+            <button type="button" className="chip-toggle" onClick={() => setTagOverride(null)}>
+              Use suggestion
+            </button>
+          )}
+        </div>
+        <p className="mt-2 text-xs text-muted">
+          Suggested from the exercises you enter. Choose more than one for a mixed workout.
+        </p>
+      </details>
       <Field label="Life goal (optional)">
         <select className={inputClass} value={goal} onChange={(e) => setGoal(e.target.value)}>
           <option value="">None</option>

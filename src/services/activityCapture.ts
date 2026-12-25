@@ -1,3 +1,4 @@
+import { suggestWorkoutTags } from '../lib/workoutTags'
 /** Optional, local-only suggestions. Unknown or mixed activities stay uncategorized. */
 export function suggestCompletedActivity(value: string): {
   title: string
@@ -17,6 +18,7 @@ export function suggestCompletedActivity(value: string): {
     )
   )
     hints.push('Fitness')
+  if (hints.length === 0 && suggestWorkoutTags(title).length > 0) hints.push('Fitness')
   if (/\b(?:read a book|read \d+ pages|book reading)\b/i.test(title)) hints.push('Reading')
   if (/\b(?:practic(?:ed|ing) (?:the )?guitar|played (?:the )?guitar)\b/i.test(title)) hints.push('Guitar')
   if (/\b(?:studi(?:ed|es) Japanese|Japanese practice|practic(?:ed|ing) Japanese)\b/i.test(title))

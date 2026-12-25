@@ -90,7 +90,11 @@ self.addEventListener('fetch', (event) => {
 
   if (request.mode === 'navigate') {
     event.respondWith(networkFirstShell(request))
-  } else if (url.pathname.startsWith('/assets/')) {
+  } else if (
+    url.pathname.startsWith('/assets/') ||
+    url.pathname === '/favicon.svg' ||
+    url.pathname === '/manifest.webmanifest'
+  ) {
     event.respondWith(cacheFirst(request))
   }
 })

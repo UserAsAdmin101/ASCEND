@@ -1,5 +1,13 @@
+import { entries as quickEntries, movement, summary } from '../training/quick'
+import {
+  normalizeWorkoutTags,
+  workoutMarkerClass,
+  workoutLabels,
+  workoutTags,
+  type WorkoutTag,
+} from '../../lib/workoutTags'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { useNavigate, useParams, useSearchParams } from 'react-router'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { addDays, addMonths, format, parseISO, startOfMonth, startOfWeek } from 'date-fns'
 import { ChevronLeft, ChevronRight, Trash2 } from 'lucide-react'
@@ -168,6 +176,20 @@ export function JournalPage() {
     const start = startOfWeek(first, { weekStartsOn: weekStart })
     return Array.from({ length: 42 }, (_, i) => addDays(start, i))
   }, [view, weekStart])
+  const rangeStart = format(cells[0]!, 'yyyy-MM-dd')
+  const rangeEnd = format(cells[cells.length - 1]!, 'yyyy-MM-dd')
+  const quick = useLiveQuery(() => quickEntries(rangeStart, rangeEnd), [rangeStart, rangeEnd])
+  const workouts = useLiveQuery(() => repos.missions.workoutsBetween(rangeStart, rangeEnd), [rangeStart, rangeEnd])
+  const byDate = useMemo(() => {
+    const result = new Map<string, WorkoutTag[]>()
+    for (const row of workouts ?? []) {
+      result.set(
+        row.scheduledDate,
+        normalizeWorkoutTags([...(result.get(row.scheduledDate) ?? []), ...(row.workoutTags ?? [])]),
+      )
+    }
+    return result
+  }, [workouts])
   const weekdays = useMemo(() => cells.slice(0, 7).map((d) => format(d, 'EEEEE')), [cells])
   const history = useMemo(
     () => searchJournal(entries ?? [], query, tagFilter).slice(0, 40),
@@ -242,16 +264,35 @@ export function JournalPage() {
                 const iso = format(c, 'yyyy-MM-dd')
                 const inMonth = iso.startsWith(view)
                 const selected = iso === date
+                const logs = quick?.filter((row) => row.day === iso) ?? []
+                const training = normalizeWorkoutTags([
+                  ...(byDate.get(iso) ?? []),
+                  ...logs.map((row) => movement(row.exercise).tag),
+                ])
+                const workout = [training.map((tag) => workoutLabels[tag]).join(', '), summary(logs, true)]
+                  .filter(Boolean)
+                  .join(', ')
                 return (
                   <button
                     key={iso}
                     type="button"
                     onClick={() => void go(iso)}
-                    aria-label={`${format(c, 'd MMMM yyyy')}${dailyDates.has(iso) ? ', has an entry' : ''}`}
+                    aria-label={`${format(c, 'd MMMM yyyy')}${dailyDates.has(iso) ? ', has an entry' : ''}${workout ? ', workouts: ' + workout : ''}`}
                     aria-current={iso === today ? 'date' : undefined}
                     className={`relative aspect-square border text-[11.5px] ${selected ? 'border-fg bg-fg text-bg' : 'border-transparent hover:border-line2'} ${!inMonth && !selected ? 'text-muted' : ''} ${iso === today && !selected ? '!border-accent' : ''}`}
                   >
                     {format(c, 'd')}
+                    {training.length > 0 && (
+                      <span aria-hidden className="pointer-events-none absolute right-[2px] top-[2px] flex gap-[2px]">
+                        {training.map((tag) => (
+                          <i
+                            key={tag}
+                            data-workout-tag={tag}
+                            className={`size-[4px] ${selected ? 'bg-bg' : 'bg-accent-text'} ${workoutMarkerClass[tag]}`}
+                          />
+                        ))}
+                      </span>
+                    )}
                     {dailyDates.has(iso) ? (
                       <i
                         className={`absolute bottom-1 left-1/2 size-1 -translate-x-1/2 ${selected ? 'bg-bg' : 'bg-accent'}`}
@@ -270,6 +311,17 @@ export function JournalPage() {
             </button>
           </section>
 
+          <div className="flex flex-wrap gap-x-3 gap-y-1 text-[10px] text-muted" aria-label="Workout markers">
+            {workoutTags.map((tag) => (
+              <span key={tag} className="inline-flex items-center gap-1">
+                <i aria-hidden className={`size-2 bg-accent-text ${workoutMarkerClass[tag]}`} />
+                {workoutLabels[tag]}
+              </span>
+            ))}
+          </div>
+          <Link to="/training" className="inline-block text-sm underline">
+            Training
+          </Link>
           <section aria-label="Search entries">
             <h2 className="label mb-2">Search history</h2>
             <input

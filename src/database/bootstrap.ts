@@ -54,6 +54,7 @@ export async function bootstrap(database: AscendDB = defaultDb): Promise<Bootstr
     }
     await setSetting(database, 'firstUsedAt', new Date().toISOString())
     await setSetting(database, 'setupDone', false)
+    await setSetting(database, 'tourPending.v1', true)
   })
 
   await database.transaction('rw', database.settings, database.categories, async () => {
