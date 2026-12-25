@@ -70,8 +70,13 @@ export function ApkUpdatePrompt() {
           variant="ghost"
           disabled={busy}
           onClick={() => {
-            setDismissed(apk.versionCode)
-            void setSetting(db, UPDATE_KEYS.apkPromptDismissed, apk.versionCode).catch(() => {})
+            setBusy(true)
+            void setSetting(db, UPDATE_KEYS.apkPromptDismissed, apk.versionCode)
+              .then(() => setDismissed(apk.versionCode))
+              .catch(() =>
+                setStatus({ versionCode: apk.versionCode, text: 'Could not save your choice. Please try again.' }),
+              )
+              .finally(() => setBusy(false))
           }}
         >
           Later

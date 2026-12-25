@@ -13,6 +13,7 @@ test('every course has a playable or bilingual new lesson offline', async ({ pag
     await navigator.serviceWorker.ready
   })
   await page.context().setOffline(true)
+  let lastSpeaking = ''
   let total = 0
   for (const subject of [guitar, singing, speaking, bookLab]) {
     for (const course of subject.courses) {
@@ -28,6 +29,7 @@ test('every course has a playable or bilingual new lesson offline', async ({ pag
           continue
         }
         if (lesson.speaking) {
+          lastSpeaking = page.url()
           await page.getByText('Model response').click()
           await expect(page.getByText(lesson.speaking.en.model)).toBeVisible()
           await page.getByRole('button', { name: 'हिन्दी' }).click()
@@ -56,6 +58,9 @@ test('every course has a playable or bilingual new lesson offline', async ({ pag
   }
   expect(total).toBe(19)
   await page.reload()
+  await expect(page.getByRole('heading', { name: 'Book idea' })).toBeVisible()
+  expect(lastSpeaking).toContain('/knowledge/learn/speaking/')
+  await page.goto(lastSpeaking)
   await expect(page.getByText('Practiced', { exact: true })).toBeVisible()
   expect(errors).toEqual([])
 })
