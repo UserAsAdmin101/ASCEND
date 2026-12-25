@@ -50,6 +50,7 @@ export default [
   {
     // The Android project holds a copy of the web build (cap sync) and Gradle output.
     ignores: [
+      'site/**',
       'dist',
       'coverage',
       'node_modules',

@@ -15,3 +15,6 @@ android/app/src/main/assets/capacitor.plugins.json
 android/.gradle
 android/build
 android/app/build
+
+# Independent marketing site
+site/
