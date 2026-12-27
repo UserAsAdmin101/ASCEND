@@ -1,5 +1,7 @@
 import { test, expect } from '@playwright/test'
-test('new charts, planner, and skill progress work offline', async ({ page, context }, testInfo) => {
+
+test.use({ viewport: { width: 390, height: 844 } })
+test('charts and planner work offline without a separate skill tree', async ({ page, context }, testInfo) => {
   await page.goto('/dashboard')
   await page.getByRole('button', { name: 'Skip tour', exact: true }).click()
   await page.getByRole('button', { name: 'Skip setup', exact: true }).click()
@@ -18,10 +20,6 @@ test('new charts, planner, and skill progress work offline', async ({ page, cont
   await expect(page.getByLabel('Routine name', { exact: true })).toHaveValue('Balanced workout')
   await page.getByRole('button', { name: 'Save routine', exact: true }).click()
   await expect(page.getByText('Routine saved.', { exact: true })).toBeVisible()
-  await page.getByText('Handstand', { exact: true }).click()
-  await page.getByText('1. Foundation: shoulder and wrist control', { exact: true }).click()
-  await page.getByRole('button', { name: 'Mark as practiced', exact: true }).click()
-  await expect(page.getByRole('button', { name: 'Undo practiced', exact: true })).toBeVisible()
   await page.evaluate(async () => {
     await navigator.serviceWorker.ready
   })
@@ -29,8 +27,9 @@ test('new charts, planner, and skill progress work offline', async ({ page, cont
   await page.reload()
   await expect(page.getByRole('group', { name: 'Last seven days exercise chart' }).getByLabel(/100 reps/)).toBeVisible()
   await expect(page.getByText('Balanced workout', { exact: true })).toBeVisible()
-  await page.getByText('Handstand', { exact: true }).click()
-  await expect(page.getByText('1/3 practiced', { exact: true })).toBeVisible()
+  await expect(page.getByText('Calisthenics skill trees', { exact: true })).toHaveCount(0)
+  await expect(page.getByRole('link', { name: 'Open exercise library' })).toBeVisible()
+  await expect(page.getByText('Training history', { exact: true })).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
   await page.screenshot({ path: testInfo.outputPath('training-progress.png'), fullPage: true })
 })

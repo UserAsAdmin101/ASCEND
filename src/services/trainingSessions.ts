@@ -48,9 +48,25 @@ export function currentTrainingExercise(session: TrainingSession) {
   return session.routine.exercises.findIndex((item, i) => (session.sets[i]?.length ?? 0) < item.sets)
 }
 
+const legacyExerciseNames: Record<string, string> = {
+  'incline push-ups': 'incline push-up',
+  'bodyweight squats': 'bodyweight squat',
+}
+
+function canonicalExerciseName(name: string) {
+  const key = name.trim().toLowerCase()
+  return legacyExerciseNames[key] ?? key
+}
+
 export function previousExercise(session: TrainingSession | null, name: string) {
-  const i = session?.routine.exercises.findIndex((item) => item.name.toLowerCase() === name.toLowerCase()) ?? -1
-  return i >= 0 ? (session?.sets[i] ?? []) : []
+  if (!session) return []
+  const key = name.trim().toLowerCase()
+  const exact = session.routine.exercises.findIndex((item) => item.name.trim().toLowerCase() === key)
+  const i =
+    exact >= 0
+      ? exact
+      : session.routine.exercises.findIndex((item) => canonicalExerciseName(item.name) === canonicalExerciseName(name))
+  return i >= 0 ? (session.sets[i] ?? []) : []
 }
 
 export async function saveTrainingRoutine(value: TrainingRoutine, database: AscendDB = db) {

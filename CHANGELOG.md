@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Training now has a dedicated offline Exercise Library, with fifteen illustrated movement cards, Push/Pull/Legs progression paths, responsive card stacking and a reduced-motion fallback.
+- Recognize legacy incline push-up and bodyweight squat names when suggesting a workout from existing history. Keep existing workout data and quick logs intact.
+- Simplify Training by removing the redundant standalone skill-tree panel and updating the onboarding tour.
+
 ## 0.12.0 - Offline music practice (2026-12-19)
 
 - Learn now has 22 guitar lessons and 18 singing lessons. New workshops cover F shapes, chord changes, lead guitar, voice control, falsetto, vibrato and Hindustani ornaments.

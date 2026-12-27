@@ -135,3 +135,7 @@ export const SettingsUpdates = lazy(() =>
 export const TrainingPage = lazy(() =>
   import('../features/training/TrainingPage').then((m) => ({ default: m.TrainingPage })),
 )
+
+export const ExerciseLibraryPage = lazy(() =>
+  import('../features/training/ExerciseLibraryPage').then((m) => ({ default: m.ExerciseLibraryPage })),
+)

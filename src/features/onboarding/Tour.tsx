@@ -22,7 +22,7 @@ const pages = [
   [
     'Training → Quick log',
     'Count a set anytime',
-    'Choose an exercise and enter reps or seconds. Five separate sets of 20 push-ups add up to 100. Choose a training date to check totals or edit history. Open Exercise progress for your trends; in the session, Plan a workout suggests an editable routine. Skill trees guide gradual progressions. Quick logs give no XP.',
+    'Choose an exercise and enter reps or seconds. Five separate sets of 20 push-ups add up to 100. Choose a training date to check totals or edit history. Open Exercise progress for your trends; in the session, Plan a workout suggests an editable routine. Open the Exercise Library to browse movements and suggested progressions. Quick logs give no XP.',
   ],
   [
     'Journal → Calendar',

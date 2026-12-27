@@ -1,4 +1,5 @@
 import { expect, it } from 'vitest'
+import { previousExercise, type TrainingSession } from '../../src/services/trainingSessions'
 import { exerciseMetrics } from '../../src/features/training/TrainingProgress'
 import { suggestRoutine, type PlanOptions } from '../../src/features/training/WorkoutPlanner'
 it('adds sets by date and exercise, keeps weekly comparisons and bests distinct', () => {
@@ -27,4 +28,35 @@ it('filters unavailable equipment and supports a light or rest workout', () => {
   expect(suggestRoutine({ ...options, minutes: 30, light: true }, null)!.exercises.every((x) => x.sets === 1)).toBe(
     true,
   )
+})
+
+it('uses known legacy plural exercises without merging custom labels or rewriting history', () => {
+  const last: TrainingSession = {
+    id: 'legacy',
+    routine: {
+      name: 'Legacy routine',
+      exercises: [
+        { name: 'Incline push-ups', sets: 2, reps: 8 },
+        { name: 'Bodyweight squats', sets: 2, reps: 8 },
+        { name: 'Wide incline push-ups', sets: 1, reps: 3 },
+      ],
+    },
+    startedAt: 0,
+    sets: [[6, 7], [7, 8], [3]],
+    restUntil: null,
+  }
+  expect(previousExercise(last, 'Incline push-up')).toEqual([6, 7])
+  expect(previousExercise(last, 'Bodyweight squat')).toEqual([7, 8])
+  expect(previousExercise(last, 'Wide incline push-up')).toEqual([])
+  expect(previousExercise(last, 'Wide incline push-ups')).toEqual([3])
+  const options: PlanOptions = {
+    minutes: 20,
+    level: 'beginner',
+    equipment: ['Fixed load-bearing counter'],
+    focus: 'balanced',
+    light: false,
+  }
+  expect(suggestRoutine(options, last)?.exercises).toContainEqual({ name: 'Incline push-up', sets: 2, reps: 6 })
+  expect(suggestRoutine(options, last)?.exercises).toContainEqual({ name: 'Bodyweight squat', sets: 2, reps: 7 })
+  expect(last.routine.exercises[0]?.name).toBe('Incline push-ups')
 })

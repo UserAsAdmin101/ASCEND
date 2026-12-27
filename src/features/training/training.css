@@ -3,3 +3,150 @@
     transition: background-color 220ms ease-out;
   }
 }
+
+/* Scroll-driven exercise card deck. The route uses the main content scroll container. */
+.exercise-path-edge {
+  display: block;
+  width: 100%;
+  height: 24px;
+  stroke: var(--c-line2);
+  stroke-width: 1.5px;
+  fill: none;
+}
+.exercise-path-edge path {
+  vector-effect: non-scaling-stroke;
+}
+.exercise-path-pass {
+  position: relative;
+}
+.exercise-path-pass::after {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 50%;
+  border-left: 1px solid var(--c-line2);
+}
+.exercise-path-node {
+  min-height: 44px;
+  overflow-wrap: anywhere;
+}
+.exercise-card-stack {
+  display: grid;
+  gap: 1rem;
+}
+.exercise-card-layer {
+  min-width: 0;
+}
+.exercise-card-anchor {
+  scroll-margin-top: 12px;
+}
+.exercise-stack-card {
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--c-fg) 8%, transparent);
+}
+@media (prefers-reduced-motion: no-preference) and (min-height: 700px) {
+  .exercise-card-stack {
+    grid-auto-rows: 1fr;
+  }
+  .exercise-card-layer {
+    position: sticky;
+    top: calc(12px + var(--card-order) * 2px);
+    z-index: calc(var(--card-order) + 1);
+    display: grid;
+    grid-template-rows: 0 1fr;
+  }
+  .exercise-stack-card {
+    min-height: 16rem;
+    border-top: 3px solid var(--c-line2);
+  }
+}
+
+/* Editorial movement studies inherit the app palette in both themes. */
+.movement-study {
+  margin: 0;
+  border: 1px solid var(--c-line);
+  background: var(--c-bg);
+}
+.movement-study-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.5rem 0.65rem;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.075em;
+  color: var(--c-muted);
+  border-bottom: 1px solid var(--c-line);
+}
+.movement-study-frames {
+  display: grid;
+  grid-template-columns: repeat(var(--study-frames), minmax(0, 1fr));
+  align-items: end;
+}
+.movement-study-frame {
+  min-width: 0;
+  padding: 0.25rem 0.35rem 0.45rem;
+}
+.movement-study-frame + .movement-study-frame {
+  border-left: 1px solid var(--c-line);
+}
+.movement-study-frame svg {
+  display: block;
+  width: 100%;
+  height: 108px;
+  margin: 0 auto;
+}
+.movement-study-caption {
+  color: var(--c-muted);
+  text-align: center;
+  font-size: 10px;
+  line-height: 1.25;
+}
+.movement-card-label {
+  border: 1px solid var(--c-line2);
+  padding: 0.25rem 0.45rem;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  line-height: 1.25;
+  text-transform: uppercase;
+}
+.movement-card-detail {
+  display: grid;
+  grid-template-columns: 4.5rem minmax(0, 1fr);
+  gap: 0.4rem;
+  align-items: baseline;
+}
+.movement-card-detail dt {
+  color: var(--c-muted);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-weight: 600;
+}
+.movement-card-detail dd {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.movement-card-body {
+  display: grid;
+  gap: 0.75rem;
+}
+@media (min-width: 1024px) {
+  .movement-card-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 1rem;
+    align-items: start;
+  }
+  .movement-study-frame svg {
+    height: 136px;
+  }
+}
+@media (max-width: 359px) {
+  .movement-study-frame svg {
+    height: 86px;
+  }
+  .movement-card-detail {
+    grid-template-columns: 3.8rem minmax(0, 1fr);
+  }
+}
