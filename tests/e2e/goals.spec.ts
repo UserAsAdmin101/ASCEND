@@ -36,12 +36,18 @@ test('a goal traces through a project, a mission and its dashboard progress', as
   dialog = page.getByRole('dialog')
   await dialog.getByLabel('Time spent (minutes)').fill('40')
   await dialog.getByRole('button', { name: 'Complete mission' }).click()
-  await expect(page.locator('#main')).toContainText('Completed today')
+  // The seeded day already has a completed mission. Wait for this mission's
+  // own committed completion before navigating away from the async dialog.
+  await expect(row.getByRole('button', { name: 'Reopen', exact: true })).toBeVisible()
+  await expect(row).toContainText('40 min')
 
   await page.goto('/dashboard')
   const card = page.getByRole('region', { name: 'Goal progress' })
   await expect(card).toContainText('Run a marathon')
-  await expect(card).toContainText('1 of 1')
+  const marathon = card.getByRole('listitem').filter({
+    has: page.getByRole('link', { name: 'Run a marathon', exact: true }),
+  })
+  await expect(marathon).toContainText('1 of 1')
   await card.getByRole('link', { name: 'Run a marathon' }).click()
   await expect(page).toHaveURL(/\/career\/goals\//)
   await expect(page.locator('#main')).toContainText('Marathon training plan')
