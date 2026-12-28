@@ -247,6 +247,8 @@ export const ROUTES = [
   '/dashboard',
   '/setup',
   '/career/overview',
+  '/career/foundation',
+  '/career/networking',
   '/career/goals',
   '/career/goals/sg-1',
   '/career/roadmap',

@@ -26,6 +26,8 @@ export const router = createBrowserRouter([
         children: [
           { index: true, element: <Navigate to="overview" replace /> },
           { path: 'overview', element: <Pages.CareerOverview /> },
+          { path: 'foundation', element: <Pages.CareerFoundation /> },
+          { path: 'networking', element: <Pages.NetworkingAcademy /> },
           { path: 'goals', element: <Pages.CareerLifeGoals /> },
           { path: 'goals/:goalId', element: <Pages.CareerLifeGoalDetail /> },
           { path: 'roadmap', element: <Pages.CareerRoadmap /> },

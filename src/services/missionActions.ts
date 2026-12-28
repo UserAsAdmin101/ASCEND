@@ -6,6 +6,7 @@ import type { Mission } from '../database/schema'
 import { isBusinessDate, localDate } from '../lib/dates'
 import { setSetting } from '../database/settings'
 import { relinkCompassPractice } from './careerCompass'
+import { relinkNetworkLab } from './networkAcademy'
 import { awardMissionCompletionXp } from './xpLedger'
 import type { TimerState } from './calculations/missions'
 
@@ -137,6 +138,7 @@ export async function rescheduleMission(
       completedAt: null,
     })
     await relinkCompassPractice(database, mission.id, replacement.id)
+    await relinkNetworkLab(database, mission.id, replacement.id)
     const timer = (await database.settings.get(TIMER_KEY))?.value as TimerState | null | undefined
     if (timer?.missionId === mission.id) await setSetting(database, TIMER_KEY, null)
   })

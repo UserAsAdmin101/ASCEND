@@ -5,6 +5,8 @@ import { useCounts } from '../../hooks/useCounts'
 
 const TABS = [
   { to: 'overview', label: 'Overview' },
+  { to: 'foundation', label: 'Career Compass' },
+  { to: 'networking', label: 'Networking' },
   { to: 'goals', label: 'Life goals' },
   { to: 'roadmap', label: 'Roadmap' },
   { to: 'skills', label: 'Skills' },

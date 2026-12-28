@@ -1,3 +1,4 @@
+import { FOUNDATION_KEY, blankProfile } from '../services/careerFoundation'
 import { addDays } from 'date-fns'
 import { db, type AscendDB } from './db'
 import { createRepos } from './repositories'
@@ -168,5 +169,35 @@ export async function seedDemoPreview(database: AscendDB = db, now = new Date())
     }
     await recordXpAdjustment(-5, 'Demo: Corrected a double-counted practice entry.', newId(), database)
     await setSetting(database, 'demoPreviewXpSeeded', true)
+  })
+  await database.transaction('rw', database.settings, async () => {
+    if (await getSetting(database, 'demoCareerFoundationSeeded', false)) return
+    if (!(await database.settings.get(FOUNDATION_KEY))) {
+      await setSetting(database, FOUNDATION_KEY, {
+        profile: {
+          ...blankProfile,
+          name: 'Demo Explorer',
+          currentRole: 'IT Support Associate',
+          location: 'Delhi NCR',
+          targetRoles: ['Network Support Engineer', 'Application Support'],
+          skills: ['windows', 'dns'],
+        },
+        vacancies: [
+          {
+            id: 'demo-network-support',
+            title: 'Network Support Engineer',
+            company: 'Fictional Sample Networks',
+            location: 'Delhi NCR',
+            salary: '',
+            url: '',
+            savedAt: now.toISOString(),
+            description: 'Demo listing only. DNS and VLAN knowledge are required. Linux is preferred.',
+            required: ['dns', 'vlan'],
+            preferred: ['linux'],
+          },
+        ],
+      })
+    }
+    await setSetting(database, 'demoCareerFoundationSeeded', true)
   })
 }

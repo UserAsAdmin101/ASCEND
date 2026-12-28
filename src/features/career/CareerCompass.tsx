@@ -55,6 +55,14 @@ export function CareerCompass() {
     <Card className="lg:col-span-12">
       <CardHeader title="Career Compass" />
       <p className="text-sm text-muted">One goal, several routes. Built-in guidance works offline.</p>
+      <div className="my-2 flex flex-wrap gap-3 text-sm">
+        <Link className="text-accent-text underline" to="/career/foundation">
+          Career profile and vacancies
+        </Link>
+        <Link className="text-accent-text underline" to="/career/networking">
+          Networking Academy
+        </Link>
+      </div>
       <p className="mt-3 font-medium">{goal?.title ?? 'Move into a better-paying IT support or infrastructure role'}</p>
       {availableGoals.length > 1 ? (
         <select

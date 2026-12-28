@@ -14,6 +14,12 @@ export const SetupPage = lazy(() => import('../features/onboarding/SetupPage').t
 export const CareerOverview = lazy(() =>
   import('../features/career/OverviewTab').then((m) => ({ default: m.OverviewTab })),
 )
+export const CareerFoundation = lazy(() =>
+  import('../features/career/CareerFoundation').then((m) => ({ default: m.CareerFoundation })),
+)
+export const NetworkingAcademy = lazy(() =>
+  import('../features/career/NetworkingAcademy').then((m) => ({ default: m.NetworkingAcademy })),
+)
 export const CareerLifeGoals = lazy(() =>
   import('../features/career/LifeGoalsTab').then((m) => ({ default: m.LifeGoalsTab })),
 )
