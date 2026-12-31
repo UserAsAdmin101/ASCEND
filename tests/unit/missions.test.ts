@@ -46,6 +46,7 @@ describe('suggestions', () => {
   it('offers the shortest mission when nothing fits', () => {
     expect(suggestMissions(list, 10).suggested.map((x) => x.id)).toEqual(['a'])
     expect(suggestMissions([], 45).suggested).toEqual([])
+    expect(suggestMissions(list, 10, { allowOversizeFallback: false })).toEqual({ suggested: [], totalMin: 0 })
   })
   it('uses a default estimate when none is set', () => {
     expect(suggestMissions([m('x', { estimateMin: null })], 20).suggested).toHaveLength(1)

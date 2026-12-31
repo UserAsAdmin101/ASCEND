@@ -16,7 +16,7 @@ import { useSetting } from '../../hooks/useSetting'
 import { useLocalDay } from '../../hooks/useLocalDay'
 import { useTimer } from '../../hooks/useTimer'
 import { formatLongDate, hhmmIn } from '../../lib/dates'
-import { DEFAULT_ESTIMATE_MIN, formatClock, suggestMissions } from '../../services/calculations/missions'
+import { DEFAULT_ESTIMATE_MIN, formatClock } from '../../services/calculations/missions'
 import { sortForToday } from '../../services/calculations/dashboard'
 import { rescheduleMission, skipMission } from '../../services/missionActions'
 import { DOMAIN_LABEL } from '../../services/onboarding'
@@ -42,7 +42,7 @@ import {
 import {
   NO_DAILY_PLAN,
   acceptPlanMission,
-  buildDailyPlan,
+  buildAdaptiveDailyPlan,
   confirmDailyPlan,
   missionEstimate,
   planAcceptedIds,
@@ -96,13 +96,6 @@ export function TodayTab() {
   const available = picked ?? defaultAvailable
   const times = [...new Set([...preferred, defaultAvailable, ...TIMES])].sort((a, b) => a - b)
   const minutes = custom ? Number(custom) || 0 : available
-  const suggestion = suggestMissions(missions ?? [], minutes, {
-    style,
-    energy,
-    quiet,
-    priorityGoalIds: priorityGoalIds(goals ?? [], priorityAreas),
-  })
-  const suggestedIds = new Set(suggestion.suggested.map((m) => m.id))
   const styleInfo = PLANNING_STYLES.find((s) => s.id === style) ?? PLANNING_STYLES[0]!
   const context = [
     `Style: ${styleInfo.label}`,
@@ -114,7 +107,13 @@ export function TodayTab() {
 
   if (!missions) return null
   const acceptedIds = planAcceptedIds(savedPlan, today)
-  const plan = buildDailyPlan({ missions, suggested: suggestion.suggested, accepted: acceptedIds })
+  const plan = buildAdaptiveDailyPlan({
+    missions,
+    availableMin: minutes,
+    accepted: acceptedIds,
+    options: { style, energy, quiet, priorityGoalIds: priorityGoalIds(goals ?? [], priorityAreas) },
+  })
+  const suggestedIds = new Set(plan.proposed.map((m) => m.id))
   const open = sortForToday(missions.filter((m) => m.status === 'planned' || m.status === 'in_progress'))
   const done = missions.filter((m) => m.status === 'completed')
   const completedXp = new Map(
@@ -335,6 +334,9 @@ export function TodayTab() {
             onChange={(e) => setCustom(e.target.value.replace(/\D/g, '').slice(0, 4))}
           />
         </div>
+        <p className="mt-2 text-xs text-muted">
+          This is your total time budget for unfinished work, including missions already accepted or in progress.
+        </p>
         <div className="mt-3 flex flex-wrap items-center gap-2" role="group" aria-label="Energy today">
           <span className="text-muted">Energy today</span>
           {ENERGY_LEVELS.map((e) => (
@@ -358,9 +360,11 @@ export function TodayTab() {
         <p className="mt-3 text-muted" role="status">
           {open.length === 0
             ? 'Nothing open to suggest.'
-            : suggestion.suggested.length === 0
-              ? 'No suggestion.'
-              : `Suggested: ${suggestion.suggested.map((m) => m.title).join(', ')} (${suggestion.totalMin} min). These are recommendations, not limits.`}
+            : plan.proposed.length > 0
+              ? `Suggested: ${plan.proposed.map((m) => m.title).join(', ')} (${plan.proposedMin} min).`
+              : plan.noFit
+                ? 'No additional mission fits the remaining time.'
+                : 'All open work is already committed.'}
         </p>
         <p className="mt-1 text-xs text-muted">{context.join(' · ')}</p>
       </Card>
@@ -395,9 +399,33 @@ export function TodayTab() {
           {plan.totalMin} min
           {plan.completedCount > 0 ? ` · ${plan.completedCount} completed today` : ''}.
         </p>
-        <p className="mt-1 text-xs text-muted">
-          Committed work is in progress or already accepted. Suggested work is not in the plan until you accept it.
-          These are recommendations, not limits.
+        <dl className="mt-3 grid grid-cols-2 gap-3 border-y border-line py-3 sm:grid-cols-3" aria-label="Time budget">
+          <div>
+            <dt className="text-xs text-muted">Time budget</dt>
+            <dd className="num font-medium">{plan.budgetMin} min</dd>
+          </div>
+          <div>
+            <dt className="text-xs text-muted">After commitments</dt>
+            <dd className="num font-medium">{plan.remainingMin} min</dd>
+          </div>
+          <div>
+            <dt className="text-xs text-muted">Unallocated after suggestions</dt>
+            <dd className="num font-medium">{plan.unusedMin} min</dd>
+          </div>
+        </dl>
+        {plan.overBudgetMin > 0 ? (
+          <p role="alert" className="mt-3 text-sm text-warning">
+            Committed work exceeds your time budget by {plan.overBudgetMin} min. Your commitments are kept; no new
+            missions are suggested until more time is available.
+          </p>
+        ) : plan.noFit ? (
+          <p className="mt-3 text-sm text-muted">
+            No additional mission fits the remaining time. You can increase your time budget or adjust a mission.
+          </p>
+        ) : null}
+        <p className="mt-2 text-xs text-muted">
+          Committed work is in progress or already accepted. Suggested work is not in the plan until you accept it. You
+          can still choose what to do from the To do list.
         </p>
 
         {plan.proposed.length > 0 ? (
@@ -467,7 +495,7 @@ export function TodayTab() {
             Plan confirmed for today: {plan.committed.length} {plan.committed.length === 1 ? 'mission' : 'missions'},{' '}
             {plan.totalMin} min estimated.
           </p>
-        ) : plan.proposed.length === 0 && plan.committed.length === 0 ? (
+        ) : open.length === 0 ? (
           <p className="mt-3 text-sm text-muted">Nothing open to plan today.</p>
         ) : null}
       </Card>

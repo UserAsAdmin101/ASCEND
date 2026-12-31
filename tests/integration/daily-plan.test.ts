@@ -5,6 +5,7 @@ import { getSetting, setSetting } from '../../src/database/settings'
 import {
   acceptPlanMission,
   buildDailyPlan,
+  buildAdaptiveDailyPlan,
   confirmDailyPlan,
   planAcceptedIds,
   reopenDailyPlan,
@@ -154,4 +155,36 @@ describe('daily plan confirmation', () => {
     await setSetting(db, 'dailyPlan', { date: '2026-12-17', accepted: ['old'] })
     expect(planAcceptedIds(await getSetting(db, 'dailyPlan', null), TODAY)).toEqual([])
   })
+})
+
+it('adapts suggestions without mutating saved commitments, statuses or XP', async () => {
+  const committed = await mission('Committed', { estimateMin: 20 })
+  const fit = await mission('Fits', { estimateMin: 10 })
+  const tooLong = await mission('Too long', { estimateMin: 25, priority: 'high' })
+  await acceptPlanMission(TODAY, committed.id, db)
+  const accepted = planAcceptedIds(await getSetting(db, 'dailyPlan', null), TODAY)
+  const before = await repos.missions.forDate(TODAY)
+  const makePlan = (availableMin: number) => buildAdaptiveDailyPlan({ missions: before, availableMin, accepted })
+  expect(makePlan(30).proposed).toEqual([fit])
+  expect(makePlan(10)).toMatchObject({ committed: [committed], overBudgetMin: 10, proposed: [] })
+  expect(await repos.missions.forDate(TODAY)).toEqual(before)
+  expect(await getSetting(db, 'dailyPlan', null)).toEqual({ date: TODAY, accepted: [committed.id] })
+  expect(await db.xpEvents.toArray()).toEqual([])
+  await confirmDailyPlan(
+    TODAY,
+    makePlan(30).proposed.map((m) => m.id),
+    db,
+  )
+  const confirmed = buildAdaptiveDailyPlan({
+    missions: await repos.missions.forDate(TODAY),
+    availableMin: 30,
+    accepted: planAcceptedIds(await getSetting(db, 'dailyPlan', null), TODAY),
+  })
+  expect(confirmed.committed.map((m) => m.id).sort()).toEqual([committed.id, fit.id].sort())
+  expect(confirmed.proposed).toEqual([])
+  expect(confirmed.totalMin).toBe(30)
+  expect(confirmed.noFit).toBe(true)
+  expect(confirmed.confirmed).toBe(true)
+  expect(await repos.missions.get(tooLong.id)).toMatchObject({ status: 'planned' })
+  expect(await db.xpEvents.toArray()).toEqual([])
 })

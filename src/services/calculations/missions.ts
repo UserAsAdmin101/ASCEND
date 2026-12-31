@@ -14,12 +14,14 @@ export interface SuggestOptions {
   quiet?: boolean
   /** Life goal ids in the user's priority areas. Missions linked to them come first. */
   priorityGoalIds?: string[]
+  /** Default preserves the original shortest-task suggestion when nothing fits. */
+  allowOversizeFallback?: boolean
 }
 
 /**
  * Recommends missions that fit the time available. The default order is highest priority first.
  * Planning style, a low energy check-in, quiet hours and priority areas change the order.
- * It is a suggestion, never a limit. If nothing fits, the shortest open mission is offered.
+ * By default, if nothing fits, the shortest open mission is offered. A strict planner can disable that fallback.
  */
 export function suggestMissions(
   missions: Mission[],
@@ -52,7 +54,7 @@ export function suggestMissions(
       total += est(m)
     }
   }
-  if (suggested.length === 0 && open.length > 0) {
+  if (options.allowOversizeFallback !== false && suggested.length === 0 && open.length > 0) {
     const shortest = [...open].sort((a, b) => est(a) - est(b))[0]!
     return { suggested: [shortest], totalMin: est(shortest) }
   }

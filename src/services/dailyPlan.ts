@@ -2,7 +2,7 @@ import type { AscendDB } from '../database/db'
 import { db as defaultDb } from '../database/db'
 import type { Mission } from '../database/schema'
 import { getSetting, setSetting } from '../database/settings'
-import { DEFAULT_ESTIMATE_MIN } from './calculations/missions'
+import { DEFAULT_ESTIMATE_MIN, suggestMissions, type SuggestOptions } from './calculations/missions'
 
 /** The confirmed part of today's plan: the mission ids the user accepted for one local day. */
 export interface DailyPlanState {
@@ -115,5 +115,52 @@ export function buildDailyPlan(input: {
     totalMin: committedMin + proposedMin,
     confirmed: proposed.length === 0 && committed.length > 0,
     completedCount: live.filter((m) => m.status === 'completed').length,
+  }
+}
+
+export interface AdaptiveDailyPlanSummary extends DailyPlanSummary {
+  /** The user's budget for ALL unfinished work, not just additional suggestions. */
+  budgetMin: number
+  /** Capacity left after commitments, before considering suggestions. */
+  remainingMin: number
+  /** Capacity still unallocated if the proposed missions are accepted. */
+  unusedMin: number
+  /** Existing commitments over budget; commitments are never silently dropped. */
+  overBudgetMin: number
+  /** There is still uncommitted planned work, but none fits the remaining budget. */
+  noFit: boolean
+}
+
+/**
+ * Reserve today's accepted and in-progress work first, then use the existing
+ * deterministic planner to fill only the remaining budget. Completed, skipped
+ * and trashed missions do not consume it. This calculation never writes data
+ * or changes commitment state, even when the selected budget shrinks.
+ */
+export function buildAdaptiveDailyPlan(input: {
+  missions: Mission[]
+  availableMin: number
+  accepted: string[]
+  options?: SuggestOptions
+}): AdaptiveDailyPlanSummary {
+  const budgetMin = Number.isFinite(input.availableMin) ? Math.max(0, Math.floor(input.availableMin)) : 0
+  const base = buildDailyPlan({ missions: input.missions, suggested: [], accepted: input.accepted })
+  const remainingMin = Math.max(0, budgetMin - base.committedMin)
+  const committedIds = new Set(base.committed.map((m) => m.id))
+  const candidates = input.missions.filter(
+    (m) => m.deletedAt === null && m.status === 'planned' && !committedIds.has(m.id),
+  )
+  const { suggested } = suggestMissions(candidates, remainingMin, {
+    ...input.options,
+    allowOversizeFallback: false,
+  })
+  const plan = buildDailyPlan({ missions: input.missions, suggested, accepted: input.accepted })
+  return {
+    ...plan,
+    budgetMin,
+    remainingMin,
+    unusedMin: Math.max(0, budgetMin - plan.totalMin),
+    overBudgetMin: Math.max(0, plan.committedMin - budgetMin),
+    noFit: candidates.length > 0 && plan.proposed.length === 0,
   }
 }
