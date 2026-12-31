@@ -2,6 +2,7 @@ import type { AscendDB } from '../database/db'
 import { db as defaultDb } from '../database/db'
 import { getSetting, setSetting } from '../database/settings'
 import type { LifeDomain } from '../database/schema'
+import { isBusinessDate } from '../lib/dates'
 import { LIFE_DOMAINS } from './onboarding'
 
 export type PlanningStyle = 'balanced' | 'quick' | 'deep'
@@ -19,6 +20,15 @@ export interface EnergyCheckIn {
   date: string
   level: EnergyLevel
 }
+
+/** An explicit available-time choice for one local day, separate from the accepted missions and preferences. */
+export interface DailyTimeBudget {
+  date: string
+  minutes: number
+  kind: 'preset' | 'custom'
+}
+
+export const DAILY_TIME_BUDGET_KEY = 'dailyTimeBudget'
 
 export const PLANNING_STYLES: { id: PlanningStyle; label: string; hint: string }[] = [
   { id: 'balanced', label: 'Balanced', hint: 'Highest priority first, then oldest.' },
@@ -210,6 +220,42 @@ export async function clearEnergyCheckIn(database: AscendDB = defaultDb): Promis
 export function energyForDate(checkIn: unknown, date: string): EnergyLevel | null {
   const clean = cleanEnergyCheckIn(checkIn)
   return clean && clean.date === date ? clean.level : null
+}
+
+/** Invalid or older settings/backup values never override the user's dynamic default. Zero is intentional. */
+export function cleanDailyTimeBudget(value: unknown): DailyTimeBudget | null {
+  if (!value || typeof value !== 'object') return null
+  const budget = value as Partial<DailyTimeBudget>
+  if (typeof budget.date !== 'string' || !isBusinessDate(budget.date)) return null
+  if (
+    typeof budget.minutes !== 'number' ||
+    !Number.isInteger(budget.minutes) ||
+    budget.minutes < 0 ||
+    budget.minutes > 9999 ||
+    (budget.kind !== 'preset' && budget.kind !== 'custom')
+  )
+    return null
+  return { date: budget.date, minutes: budget.minutes, kind: budget.kind }
+}
+
+export function dailyTimeBudgetForDate(value: unknown, date: string): DailyTimeBudget | null {
+  const budget = cleanDailyTimeBudget(value)
+  return budget?.date === date ? budget : null
+}
+
+/** Only an explicit user choice writes this key; it cannot change the daily plan or planning preferences. */
+export async function saveDailyTimeBudget(budget: DailyTimeBudget, database: AscendDB = defaultDb): Promise<void> {
+  const clean = cleanDailyTimeBudget(budget)
+  if (clean) await setSetting(database, DAILY_TIME_BUDGET_KEY, clean)
+}
+
+/** A reset affects only today's own override and never an already saved choice for another local day. */
+export async function clearDailyTimeBudget(date: string, database: AscendDB = defaultDb): Promise<void> {
+  if (!isBusinessDate(date)) return
+  await database.transaction('rw', database.settings, async () => {
+    const saved = await getSetting<unknown>(database, DAILY_TIME_BUDGET_KEY, null)
+    if (dailyTimeBudgetForDate(saved, date)) await setSetting(database, DAILY_TIME_BUDGET_KEY, null)
+  })
 }
 
 /**

@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import {
   DEFAULT_PREFERENCES,
+  cleanDailyTimeBudget,
   cleanEnergyCheckIn,
   cleanMissionSize,
   cleanPriorityAreas,
   cleanStyle,
   cleanTimeRange,
+  dailyTimeBudgetForDate,
   defaultEstimateFor,
   energyForDate,
   isHHMM,
@@ -113,5 +115,48 @@ describe('priority areas', () => {
     expect(priorityGoalIds(goals, ['career'])).toEqual(['g1', 'g3'])
     expect(priorityGoalIds(goals, [])).toEqual([])
     expect(priorityGoalIds(goals)).toEqual([])
+  })
+})
+
+describe('daily time budget', () => {
+  const day = '2026-12-18'
+  it('preserves a valid same-day preset or custom value, including zero and the upper bound', () => {
+    expect(cleanDailyTimeBudget({ date: day, minutes: 45, kind: 'preset' })).toEqual({
+      date: day,
+      minutes: 45,
+      kind: 'preset',
+    })
+    expect(dailyTimeBudgetForDate({ date: day, minutes: 0, kind: 'custom' }, day)).toEqual({
+      date: day,
+      minutes: 0,
+      kind: 'custom',
+    })
+    expect(cleanDailyTimeBudget({ date: day, minutes: 9999, kind: 'custom' })?.minutes).toBe(9999)
+  })
+
+  it('rejects invalid numbers, dates, kinds and malformed restored values', () => {
+    for (const minutes of [-1, 1.5, 10000, NaN, Infinity, -Infinity, '15', null, undefined]) {
+      expect(cleanDailyTimeBudget({ date: day, minutes, kind: 'custom' })).toBeNull()
+    }
+    for (const date of ['today', '2026-02-30', '2026-13-01', null, undefined]) {
+      expect(cleanDailyTimeBudget({ date, minutes: 15, kind: 'custom' })).toBeNull()
+    }
+    for (const kind of ['other', '', null, undefined]) {
+      expect(cleanDailyTimeBudget({ date: day, minutes: 15, kind })).toBeNull()
+    }
+    expect(cleanDailyTimeBudget(null)).toBeNull()
+    expect(cleanDailyTimeBudget(15)).toBeNull()
+    expect(cleanDailyTimeBudget([])).toBeNull()
+    expect(cleanDailyTimeBudget({})).toBeNull()
+  })
+
+  it('ignores both an earlier day and a future day, leaving the default calculation independent', () => {
+    const budget = { date: day, minutes: 55, kind: 'custom' }
+    expect(dailyTimeBudgetForDate(budget, '2026-12-17')).toBeNull()
+    expect(dailyTimeBudgetForDate(budget, '2026-12-19')).toBeNull()
+    expect(dailyTimeBudgetForDate(budget, day)?.minutes).toBe(55)
+    expect(
+      plannedMinutesNow({ missionSize: 'long', workingHours: { start: '09:00', end: '17:00' } }, '16:48', [25, 45]),
+    ).toBe(10)
   })
 })

@@ -9,6 +9,7 @@ import { Card, CardHeader } from '../../components/ui/Card'
 import { EmptyState } from '../../components/ui/EmptyState'
 import { Field, FormDialog } from '../../components/ui/FormDialog'
 import { repos } from '../../database/repositories'
+import { db } from '../../database/db'
 import { sumXp } from '../../services/xpLedger'
 import { lessonPracticeUrl } from '../../services/coursePractice'
 import type { LifeDomain, Mission, Priority } from '../../database/schema'
@@ -21,6 +22,7 @@ import { sortForToday } from '../../services/calculations/dashboard'
 import { rescheduleMission, skipMission } from '../../services/missionActions'
 import { DOMAIN_LABEL } from '../../services/onboarding'
 import {
+  DAILY_TIME_BUDGET_KEY,
   DEFAULT_MISSION_SIZE,
   DEFAULT_PLANNING_STYLE,
   ENERGY_LEVELS,
@@ -28,26 +30,29 @@ import {
   NO_CHECKIN,
   NO_RANGE,
   PLANNING_STYLES,
+  cleanDailyTimeBudget,
+  clearDailyTimeBudget,
   clearEnergyCheckIn,
+  dailyTimeBudgetForDate,
   energyForDate,
   isQuietTime,
   plannedMinutesNow,
   priorityGoalIds,
+  saveDailyTimeBudget,
   saveEnergyCheckIn,
+  type DailyTimeBudget,
   type EnergyCheckIn,
   type MissionSize,
   type PlanningStyle,
   type TimeRange,
 } from '../../services/planning'
 import {
-  NO_DAILY_PLAN,
   acceptPlanMission,
   buildAdaptiveDailyPlan,
   confirmDailyPlan,
   missionEstimate,
   planAcceptedIds,
   reopenDailyPlan,
-  type DailyPlanState,
 } from '../../services/dailyPlan'
 import { useUi } from '../../stores/ui'
 import { FinishDialog, RescheduleDialog } from './dialogs'
@@ -56,6 +61,12 @@ import { GoalWhy } from '../../components/ui/GoalWhy'
 import { trash } from '../../lib/trash'
 
 const TIMES = [20, 45, 90, 120]
+
+interface BudgetEdit {
+  date: string
+  choice: DailyTimeBudget | null
+  status: 'saving' | 'saved' | 'failed'
+}
 
 export function TodayTab() {
   const [tz] = useSetting('timezone', 'Asia/Kolkata')
@@ -66,7 +77,8 @@ export function TodayTab() {
   const [quietHours] = useSetting<TimeRange | null>('quietHours', NO_RANGE)
   const [priorityAreas] = useSetting<LifeDomain[]>('priorityAreas', NO_AREAS)
   const [checkIn] = useSetting<EnergyCheckIn | null>('energyCheckIn', NO_CHECKIN)
-  const [savedPlan] = useSetting<DailyPlanState | null>('dailyPlan', NO_DAILY_PLAN)
+  // Wait for both persisted planning values before making any new recommendations.
+  const planSettings = useLiveQuery(() => db.settings.bulkGet(['dailyPlan', DAILY_TIME_BUDGET_KEY]), [])
   const today = useLocalDay(tz)
   const nowTime = hhmmIn(tz)
   const energy = energyForDate(checkIn, today)
@@ -79,8 +91,7 @@ export function TodayTab() {
   const openQuickAdd = useUi((s) => s.openQuickAdd)
   const t = useTimer()
   const trainingSession = useLiveQuery(readTraining, [])
-  const [picked, setPicked] = useState<number | null>(null)
-  const [custom, setCustom] = useState('')
+  const [budgetEdit, setBudgetEdit] = useState<BudgetEdit | null>(null)
   const [logging, setLogging] = useState(false)
   const [activityMessage, setActivityMessage] = useState('')
   const [finishing, setFinishing] = useState<Mission | null>(null)
@@ -92,10 +103,27 @@ export function TodayTab() {
   const [planEstimate, setPlanEstimate] = useState('')
   const [planPriority, setPlanPriority] = useState<Priority>('medium')
 
+  if (!missions || !planSettings) return null
+  const savedPlan = planSettings[0]?.value
+  const savedBudget = dailyTimeBudgetForDate(planSettings[1]?.value, today)
+  const edit = budgetEdit?.date === today ? budgetEdit : null
+  const matchesSaved = edit?.choice?.minutes === savedBudget?.minutes && edit?.choice?.kind === savedBudget?.kind
+  // Keep the input responsive while IndexedDB saves, then hand control back to the observed setting.
+  // Ignore an old day's draft even when this page remains mounted overnight.
+  if (edit?.status === 'saved' && matchesSaved) setBudgetEdit(null)
+  const budgetSaving = edit?.status === 'saving' || (edit?.status === 'saved' && !matchesSaved)
+  const budgetChoice = edit && edit.status !== 'failed' ? edit.choice : savedBudget
   const defaultAvailable = plannedMinutesNow({ missionSize, workingHours }, nowTime, preferred)
-  const available = picked ?? defaultAvailable
-  const times = [...new Set([...preferred, defaultAvailable, ...TIMES])].sort((a, b) => a - b)
-  const minutes = custom ? Number(custom) || 0 : available
+  const available = budgetChoice?.minutes ?? defaultAvailable
+  const custom = budgetChoice?.kind === 'custom' ? String(budgetChoice.minutes) : ''
+  const times = [
+    ...new Set([
+      ...preferred,
+      defaultAvailable,
+      ...TIMES,
+      ...(budgetChoice?.kind === 'preset' ? [budgetChoice.minutes] : []),
+    ]),
+  ].sort((a, b) => a - b)
   const styleInfo = PLANNING_STYLES.find((s) => s.id === style) ?? PLANNING_STYLES[0]!
   const context = [
     `Style: ${styleInfo.label}`,
@@ -105,11 +133,10 @@ export function TodayTab() {
     priorityAreas.length > 0 ? `Priority areas: ${priorityAreas.map((a) => DOMAIN_LABEL[a]).join(', ')}` : null,
   ].filter(Boolean)
 
-  if (!missions) return null
   const acceptedIds = planAcceptedIds(savedPlan, today)
   const plan = buildAdaptiveDailyPlan({
     missions,
-    availableMin: minutes,
+    availableMin: available,
     accepted: acceptedIds,
     options: { style, energy, quiet, priorityGoalIds: priorityGoalIds(goals ?? [], priorityAreas) },
   })
@@ -120,6 +147,19 @@ export function TodayTab() {
     done.map((m) => [m.id, sumXp((xpEvents ?? []).filter((event) => event.sourceId === (m.xpSourceId ?? m.id)))]),
   )
   const timerMission = t.timer ? missions.find((m) => m.id === t.timer!.missionId) : undefined
+
+  async function chooseBudget(choice: DailyTimeBudget | null) {
+    if (choice && !cleanDailyTimeBudget(choice)) return
+    const request: BudgetEdit = { date: today, choice, status: 'saving' }
+    setBudgetEdit(request)
+    try {
+      if (choice) await saveDailyTimeBudget(choice)
+      else await clearDailyTimeBudget(today)
+      setBudgetEdit((current) => (current === request ? { ...request, status: 'saved' } : current))
+    } catch {
+      setBudgetEdit((current) => (current === request ? { ...request, status: 'failed' } : current))
+    }
+  }
 
   async function resolveEarlier(mission: Mission, action: 'move' | 'close') {
     setCarryoverBusy(mission.id)
@@ -317,12 +357,9 @@ export function TodayTab() {
               type="button"
               className={`chip-toggle ${!custom && available === x ? 'on' : ''}`}
               aria-pressed={!custom && available === x}
-              onClick={() => {
-                setCustom('')
-                setPicked(x)
-              }}
+              onClick={() => void chooseBudget({ date: today, minutes: x, kind: 'preset' })}
             >
-              {x < 120 ? `${x} min` : '2 hours'}
+              {x === 120 ? '2 hours' : `${x} min`}
             </button>
           ))}
           <input
@@ -331,9 +368,26 @@ export function TodayTab() {
             aria-label="Custom minutes"
             placeholder="Custom min"
             value={custom}
-            onChange={(e) => setCustom(e.target.value.replace(/\D/g, '').slice(0, 4))}
+            onChange={(e) => {
+              const value = e.target.value
+              if (value === '') void chooseBudget(null)
+              else if (/^\d{1,4}$/.test(value))
+                void chooseBudget({ date: today, minutes: Number(value), kind: 'custom' })
+            }}
           />
+          <Button variant="ghost" disabled={!budgetChoice} onClick={() => void chooseBudget(null)}>
+            Use default
+          </Button>
         </div>
+        <p role="status" className={`mt-2 text-xs ${edit?.status === 'failed' ? 'text-warning' : 'text-muted'}`}>
+          {edit?.status === 'failed'
+            ? 'Time budget could not be saved. Your previous choice is kept; try again.'
+            : budgetSaving
+              ? 'Saving time budget…'
+              : budgetChoice
+                ? 'Time budget saved for today.'
+                : `Using your planning default (${defaultAvailable} min).`}
+        </p>
         <p className="mt-2 text-xs text-muted">
           This is your total time budget for unfinished work, including missions already accepted or in progress.
         </p>
@@ -376,6 +430,7 @@ export function TodayTab() {
             plan.proposed.length > 0 ? (
               <Button
                 variant="primary"
+                disabled={budgetSaving}
                 onClick={() =>
                   void confirmDailyPlan(
                     today,
@@ -445,7 +500,7 @@ export function TodayTab() {
                       {missionEstimate(m)} min{m.estimateMin ? '' : ' (assumed)'}
                     </p>
                   </div>
-                  <Button onClick={() => void acceptPlanMission(today, m.id)}>
+                  <Button disabled={budgetSaving} onClick={() => void acceptPlanMission(today, m.id)}>
                     <Check size={15} aria-hidden /> Accept
                   </Button>
                   <Button

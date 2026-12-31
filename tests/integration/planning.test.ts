@@ -4,11 +4,16 @@ import { getSetting, setSetting } from '../../src/database/settings'
 import { createBackup, restoreBackup, validateBackup } from '../../src/services/backup/backup'
 import { saveOnboarding } from '../../src/services/onboarding'
 import {
+  DAILY_TIME_BUDGET_KEY,
+  clearDailyTimeBudget,
   clearEnergyCheckIn,
+  dailyTimeBudgetForDate,
   energyForDate,
   loadPlanningPreferences,
+  saveDailyTimeBudget,
   saveEnergyCheckIn,
   savePlanningPreferences,
+  type DailyTimeBudget,
 } from '../../src/services/planning'
 import { DEFAULT_PREFERENCES } from '../../src/services/planning'
 
@@ -119,5 +124,74 @@ describe('planning preferences', () => {
       quietHours: { start: '21:00', end: '06:00' },
     })
     expect(energyForDate(await getSetting(db, 'energyCheckIn', null), '2026-12-18')).toBe('low')
+  })
+})
+
+describe('persisted daily time budget', () => {
+  const day = '2026-12-18'
+  const tomorrow = '2026-12-19'
+  const custom = { date: day, minutes: 15, kind: 'custom' } as const
+
+  it('saves explicit choices for their day and restores them after reopening without touching accepted missions, XP or preferences', async () => {
+    await savePlanningPreferences(
+      { style: 'quick', missionSize: 'long', workingHours: { start: '09:00', end: '17:00' } },
+      db,
+    )
+    await setSetting(db, 'preferredDurations', [25, 45])
+    const accepted = { date: day, accepted: ['already-accepted'] }
+    await setSetting(db, 'dailyPlan', accepted)
+    const preferences = await loadPlanningPreferences(db)
+    const before = await db.settings.toArray()
+    expect(dailyTimeBudgetForDate(await getSetting(db, DAILY_TIME_BUDGET_KEY, null), day)).toBeNull()
+    expect(await db.settings.toArray()).toEqual(before)
+    await saveDailyTimeBudget(custom, db)
+    db.close()
+    await db.open()
+    expect(dailyTimeBudgetForDate(await getSetting(db, DAILY_TIME_BUDGET_KEY, null), day)).toEqual(custom)
+    expect(dailyTimeBudgetForDate(await getSetting(db, DAILY_TIME_BUDGET_KEY, null), tomorrow)).toBeNull()
+    expect(await getSetting(db, 'dailyPlan', null)).toEqual(accepted)
+    expect(await loadPlanningPreferences(db)).toEqual(preferences)
+    expect(await getSetting(db, 'preferredDurations', null)).toEqual([25, 45])
+    expect(await db.xpEvents.toArray()).toEqual([])
+  })
+
+  it('stores the latest rapid edit, including zero, and clears only the requested day', async () => {
+    await Promise.all([
+      saveDailyTimeBudget({ date: day, minutes: 25, kind: 'preset' }, db),
+      saveDailyTimeBudget(custom, db),
+      saveDailyTimeBudget({ date: day, minutes: 0, kind: 'custom' }, db),
+    ])
+    expect(dailyTimeBudgetForDate(await getSetting(db, DAILY_TIME_BUDGET_KEY, null), day)?.minutes).toBe(0)
+    await clearDailyTimeBudget(tomorrow, db)
+    expect(dailyTimeBudgetForDate(await getSetting(db, DAILY_TIME_BUDGET_KEY, null), day)?.minutes).toBe(0)
+    await clearDailyTimeBudget(day, db)
+    expect(await getSetting(db, DAILY_TIME_BUDGET_KEY, null)).toBeNull()
+    await saveDailyTimeBudget({ date: tomorrow, minutes: 45, kind: 'preset' }, db)
+    await clearDailyTimeBudget(day, db)
+    expect(dailyTimeBudgetForDate(await getSetting(db, DAILY_TIME_BUDGET_KEY, null), tomorrow)?.minutes).toBe(45)
+  })
+
+  it('ignores invalid writes, tolerates damaged stored values and restores valid backups only for their day', async () => {
+    await saveDailyTimeBudget(custom, db)
+    for (const bad of [
+      { ...custom, minutes: -1 },
+      { ...custom, minutes: 10000 },
+      { ...custom, minutes: 1.5 },
+      { ...custom, minutes: NaN },
+      { ...custom, kind: 'bogus' },
+      { ...custom, date: '2026-02-30' },
+    ]) {
+      await saveDailyTimeBudget(bad as DailyTimeBudget, db)
+    }
+    expect(await getSetting(db, DAILY_TIME_BUDGET_KEY, null)).toEqual(custom)
+    const backup = JSON.parse(JSON.stringify(await createBackup(db)))
+    expect((await validateBackup(backup, db)).ok).toBe(true)
+    await setSetting(db, DAILY_TIME_BUDGET_KEY, { date: day, minutes: '15', kind: 'custom' })
+    expect(dailyTimeBudgetForDate(await getSetting(db, DAILY_TIME_BUDGET_KEY, null), day)).toBeNull()
+    await restoreBackup(db, backup)
+    expect(dailyTimeBudgetForDate(await getSetting(db, DAILY_TIME_BUDGET_KEY, null), day)).toEqual(custom)
+    expect(dailyTimeBudgetForDate(await getSetting(db, DAILY_TIME_BUDGET_KEY, null), tomorrow)).toBeNull()
+    await clearDailyTimeBudget(day, db)
+    expect(await getSetting(db, DAILY_TIME_BUDGET_KEY, null)).toBeNull()
   })
 })
