@@ -1,0 +1,90 @@
+name: Adaptive budget persistence QA
+on:
+  push:
+    branches: [qa/adaptive-budget-persistence]
+permissions:
+  contents: read
+concurrency:
+  group: adaptive-budget-persistence-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  debug-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Verify exact sprint source
+        shell: bash
+        run: |
+          BASE=571cee8b312d2e4610bc63c7c9e0b64da2036c65
+          test "$(git rev-parse HEAD^)" = "$BASE"
+          test "$(git rev-parse "$BASE^{tree}")" = 19df63598ed96c35641e32fcdb6476dbfba78de1
+          test "$(git diff --name-only "$BASE" HEAD)" = .github/workflows/adaptive-budget-qa.yml
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Install Android build SDK
+        shell: bash
+        run: |
+          SDK="${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}"
+          SDKM=$(find "$SDK" -path '*cmdline-tools/*/bin/sdkmanager' -type f | head -1)
+          test -x "$SDKM"
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
+          yes | "$SDKM" --licenses >/dev/null || true
+          "$SDKM" "platform-tools" "platforms;android-37.0" "build-tools;37.0.0"
+      - name: Build DEBUG APK only
+        shell: bash
+        run: |
+          test ! -e android/keystore.properties
+          chmod +x android/gradlew
+          pnpm android:build
+          APK=android/app/build/outputs/apk/debug/app-debug.apk
+          test -s "$APK"
+          "$ANDROID_HOME/build-tools/37.0.0/apksigner" verify --print-certs "$APK"
+          sha256sum "$APK"
+      - name: Enable KVM for ephemeral emulator
+        shell: bash
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Install and launch debug APK
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          emulator-boot-timeout: 600
+          disable-animations: true
+          emulator-options: -no-window -no-snapshot -no-audio -no-boot-anim -gpu swiftshader_indirect
+          script: bash -eo pipefail -c 'bash scripts/android-smoke.sh android/app/build/outputs/apk/debug/app-debug.apk smoke.png | tee native-smoke.log'
+      - name: Preserve smoke evidence only
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: adaptive-budget-native-debug-smoke
+          path: |
+            smoke.png
+            native-smoke.log
+          if-no-files-found: warn
+          retention-days: 7
+      - name: Full browser regression
+        env:
+          UPDATE_PUBLIC_KEY: ''
+        run: |
+          pnpm exec playwright install --with-deps chromium
+          pnpm test:e2e
