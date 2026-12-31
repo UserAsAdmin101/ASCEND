@@ -6,6 +6,13 @@
 - Recognize legacy incline push-up and bodyweight squat names when suggesting a workout from existing history. Keep existing workout data and quick logs intact.
 - Simplify Training by removing the redundant standalone skill-tree panel and updating the onboarding tour.
 
+## 0.12.4 - Adaptive daily planning
+
+- Choose a total time budget for your unfinished missions. Accepted and running missions reserve their estimated time first, and new suggestions fit only the remaining capacity.
+- See committed minutes, available time, suggestions and any over-budget warning without losing your existing commitments. The planner no longer recommends a task that exceeds the available time.
+- Today's preset or custom time budget, including zero minutes, stays saved across reopening ASCEND. **Use default** returns to your planning preferences, and a new local day starts from the default automatically.
+- Planning still works offline. These changes require no new permissions or database schema migration; existing mission history, accepted plans and earned XP are preserved.
+
 ## 0.12.0 - Offline music practice (2026-12-19)
 
 - Learn now has 22 guitar lessons and 18 singing lessons. New workshops cover F shapes, chord changes, lead guitar, voice control, falsetto, vibrato and Hindustani ornaments.
