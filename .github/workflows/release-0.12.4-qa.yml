@@ -1,0 +1,266 @@
+name: ASCEND v0.12.4 signed release QA (no publish)
+on:
+  push:
+    branches: [qa/release-0.12.4-dry-run-v2]
+permissions:
+  contents: read
+concurrency:
+  group: release-0.12.4-qa
+  cancel-in-progress: false
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      # The Ed25519 public key the app verifies signatures with (docs/UPDATES.md).
+      UPDATE_PUBLIC_KEY: ${{ vars.UPDATE_PUBLIC_KEY }}
+      # A separate releases repository is optional. Unset means "this repository".
+      RELEASES_REPO: UserAsAdmin101/ASCEND
+      DRY_RUN: 'true'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+
+      - name: Verify exact versioned release source
+        run: |
+          BASE=ba4655f86a62a0ec290e55e17945bc4be274ca26
+          test "$(git rev-parse HEAD^)" = "$BASE"
+          test "$(git rev-parse "$BASE^{tree}")" = 172c21ce73336be350f7b8b48e428a156dcc4191
+          test "$(git diff --name-only "$BASE" HEAD)" = .github/workflows/release-0.12.4-qa.yml
+          test "$(node -p 'require("./package.json").version')" = 0.12.4
+
+      - name: Say what this run does
+        run: |
+          if [ "$DRY_RUN" = "true" ]; then
+            echo "Dry run: the release files are built and kept as artifacts, nothing is published."
+          else
+            echo "Release run: the files are built and published to $RELEASES_REPO."
+          fi
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12
+
+      # Node 24, not 22: the Capacitor CLI stops with "requires NodeJS >=24.0.0"
+      # during `cap sync`, which `pnpm android:release` runs.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      # typecheck, lint, tests and formatting: nothing is published from a tree
+      # that would fail on the owner's machine either.
+      - name: Check
+        run: pnpm check
+
+      - name: Check browser workflows
+        # Android bridge fixtures serve unsigned mock manifests. Only this test build uses them.
+        # The production bundle below is rebuilt with the release verification key.
+        env:
+          UPDATE_PUBLIC_KEY: ''
+        run: |
+          pnpm exec playwright install --with-deps chromium
+          pnpm test:e2e
+
+      - name: Build the web bundle
+        run: pnpm build
+
+      - name: Package the web bundle
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          (cd dist && zip -qr "../ascend-web-$VERSION.zip" .)
+          ls -l "ascend-web-$VERSION.zip"
+          sha256sum "ascend-web-$VERSION.zip"
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      # The runner image already carries the Android SDK. android-actions/setup-android
+      # is not used: it installs the legacy "tools" package, which the current
+      # cmdline-tools repositories no longer have, so it fails before the build.
+      # The two packages this project compiles against are installed here instead.
+      - name: Android SDK
+        run: |
+          SDK="${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}"
+          SDKM=$(find "$SDK" -path '*cmdline-tools/*/bin/sdkmanager' -type f | head -1)
+          echo "SDK=$SDK sdkmanager=$SDKM"
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
+          yes | "$SDKM" --licenses > /dev/null || true
+          "$SDKM" "platform-tools" "platforms;android-37.0" "build-tools;37.0.0"
+
+      - name: Write the release keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "ANDROID_KEYSTORE_BASE64 is not set. See docs/UPDATES.md: the signing key must never change."
+            exit 1
+          fi
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > android/ascend-release.jks
+          {
+            echo "storeFile=ascend-release.jks"
+            echo "storePassword=$STORE_PASSWORD"
+            echo "keyAlias=$KEY_ALIAS"
+            echo "keyPassword=$KEY_PASSWORD"
+          } > android/keystore.properties
+
+      - name: Build the signed APK
+        run: |
+          # The wrapper is committed from Windows, which does not keep the
+          # executable bit; without this Gradle cannot start on a Linux runner.
+          chmod +x android/gradlew
+          pnpm android:release
+
+      - name: Name the release files
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          cp android/app/build/outputs/apk/release/app-release.apk "ascend-$VERSION.apk"
+          ls -l "ascend-$VERSION.apk"
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+
+      # An APK can build and still be dead on a phone: 0.7.0 was published and
+      # crashed before its first screen, and only a device showed it. This step
+      # runs the exact file that would be uploaded, and stops the workflow unless
+      # the app starts AND its web bundle calls notifyAppReady() — the report the
+      # native updater needs, and the same gate a real phone applies before it
+      # keeps an update. It runs on dry runs too.
+      - name: Enable KVM for the emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' \
+            | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Prepare signed in-place upgrade smoke
+        run: |
+          curl -fsSLo ascend-0.12.3.apk https://github.com/UserAsAdmin101/ASCEND/releases/download/v0.12.3/ascend-0.12.3.apk
+          printf '%s  %s\n' 6db456850347b679cf38e8683436d010cdf184ab85919d4558330becddba3e46 ascend-0.12.3.apk | sha256sum -c -
+          cat > /tmp/ascend-upgrade-0.12.4.sh <<'SH'
+          set -euo pipefail
+          OLD=ascend-0.12.3.apk
+          NEW=ascend-0.12.4.apk
+          APP=app.ascend.desktop
+          BT="$ANDROID_HOME/build-tools/37.0.0"
+          certs() { "$BT/apksigner" verify --print-certs "$1" | sed -n 's/^Signer #[0-9][0-9]* certificate SHA-256 digest: //p' | sort; }
+          old_cert=$(certs "$OLD"); new_cert=$(certs "$NEW")
+          test "$old_cert" = 8237c208d3225ceec14f6ccc3f22677a17b57c5021c01301aff259842fe5e880
+          test "$old_cert" = "$new_cert"
+          "$BT/aapt" dump badging "$OLD" | grep -F "package: name='${APP}' versionCode='27' versionName='0.12.3'"
+          "$BT/aapt" dump badging "$NEW" | grep -F "package: name='${APP}' versionCode='28' versionName='0.12.4'"
+          bash scripts/android-smoke.sh "$OLD" prior-smoke.png
+          adb shell dumpsys package "$APP" | tr -d '\r' > prior-package.txt
+          first=$(sed -n 's/^[[:space:]]*firstInstallTime=//p' prior-package.txt | head -1)
+          test -n "$first"
+          uid_before=$(adb shell pm list packages -U "$APP" | tr -d '\r')
+          test -n "$uid_before"
+          adb shell am force-stop "$APP"
+          adb install -r "$NEW"
+          adb shell dumpsys package "$APP" | tr -d '\r' > candidate-package.txt
+          test "$first" = "$(sed -n 's/^[[:space:]]*firstInstallTime=//p' candidate-package.txt | head -1)"
+          test "$uid_before" = "$(adb shell pm list packages -U "$APP" | tr -d '\r')"
+          grep -q 'versionCode=28' candidate-package.txt
+          grep -q 'versionName=0.12.4' candidate-package.txt
+          adb logcat -c
+          adb shell am start -W -n "$APP/.MainActivity"
+          for _ in $(seq 1 45); do
+            adb logcat -d > candidate-logcat.txt
+            if grep -q 'FATAL EXCEPTION' candidate-logcat.txt; then exit 1; fi
+            if grep -q 'Current bundle loaded successfully' candidate-logcat.txt; then break; fi
+            sleep 2
+          done
+          grep -q 'Current bundle loaded successfully' candidate-logcat.txt
+          test -n "$(adb shell pidof "$APP" | tr -d '\r')"
+          adb exec-out screencap -p > smoke.png
+          echo 'UPGRADE OK: identical signing cert, 27 to 28, install -r, firstInstallTime and UID unchanged, both builds healthy.'
+          SH
+
+      - name: Verify signed in-place upgrade on an emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          emulator-boot-timeout: 600
+          disable-animations: true
+          emulator-options: -no-window -no-snapshot -no-audio -no-boot-anim -gpu swiftshader_indirect
+          script: bash /tmp/ascend-upgrade-0.12.4.sh
+
+      # The app refuses any manifest it cannot verify once UPDATE_PUBLIC_KEY is
+      # set, so a run without the signing secret would publish a file that no
+      # install accepts. Fail here, before the long build, not at the download.
+      - name: Refuse a release that cannot be signed
+        env:
+          UPDATE_SIGNING_KEY: ${{ secrets.UPDATE_SIGNING_KEY }}
+        run: |
+          if [ -n "$UPDATE_PUBLIC_KEY" ] && [ -z "$UPDATE_SIGNING_KEY" ]; then
+            echo "UPDATE_PUBLIC_KEY is set but UPDATE_SIGNING_KEY is empty: every install would refuse this release."
+            echo "Add the secret (docs/UPDATES.md step 4) or remove the variable."
+            exit 1
+          fi
+
+      - name: Write latest.json
+        env:
+          UPDATE_SIGNING_KEY: ${{ secrets.UPDATE_SIGNING_KEY }}
+          RELEASE_NOTES: |
+            Accepted and running missions reserve time before suggestions.
+            Recommendations fit the remaining time budget, with over-budget and no-fit warnings.
+            Daily preset or custom budgets persist offline and reset to preferences on a new local day.
+            Existing commitments, mission history and XP remain unchanged; no database schema migration.
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          node -e "require('fs').writeFileSync('notes.json', JSON.stringify((process.env.RELEASE_NOTES || '').split('\n').map((s) => s.trim()).filter(Boolean)))"
+          node scripts/release-manifest.mjs \
+            --web "ascend-web-$VERSION.zip" \
+            --apk "ascend-$VERSION.apk" \
+            --release-repo "$RELEASES_REPO" \
+            --tag "v$VERSION" \
+            --notes-file notes.json \
+            --out latest.json
+          if [ -n "$UPDATE_PUBLIC_KEY" ] && ! grep -q '"signature"' latest.json; then
+            echo "latest.json has no signature, but the app refuses an unsigned release."
+            exit 1
+          fi
+          cat latest.json
+
+      - name: Verify signed manifest and exact artifact hashes
+        run: |
+          node --input-type=module <<'JS'
+          import {createHash, createPublicKey, verify} from 'node:crypto';
+          import {readFileSync} from 'node:fs';
+          import {manifestPayload} from './scripts/release-manifest.mjs';
+          const m = JSON.parse(readFileSync('latest.json','utf8'));
+          const k = (process.env.UPDATE_PUBLIC_KEY || '').trim().toLowerCase();
+          if (!/^[0-9a-f]{64}$/.test(k) || !/^[0-9a-f]{128}$/.test(m.signature || '')) throw Error('Missing or invalid signing material');
+          const pub = createPublicKey({key:Buffer.concat([Buffer.from('302a300506032b6570032100','hex'),Buffer.from(k,'hex')]),format:'der',type:'spki'});
+          if (!verify(null,Buffer.from(manifestPayload(m)),pub,Buffer.from(m.signature,'hex'))) throw Error('Manifest signature invalid');
+          if (m.version !== '0.12.4' || m.versionCode !== 28 || m.schemaVersion !== 13 || m.minNativeVersionCode !== 28) throw Error('Manifest version mismatch');
+          for (const [kind,name] of [['apk','ascend-0.12.4.apk'],['web','ascend-web-0.12.4.zip']]) {
+            const bytes=readFileSync(name); const digest=createHash('sha256').update(bytes).digest('hex');
+            if (m[kind].url !== 'https://github.com/UserAsAdmin101/ASCEND/releases/download/v0.12.4/'+name || m[kind].sha256!==digest || m[kind].size!==bytes.length) throw Error('Artifact mismatch: '+name);
+            console.log(name, digest, bytes.length);
+          }
+          console.log('VERIFIED signed manifest for v0.12.4');
+          JS
+
+      - name: Keep the files as artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: ascend-release
+          path: |
+            ascend-web-*.zip
+            ascend-0.12.4.apk
+            latest.json
+            smoke.png
+            prior-smoke.png
+          retention-days: 7
