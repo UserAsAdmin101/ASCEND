@@ -6,6 +6,12 @@
 - Recognize legacy incline push-up and bodyweight squat names when suggesting a workout from existing history. Keep existing workout data and quick logs intact.
 - Simplify Training by removing the redundant standalone skill-tree panel and updating the onboarding tour.
 
+## 0.12.5 - Offline Plan Coach
+
+- Open Today and select **What should I do next?** for one recommended action based on your time budget, mission priorities, commitments and goals.
+- Resume running or paused work first, or review overloaded plans before taking on more. The coach explains why its suggestion fits.
+- The coach is rule-based and works offline without API costs, new permissions, changes to your plan or database migrations.
+
 ## 0.12.4 - Adaptive daily planning
 
 - Choose a total time budget for your unfinished missions. Accepted and running missions reserve their estimated time first, and new suggestions fit only the remaining capacity.
