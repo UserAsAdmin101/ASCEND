@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 import { openSeeded, watchForErrors } from './seed'
 
@@ -83,4 +84,35 @@ test('Plan Coach shows no-work states and its recommended mission opens the righ
   await coach.getByRole('link', { name: 'Subnetting drill' }).click()
   await expect(page).toHaveURL(/\/missions\/mission\/mis-today-1$/)
   await expect(page.locator('#main')).toContainText('Subnetting drill')
+})
+
+test('expanded Plan Coach is accessible at mobile widths in light and dark', async ({ page }, testInfo) => {
+  await page.addInitScript(() => {
+    document.addEventListener('DOMContentLoaded', () => {
+      const style = document.createElement('style')
+      style.textContent = '*,*::before,*::after{animation:none!important;transition:none!important}'
+      document.head.append(style)
+    })
+  })
+  await page.setViewportSize({ width: 390, height: 844 })
+  await openSeeded(page)
+  await page.goto('/missions/today')
+  const main = page.locator('#main')
+  const coach = main.getByRole('region', { name: 'Plan Coach' })
+  await main.getByRole('textbox', { name: 'Custom minutes' }).fill('30')
+  await coach.getByRole('button', { name: 'What should I do next?' }).click()
+  await expect(coach.getByRole('link', { name: 'Subnetting drill' })).toBeVisible()
+  const audit = async () => {
+    const results = await new AxeBuilder({ page })
+      .include('[aria-labelledby="plan-coach-title"]')
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+      .analyze()
+    expect(results.violations).toEqual([])
+  }
+  await audit()
+  await coach.screenshot({ path: testInfo.outputPath('plan-coach-light.png') })
+  await page.getByRole('button', { name: 'Switch to dark theme' }).click()
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+  await audit()
+  await coach.screenshot({ path: testInfo.outputPath('plan-coach-dark.png') })
 })
