@@ -1,0 +1,109 @@
+name: Publish verified ASCEND v0.12.5
+on:
+  push:
+    branches: [ops/publish-verified-0.12.5]
+permissions:
+  actions: read
+  contents: write
+concurrency:
+  group: publish-verified-0.12.5
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      GH_TOKEN: ${{ github.token }}
+      UPDATE_PUBLIC_KEY: ${{ vars.UPDATE_PUBLIC_KEY }}
+      BASE: 55644387e27464bb4dfc0800f6cee13c3131e1b8
+      QA_HEAD: 1d9e7aa4c04f1be8eb11c3fdee880a6ce3b360ff
+      QA_RUN: '53164956986'
+      ARTIFACT_ID: '18412187798'
+      ARCHIVE_SHA: 56aeff6098bb781b0eb9b775371dcb9151c64db0147e95695908b89f1f68c466
+      TAG: v0.12.5
+      REPO: UserAsAdmin101/ASCEND
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Verify owner-authorized exact release and no conflicts
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = "$REPO"
+          test "$(git rev-parse HEAD^)" = "$BASE"
+          test "$(git rev-parse "$BASE^{tree}")" = 548a0bed570d4625ed4250889d7c33f06493c9d9
+          test "$(git diff --name-only "$BASE" HEAD)" = .github/workflows/publish-verified-0.12.5.yml
+          test "$(gh api "repos/$REPO/git/ref/heads/main" --jq .object.sha)" = "$BASE"
+          test "$(gh api "repos/$REPO/releases/latest" --jq .tag_name)" = v0.12.4
+          test "$(gh api "repos/$REPO/git/matching-refs/tags/$TAG" --jq "[.[] | select(.ref==\"refs/tags/$TAG\")] | length")" = 0
+          test "$(gh api --paginate "repos/$REPO/releases?per_page=100" | jq -s --arg t "$TAG" 'add | map(select(.tag_name==$t)) | length')" = 0
+          gh api "repos/$REPO/actions/runs/$QA_RUN" | jq -e --arg sha "$QA_HEAD" '.head_sha==$sha and .conclusion=="success" and .event=="push" and .head_branch=="qa/release-0.12.5-dry-run"' >/dev/null
+          gh api "repos/$REPO/actions/artifacts/$ARTIFACT_ID" | jq -e --arg sha "$QA_HEAD" --arg digest "sha256:$ARCHIVE_SHA" --argjson run "$QA_RUN" '.workflow_run.id==$run and .workflow_run.head_sha==$sha and .name=="ascend-release" and .digest==$digest and .expired==false' >/dev/null
+      - name: Obtain and verify exact signed QA artifacts
+        run: |
+          set -euo pipefail
+          gh api "repos/$REPO/actions/artifacts/$ARTIFACT_ID/zip" > candidate.zip
+          printf '%s  candidate.zip\n' "$ARCHIVE_SHA" | sha256sum -c -
+          python3 - <<'PY'
+          import zipfile, pathlib
+          names={"ascend-0.12.5.apk","ascend-web-0.12.5.zip","latest.json","smoke.png","prior-smoke.png"}
+          with zipfile.ZipFile("candidate.zip") as z:
+              if set(z.namelist())!=names or z.testzip() is not None:
+                  raise RuntimeError("Artifact ZIP contents mismatch")
+              for n in ("ascend-0.12.5.apk","ascend-web-0.12.5.zip","latest.json"):
+                  pathlib.Path(n).write_bytes(z.read(n))
+          PY
+          printf '%s  %s\n' fb18706ea6a0e48298edfadc2c99e45b27e554cbc654acb6c66a5dc32a17452a ascend-0.12.5.apk 3836dbdc25fb0bc08f87ec23d35e282953c90e283271387b662045495c744b93 ascend-web-0.12.5.zip c83dd4a56a6ee97812b3ccc605e6c05143922960e470caef851ff7392697014e latest.json | sha256sum -c -
+          node --input-type=module <<'JS'
+          import {createHash,createPublicKey,verify} from 'node:crypto';
+          import {readFileSync} from 'node:fs';
+          import {manifestPayload} from './scripts/release-manifest.mjs';
+          const m=JSON.parse(readFileSync('latest.json','utf8'));
+          const k=(process.env.UPDATE_PUBLIC_KEY||'').trim().toLowerCase();
+          if(!/^[0-9a-f]{64}$/.test(k)||!/^[0-9a-f]{128}$/.test(m.signature||'')) throw Error('Missing signing material');
+          if(createHash('sha256').update(Buffer.from(k,'hex')).digest('hex')!=='338b94e1401a780d638dca5492153a37932902463bd23015e95be1baefad8549') throw Error('Public key differs from published baseline');
+          const pub=createPublicKey({key:Buffer.concat([Buffer.from('302a300506032b6570032100','hex'),Buffer.from(k,'hex')]),format:'der',type:'spki'});
+          if(!verify(null,Buffer.from(manifestPayload(m)),pub,Buffer.from(m.signature,'hex'))) throw Error('Signature invalid');
+          if(m.version!=='0.12.5'||m.versionCode!==29||m.schemaVersion!==13||m.minNativeVersionCode!==29) throw Error('Manifest version mismatch');
+          for(const [kind,name] of [['apk','ascend-0.12.5.apk'],['web','ascend-web-0.12.5.zip']]){
+            const bytes=readFileSync(name);
+            if(m[kind].url!=='https://github.com/UserAsAdmin101/ASCEND/releases/download/v0.12.5/'+name||m[kind].sha256!==createHash('sha256').update(bytes).digest('hex')||m[kind].size!==bytes.length) throw Error('Asset mismatch');
+          }
+          console.log('Exact tested release artifact and authentic manifest verified');
+          JS
+          jq -r '.notes[]| "- "+.' latest.json > release-notes.md
+      - name: Stage draft without overwriting anything
+        run: |
+          set -euo pipefail
+          test "$(gh api "repos/$REPO/git/ref/heads/main" --jq .object.sha)" = "$BASE"
+          gh release create "$TAG" --repo "$REPO" --draft --target "$BASE" --title "ASCEND 0.12.5" --notes-file release-notes.md ascend-0.12.5.apk ascend-web-0.12.5.zip latest.json
+          gh api --paginate "repos/$REPO/releases?per_page=100" | jq -es --arg t "$TAG" 'add|map(select(.tag_name==$t and .draft==true))|if length==1 then .[0] else error("Draft identity mismatch") end' > staged.json
+          jq -e --arg base "$BASE" '.target_commitish==$base and (.assets|length)==3' staged.json >/dev/null
+          python3 - <<'PY'
+          import json,hashlib,pathlib
+          j=json.load(open('staged.json'))
+          expected={'ascend-0.12.5.apk','ascend-web-0.12.5.zip','latest.json'}
+          if {a['name'] for a in j['assets']}!=expected: raise RuntimeError('Unexpected draft assets')
+          for a in j['assets']:
+              b=pathlib.Path(a['name']).read_bytes()
+              if a.get('digest')!='sha256:'+hashlib.sha256(b).hexdigest() or a['size']!=len(b): raise RuntimeError('Uploaded digest or size mismatch')
+          print('Draft verified', j['id'])
+          PY
+      - name: Publish verified draft and confirm live release
+        run: |
+          set -euo pipefail
+          test "$(gh api "repos/$REPO/git/ref/heads/main" --jq .object.sha)" = "$BASE"
+          gh release edit "$TAG" --repo "$REPO" --draft=false --latest=true
+          gh api "repos/$REPO/releases/latest" > published.json
+          jq -e --arg t "$TAG" --arg base "$BASE" '.tag_name==$t and .target_commitish==$base and .draft==false and (.assets|length)==3' published.json >/dev/null
+          test "$(gh api "repos/$REPO/git/ref/tags/$TAG" --jq .object.sha)" = "$BASE"
+          python3 - <<'PY'
+          import json,hashlib,pathlib
+          j=json.load(open('published.json'))
+          assert {a['name'] for a in j['assets']}=={'ascend-0.12.5.apk','ascend-web-0.12.5.zip','latest.json'}
+          for a in j['assets']:
+              b=pathlib.Path(a['name']).read_bytes()
+              assert a.get('digest')=='sha256:'+hashlib.sha256(b).hexdigest() and a['size']==len(b)
+          print('Published exact verified assets:',j['html_url'])
+          PY
