@@ -59,6 +59,8 @@ import { FinishDialog, RescheduleDialog } from './dialogs'
 import { LogCompletedActivityDialog } from './LogCompletedActivityDialog'
 import { GoalWhy } from '../../components/ui/GoalWhy'
 import { trash } from '../../lib/trash'
+import { adviseNextAction } from '../../services/planCoach'
+import { PlanCoachCard } from './PlanCoachCard'
 
 const TIMES = [20, 45, 90, 120]
 
@@ -92,6 +94,7 @@ export function TodayTab() {
   const t = useTimer()
   const trainingSession = useLiveQuery(readTraining, [])
   const [budgetEdit, setBudgetEdit] = useState<BudgetEdit | null>(null)
+  const [coachDate, setCoachDate] = useState<string | null>(null)
   const [logging, setLogging] = useState(false)
   const [activityMessage, setActivityMessage] = useState('')
   const [finishing, setFinishing] = useState<Mission | null>(null)
@@ -134,11 +137,18 @@ export function TodayTab() {
   ].filter(Boolean)
 
   const acceptedIds = planAcceptedIds(savedPlan, today)
+  const planOptions = { style, energy, quiet, priorityGoalIds: priorityGoalIds(goals ?? [], priorityAreas) }
   const plan = buildAdaptiveDailyPlan({
     missions,
     availableMin: available,
     accepted: acceptedIds,
-    options: { style, energy, quiet, priorityGoalIds: priorityGoalIds(goals ?? [], priorityAreas) },
+    options: planOptions,
+  })
+  const coachAdvice = adviseNextAction({
+    plan,
+    options: planOptions,
+    goals,
+    timer: t.timer ? { missionId: t.timer.missionId, running: t.running } : null,
   })
   const suggestedIds = new Set(plan.proposed.map((m) => m.id))
   const open = sortForToday(missions.filter((m) => m.status === 'planned' || m.status === 'in_progress'))
@@ -422,6 +432,12 @@ export function TodayTab() {
         </p>
         <p className="mt-1 text-xs text-muted">{context.join(' · ')}</p>
       </Card>
+
+      <PlanCoachCard
+        advice={coachAdvice}
+        expanded={coachDate === today}
+        onToggle={() => setCoachDate(coachDate === today ? null : today)}
+      />
 
       <Card>
         <CardHeader
